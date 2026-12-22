@@ -52,20 +52,25 @@ const INVALID_CREDENTIAL_CODES = new Set([
   "email_address_not_authorized",
 ]);
 
-export function mapLoginError(error: unknown): string {
-  const { name, message, status, code } = toErrorLike(error);
-
-  if (code === "user_banned") {
-    return MENSAJE_CUENTA_DESACTIVADA;
-  }
-
-  if (
+export function isNetworkAuthError(error: unknown): boolean {
+  const { name, message, status } = toErrorLike(error);
+  return (
     name === "AuthRetryableFetchError" ||
     status === 0 ||
     status === 408 ||
     status === 504 ||
     (message !== undefined && NETWORK_MESSAGE_PATTERN.test(message))
-  ) {
+  );
+}
+
+export function mapLoginError(error: unknown): string {
+  const { status, code } = toErrorLike(error);
+
+  if (code === "user_banned") {
+    return MENSAJE_CUENTA_DESACTIVADA;
+  }
+
+  if (isNetworkAuthError(error)) {
     return MENSAJE_SIN_CONEXION;
   }
 

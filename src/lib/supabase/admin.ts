@@ -2,8 +2,9 @@ import { createClient } from "@supabase/supabase-js";
 
 /**
  * Cliente de Supabase con la clave secreta del servidor (`service_role`).
- * Omite RLS, así que solo debe usarse después de validar `is_admin()` en el
- * servidor. Nunca lo importes desde componentes de cliente.
+ * Omite RLS, así que solo debe usarse después de validar la operación en el
+ * servidor (rol `is_admin()` o la propia sesión ya verificada).
+ * Nunca lo importes desde componentes de cliente.
  */
 export function createAdminClient() {
   if (typeof window !== "undefined") {

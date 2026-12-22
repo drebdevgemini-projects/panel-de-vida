@@ -27,7 +27,7 @@ Regla: implementar **una tarea a la vez**, verificarla y actualizar `MEMORY.md` 
   - **Descripción:** Construir `src/app/(auth)/acceso/page.tsx` y acciones `auth/login` y `auth/logout` con mensajes de error genéricos en español, sesión recordada, aviso para contactar al administrador si se olvida la clave y controles táctiles ≥ 44 px.
   - **Hecho cuando:** un usuario activo inicia sesión y entra a `/hoy` (o `/cambiar-clave`), credenciales inválidas muestran un mensaje genérico sin revelar si el correo existe, y cerrar sesión invalida el acceso local.
 
-- [ ] **T6 · Pantalla de cambio obligatorio de contraseña temporal**
+- [x] **T6 · Pantalla de cambio obligatorio de contraseña temporal**
   - **Cubre:** RF-15.
   - **Descripción:** Construir `src/app/cambiar-clave/page.tsx` y la acción `auth/change-password` para exigir una nueva contraseña personal (≥ 8 caracteres, confirmada y distinta a la temporal) y actualizar `must_change_password = false`.
   - **Hecho cuando:** un usuario recién creado completa el cambio, deja de ser redirigido a `/cambiar-clave` y puede entrar a `/hoy`; si ingresa la misma clave temporal o menos de 8 caracteres, el sistema lo rechaza con mensaje claro.
