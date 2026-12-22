@@ -22,7 +22,7 @@ Regla: implementar **una tarea a la vez**, verificarla y actualizar `MEMORY.md` 
   - **Descripción:** Implementar `src/middleware.ts` para refrescar la sesión SSR, bloquear usuarios sin sesión o desactivados (`is_active = false`), forzar `/cambiar-clave` si `must_change_password = true`, y bloquear `/admin/*` a no-administradores. Incluir helper `handlePermissionDenied` para redirigir a `/hoy` con aviso ante errores `403`.
   - **Hecho cuando:** un usuario sin sesión es redirigido a `/acceso`, uno con `must_change_password = true` no puede entrar a `/hoy`, y un no-admin es redirigido fuera de `/admin/usuarios`.
 
-- [ ] **T5 · Pantalla de Acceso y cierre de sesión**
+- [x] **T5 · Pantalla de Acceso y cierre de sesión**
   - **Cubre:** RF-1, RF-2, RF-3, RF-4.
   - **Descripción:** Construir `src/app/(auth)/acceso/page.tsx` y acciones `auth/login` y `auth/logout` con mensajes de error genéricos en español, sesión recordada, aviso para contactar al administrador si se olvida la clave y controles táctiles ≥ 44 px.
   - **Hecho cuando:** un usuario activo inicia sesión y entra a `/hoy` (o `/cambiar-clave`), credenciales inválidas muestran un mensaje genérico sin revelar si el correo existe, y cerrar sesión invalida el acceso local.

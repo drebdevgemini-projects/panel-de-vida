@@ -1,7 +1,15 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
-export async function createClient() {
+import { toSessionCookieOptions } from "@/lib/auth/session-cookie";
+
+type CreateClientOptions = {
+  /** Si es `false`, las cookies de Auth viven solo hasta cerrar el navegador. */
+  rememberSession?: boolean;
+};
+
+export async function createClient(options: CreateClientOptions = {}) {
+  const { rememberSession = true } = options;
   const cookieStore = await cookies();
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -17,8 +25,14 @@ export async function createClient() {
       },
       setAll(cookiesToSet) {
         try {
-          cookiesToSet.forEach(({ name, value, options }) =>
-            cookieStore.set(name, value, options),
+          cookiesToSet.forEach(({ name, value, options: cookieOptions }) =>
+            cookieStore.set(
+              name,
+              value,
+              rememberSession
+                ? cookieOptions
+                : toSessionCookieOptions(cookieOptions),
+            ),
           );
         } catch {
           // Los Server Components no pueden escribir cookies;
