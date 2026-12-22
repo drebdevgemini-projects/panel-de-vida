@@ -1,0 +1,291 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registrar movimiento — Finanzas</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'ink-black': '#17191c',
+        'paper-white': '#ffffff',
+        'mist-gray': '#f2f2f3',
+        'fog-white': '#fafafb',
+        'slate-gray': '#777b86',
+        'ash-gray': '#979799',
+        'smoke-gray': '#a3a6af',
+        'blush-peach': '#fbe1d1',
+        'sienna-brown': '#5d2a1a',
+        'primary': '#17191c',
+        'on-primary': '#ffffff',
+        'secondary': '#f2f2f3',
+        'on-secondary': '#17191c',
+        'accent': '#fbe1d1',
+        'on-accent': '#5d2a1a',
+        'surface': '#ffffff',
+        'on-surface': '#17191c',
+        'surface-variant': '#f2f2f3',
+        'on-surface-variant': '#5a5e68',
+        'surface-fog': '#fafafb',
+        'outline': '#e5e5e7',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        '4': '4px',
+        '8': '8px',
+        '12': '12px',
+        '16': '16px',
+        '20': '20px',
+        '24': '24px',
+        '28': '28px',
+        '32': '32px',
+        '40': '40px',
+        '64': '64px',
+        '80': '80px',
+        '96': '96px',
+        '124': '124px',
+        '128': '128px',
+        '160': '160px',
+      },
+      fontFamily: {
+        'display': ['"Source Serif 4"', 'sans-serif'],
+        'heading': ['"Source Serif 4"', 'sans-serif'],
+        'subheading': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display': ['90px', { lineHeight: '1.3', letterSpacing: '-2.25px', fontWeight: '400' }],
+        'display-mobile': ['32px', { lineHeight: '1.2', letterSpacing: '-0.64px', fontWeight: '400' }],
+        'heading-lg': ['64px', { lineHeight: '1.3', letterSpacing: '-0.96px', fontWeight: '400' }],
+        'heading-lg-mobile': ['30px', { lineHeight: '1.22', letterSpacing: '-0.45px', fontWeight: '400' }],
+        'heading': ['44px', { lineHeight: '1.3', letterSpacing: '-0.66px', fontWeight: '400' }],
+        'heading-mobile': ['28px', { lineHeight: '1.25', letterSpacing: '-0.42px', fontWeight: '400' }],
+        'heading-sm': ['26px', { lineHeight: '1.18', letterSpacing: '-0.23px', fontWeight: '450' }],
+        'subheading': ['22px', { lineHeight: '1.5', letterSpacing: '0px', fontWeight: '400' }],
+        'body-lg': ['20px', { lineHeight: '1.35', letterSpacing: '0px', fontWeight: '500' }],
+        'body': ['17px', { lineHeight: '1.35', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '1.5', letterSpacing: '0px', fontWeight: '400' }],
+        'caption': ['15px', { lineHeight: '1.5', letterSpacing: '0px', fontWeight: '430' }],
+        'label-sm': ['14px', { lineHeight: '1.43', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;1,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;430;450;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col max-w-md mx-auto bg-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Contextual Task-Flow Header -->
+    <header class="px-20 pt-20 pb-12 flex items-center justify-between gap-12 border-b border-outline">
+      <a href="../finanzas/Finanzas.html" class="inline-flex items-center gap-4 text-on-surface-variant hover:text-on-surface font-label text-label-sm py-4">
+        <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_back</span>
+        <span data-design-text-token="label-sm">Finanzas</span>
+      </a>
+      <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Diciembre 2026</span>
+    </header>
+
+    <!-- Main Form -->
+    <main class="flex-1 px-20 py-24 flex flex-col gap-20">
+
+      <section class="flex flex-col gap-4">
+        <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="heading-mobile" class="font-heading text-heading-mobile text-on-surface text-balance">Registrar movimiento</h1>
+        <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">
+          Presupuesto del hogar en pesos colombianos
+        </p>
+      </section>
+
+      <form onsubmit="handleMovementSave(event)" class="flex flex-col gap-20">
+
+        <!-- Movement Type Toggle -->
+        <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" role="radiogroup" aria-label="Tipo de movimiento" class="inline-flex rounded-full bg-surface-variant p-4 gap-4 w-full">
+          <button type="button" id="mov-gasto" role="radio" aria-checked="true" onclick="setMovementType(&#39;gasto&#39;)" class="mov-type-btn flex-1 rounded-full bg-primary text-on-primary px-12 py-8 font-body text-label-sm transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-sm">Gasto</span>
+          </button>
+          <button type="button" id="mov-ingreso" role="radio" aria-checked="false" onclick="setMovementType(&#39;ingreso&#39;)" class="mov-type-btn flex-1 rounded-full bg-transparent text-on-surface-variant px-12 py-8 font-body text-label-sm transition-colors duration-state-change ease-state-change hover:text-on-surface">
+            <span data-design-text-token="label-sm">Ingreso</span>
+          </button>
+          <button type="button" id="mov-transferencia" role="radio" aria-checked="false" onclick="setMovementType(&#39;transferencia&#39;)" class="mov-type-btn flex-1 rounded-full bg-transparent text-on-surface-variant px-12 py-8 font-body text-label-sm transition-colors duration-state-change ease-state-change hover:text-on-surface">
+            <span data-design-text-token="label-sm">Traslado</span>
+          </button>
+        </div>
+
+        <!-- Amount Card (Elevated) -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-lg bg-surface border border-outline p-20 shadow-[0_20px_25px_-5px_rgba(23,25,28,0.06),0_8px_10px_-6px_rgba(23,25,28,0.04)] flex flex-col gap-12">
+          <label class="flex flex-col gap-8">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Monto (COP)</span>
+            <div class="flex items-center gap-8 border-b border-outline pb-8">
+              <span data-design-text-token="display-mobile" class="font-heading text-display-mobile text-on-surface-variant">$</span>
+              <input id="amount-input" type="number" value="85000" min="1" required class="w-full border-0 bg-transparent p-0 font-heading text-display-mobile text-on-surface tabular-nums focus:ring-0">
+            </div>
+          </label>
+          <div class="flex flex-wrap gap-8" aria-label="Montos rápidos">
+            <button type="button" onclick="setAmount(20000)" class="rounded-full bg-surface-variant text-on-surface px-12 py-4 font-label text-label-sm tabular-nums">$ 20.000</button>
+            <button type="button" onclick="setAmount(50000)" class="rounded-full bg-surface-variant text-on-surface px-12 py-4 font-label text-label-sm tabular-nums">$ 50.000</button>
+            <button type="button" onclick="setAmount(100000)" class="rounded-full bg-surface-variant text-on-surface px-12 py-4 font-label text-label-sm tabular-nums">$ 100.000</button>
+          </div>
+        </article>
+
+        <!-- Description -->
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="w-full flex flex-col gap-8">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Descripción</span>
+          <input type="text" value="Frutas y verduras" placeholder="Ej. Mercado semanal, recibo de luz…" required class="w-full rounded-md bg-surface border border-outline px-16 py-12 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary">
+        </label>
+
+        <!-- Category & Remaining Budget Hint -->
+        <label id="category-field" class="flex flex-col gap-8">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Categoría</span>
+          <select id="category-select" onchange="updateBudgetHint(this.value)" class="w-full rounded-md bg-surface border border-outline px-16 py-12 font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+            <option value="Mercado" selected>Mercado</option>
+            <option value="Servicios">Servicios y hogar</option>
+            <option value="Transporte">Transporte</option>
+            <option value="Salud">Salud y educación</option>
+            <option value="Ahorro">Ahorro mensual</option>
+          </select>
+          <span id="budget-hint" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">
+            Quedan $ 171.000 disponibles en Mercado (82 % usado).
+          </span>
+        </label>
+
+        <!-- Account & Date -->
+        <div class="grid grid-cols-2 gap-12">
+          <label class="flex flex-col gap-8">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Cuenta</span>
+            <select class="w-full rounded-md bg-surface border border-outline px-12 py-12 font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+              <option value="Bancolombia" selected>Bancolombia</option>
+              <option value="Nequi">Nequi hogar</option>
+              <option value="Efectivo">Efectivo</option>
+              <option value="Tarjeta">Tarjeta hogar</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-8">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Fecha</span>
+            <input type="date" value="2026-12-22" class="w-full rounded-md bg-surface border border-outline px-12 py-12 font-body text-body-md text-on-surface tabular-nums focus:border-primary focus:ring-1 focus:ring-primary">
+          </label>
+        </div>
+
+        <!-- Registered By -->
+        <fieldset class="flex flex-col gap-8">
+          <legend data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface mb-8">Registrado por</legend>
+          <div class="flex flex-wrap gap-8" role="group" aria-label="Persona que registra">
+            <button type="button" onclick="selectRegistrar(this)" class="reg-chip rounded-full bg-primary text-on-primary border border-primary px-16 py-8 font-label text-label-sm">David</button>
+            <button type="button" onclick="selectRegistrar(this)" class="reg-chip rounded-full bg-surface-variant text-on-surface border border-outline px-16 py-8 font-label text-label-sm">Laura</button>
+            <button type="button" onclick="selectRegistrar(this)" class="reg-chip rounded-full bg-surface-variant text-on-surface border border-outline px-16 py-8 font-label text-label-sm">Mateo</button>
+          </div>
+        </fieldset>
+
+        <!-- Save Feedback -->
+        <div id="mov-feedback" class="rounded-xl bg-accent p-16 flex items-center justify-between gap-12" hidden>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-accent">Movimiento guardado en diciembre.</span>
+          <a href="../finanzas/Finanzas.html" class="font-label text-label-sm text-on-accent underline shrink-0">Ver resumen →</a>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-col gap-12 pt-4">
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center rounded-full bg-primary text-on-primary border border-primary px-20 py-12 font-body text-body-md hover:opacity-90">
+            <span data-design-text-token="body-md">Guardar movimiento</span>
+          </button>
+          <a href="../finanzas/Finanzas.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="w-full inline-flex items-center justify-center rounded-full bg-transparent text-on-surface border border-primary px-20 py-12 font-body text-body-md hover:bg-surface-variant">
+            <span data-design-text-token="body-md">Cancelar</span>
+          </a>
+        </div>
+
+      </form>
+
+    </main>
+  </div>
+
+  <script>
+    function setMovementType(type) {
+      var ids = ['gasto', 'ingreso', 'transferencia'];
+      for (var i = 0; i < ids.length; i++) {
+        var btn = document.getElementById('mov-' + ids[i]);
+        if (ids[i] === type) {
+          btn.setAttribute('aria-checked', 'true');
+          btn.classList.remove('bg-transparent', 'text-on-surface-variant');
+          btn.classList.add('bg-primary', 'text-on-primary');
+        } else {
+          btn.setAttribute('aria-checked', 'false');
+          btn.classList.remove('bg-primary', 'text-on-primary');
+          btn.classList.add('bg-transparent', 'text-on-surface-variant');
+        }
+      }
+      var catField = document.getElementById('category-field');
+      if (type === 'gasto') {
+        catField.removeAttribute('hidden');
+      } else {
+        catField.setAttribute('hidden', '');
+      }
+    }
+
+    function setAmount(val) {
+      document.getElementById('amount-input').value = val;
+    }
+
+    function updateBudgetHint(cat) {
+      var hints = {
+        'Mercado': 'Quedan $ 171.000 disponibles en Mercado (82 % usado).',
+        'Servicios': 'Quedan $ 325.000 disponibles en Servicios y hogar (74 % usado).',
+        'Transporte': 'Quedan $ 220.000 disponibles en Transporte (63 % usado).',
+        'Salud': 'Quedan $ 460.000 disponibles en Salud y educación (58 % usado).',
+        'Ahorro': 'Faltan $ 244.000 para la meta mensual de ahorro.'
+      };
+      document.getElementById('budget-hint').textContent = hints[cat] || '';
+    }
+
+    function selectRegistrar(btn) {
+      var chips = document.querySelectorAll('.reg-chip');
+      for (var i = 0; i < chips.length; i++) {
+        chips[i].classList.remove('bg-primary', 'text-on-primary', 'border-primary');
+        chips[i].classList.add('bg-surface-variant', 'text-on-surface', 'border-outline');
+      }
+      btn.classList.remove('bg-surface-variant', 'text-on-surface', 'border-outline');
+      btn.classList.add('bg-primary', 'text-on-primary', 'border-primary');
+    }
+
+    function handleMovementSave(event) {
+      event.preventDefault();
+      document.getElementById('mov-feedback').removeAttribute('hidden');
+    }
+  </script>
+
+
+</body></html>

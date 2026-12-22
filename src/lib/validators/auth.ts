@@ -1,0 +1,68 @@
+import { z } from "zod";
+
+const emailOrAliasSchema = z
+  .string({ error: "El correo o alias es obligatorio." })
+  .trim()
+  .min(1, { error: "El correo o alias es obligatorio." })
+  .max(254, { error: "El correo o alias es demasiado largo." })
+  .toLowerCase()
+  .pipe(
+    z.email({
+      pattern: z.regexes.html5Email,
+      error: "Escribe un correo o alias válido.",
+    }),
+  );
+
+const displayNameSchema = z
+  .string({ error: "El nombre es obligatorio." })
+  .trim()
+  .min(1, { error: "El nombre es obligatorio." })
+  .max(80, { error: "El nombre no puede superar 80 caracteres." });
+
+export const passwordSchema = z
+  .string({ error: "La contraseña es obligatoria." })
+  .min(8, { error: "La contraseña debe tener al menos 8 caracteres." })
+  .max(72, { error: "La contraseña no puede superar 72 caracteres." });
+
+export const loginSchema = z.object({
+  email: emailOrAliasSchema,
+  password: z
+    .string({ error: "La contraseña es obligatoria." })
+    .min(1, { error: "La contraseña es obligatoria." })
+    .max(72, { error: "La contraseña no puede superar 72 caracteres." }),
+});
+
+export const createUserSchema = z.object({
+  displayName: displayNameSchema,
+  email: emailOrAliasSchema,
+  temporaryPassword: passwordSchema,
+});
+
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z
+      .string({ error: "La contraseña temporal es obligatoria." })
+      .min(1, { error: "La contraseña temporal es obligatoria." }),
+    newPassword: passwordSchema,
+    confirmPassword: z
+      .string({ error: "Confirma la nueva contraseña." })
+      .min(1, { error: "Confirma la nueva contraseña." }),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    path: ["confirmPassword"],
+    error: "Las contraseñas no coinciden.",
+  })
+  .refine((data) => data.newPassword !== data.currentPassword, {
+    path: ["newPassword"],
+    error: "La nueva contraseña debe ser distinta a la temporal.",
+  });
+
+export const resetPasswordSchema = z.object({
+  userId: z.uuid({ error: "El usuario no es válido." }),
+  temporaryPassword: passwordSchema,
+});
+
+export type LoginInput = z.infer<typeof loginSchema>;
+export type CreateUserInput = z.infer<typeof createUserSchema>;
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;

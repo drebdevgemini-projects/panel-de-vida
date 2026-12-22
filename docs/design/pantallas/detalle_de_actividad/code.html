@@ -1,0 +1,326 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detalle de actividad — Horario semanal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'ink-black': '#17191c',
+        'paper-white': '#ffffff',
+        'mist-gray': '#f2f2f3',
+        'fog-white': '#fafafb',
+        'slate-gray': '#777b86',
+        'ash-gray': '#979799',
+        'smoke-gray': '#a3a6af',
+        'blush-peach': '#fbe1d1',
+        'sienna-brown': '#5d2a1a',
+        'primary': '#17191c',
+        'on-primary': '#ffffff',
+        'secondary': '#f2f2f3',
+        'on-secondary': '#17191c',
+        'accent': '#fbe1d1',
+        'on-accent': '#5d2a1a',
+        'surface': '#ffffff',
+        'on-surface': '#17191c',
+        'surface-variant': '#f2f2f3',
+        'on-surface-variant': '#5a5e68',
+        'surface-fog': '#fafafb',
+        'outline': '#e5e5e7',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        '4': '4px',
+        '8': '8px',
+        '12': '12px',
+        '16': '16px',
+        '20': '20px',
+        '24': '24px',
+        '28': '28px',
+        '32': '32px',
+        '40': '40px',
+        '64': '64px',
+        '80': '80px',
+        '96': '96px',
+        '124': '124px',
+        '128': '128px',
+        '160': '160px',
+      },
+      fontFamily: {
+        'display': ['"Source Serif 4"', 'sans-serif'],
+        'heading': ['"Source Serif 4"', 'sans-serif'],
+        'subheading': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display': ['90px', { lineHeight: '1.3', letterSpacing: '-2.25px', fontWeight: '400' }],
+        'display-mobile': ['32px', { lineHeight: '1.2', letterSpacing: '-0.64px', fontWeight: '400' }],
+        'heading-lg': ['64px', { lineHeight: '1.3', letterSpacing: '-0.96px', fontWeight: '400' }],
+        'heading-lg-mobile': ['30px', { lineHeight: '1.22', letterSpacing: '-0.45px', fontWeight: '400' }],
+        'heading': ['44px', { lineHeight: '1.3', letterSpacing: '-0.66px', fontWeight: '400' }],
+        'heading-mobile': ['28px', { lineHeight: '1.25', letterSpacing: '-0.42px', fontWeight: '400' }],
+        'heading-sm': ['26px', { lineHeight: '1.18', letterSpacing: '-0.23px', fontWeight: '450' }],
+        'subheading': ['22px', { lineHeight: '1.5', letterSpacing: '0px', fontWeight: '400' }],
+        'body-lg': ['20px', { lineHeight: '1.35', letterSpacing: '0px', fontWeight: '500' }],
+        'body': ['17px', { lineHeight: '1.35', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '1.5', letterSpacing: '0px', fontWeight: '400' }],
+        'caption': ['15px', { lineHeight: '1.5', letterSpacing: '0px', fontWeight: '430' }],
+        'label-sm': ['14px', { lineHeight: '1.43', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;1,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;430;450;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col max-w-md mx-auto bg-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Contextual Detail Header (Back button + Edit action, keeps group nav below) -->
+    <header class="px-20 pt-20 pb-12 flex items-center justify-between gap-12">
+      <a href="../semana/Semana.html" class="inline-flex items-center gap-4 text-on-surface-variant hover:text-on-surface font-label text-label-sm py-4">
+        <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_back</span>
+        <span data-design-text-token="label-sm">Semana</span>
+      </a>
+      <a href="../crear-editar-actividad/CrearOEditarActividad.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center gap-4 rounded-full bg-transparent text-on-surface border border-outline px-16 py-4 font-label text-label-sm hover:bg-surface-variant">
+        <span class="material-symbols-outlined text-body-md" aria-hidden="true">edit</span>
+        <span data-design-text-token="label-sm">Editar</span>
+      </a>
+    </header>
+
+    <!-- Main Detail Content -->
+    <main class="flex-1 px-20 pb-96 flex flex-col gap-20">
+
+      <!-- Activity Header & Key Metadata -->
+      <section class="flex flex-col gap-12">
+        <div class="flex flex-wrap items-center gap-8">
+          <span class="rounded-full bg-surface-variant text-on-surface px-12 py-4 font-label text-label-sm">Fija · Mar y Vie</span>
+          <span class="rounded-full bg-surface-variant text-on-surface-variant px-12 py-4 font-label text-label-sm tabular-nums">19:30 · 20 min</span>
+        </div>
+        <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="heading-mobile" class="font-heading text-heading-mobile text-on-surface text-balance">Sacar reciclaje</h1>
+        <div class="flex items-center gap-8">
+          <span class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-surface-variant text-on-surface font-label text-label-sm" aria-hidden="true">D</span>
+          <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">
+            Responsable: David · Puede marcarla hecha aunque sea lector
+          </p>
+        </div>
+      </section>
+
+      <!-- Current Occurrence Status & Actions (Elevated Card) -->
+      <section aria-label="Estado de esta semana">
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-lg bg-surface border border-outline p-20 shadow-[0_20px_25px_-5px_rgba(23,25,28,0.06),0_8px_10px_-6px_rgba(23,25,28,0.04)] flex flex-col gap-16">
+          <div class="flex items-center justify-between gap-12">
+            <div class="flex flex-col gap-4">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Esta semana · Martes 22 dic</span>
+              <span id="occurrence-status" data-design-text-token="heading-sm" class="font-subheading text-heading-sm text-on-surface">Pendiente por marcar</span>
+            </div>
+            <span id="occurrence-icon" class="material-symbols-outlined text-heading-sm text-on-surface-variant" aria-hidden="true">radio_button_unchecked</span>
+          </div>
+
+          <div class="flex flex-col gap-8">
+            <button id="btn-mark-done" type="button" onclick="toggleOccurrenceDone()" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-8 rounded-full bg-primary text-on-primary border border-primary px-20 py-12 font-body text-body-md transition-opacity duration-state-change ease-state-change hover:opacity-90">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">check</span>
+              <span id="btn-mark-done-label" data-design-text-token="body-md">Marcar como hecha</span>
+            </button>
+
+            <button id="btn-skip-week" type="button" onclick="markOccurrenceSkipped()" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="w-full inline-flex items-center justify-center rounded-full bg-transparent text-on-surface border border-primary px-20 py-12 font-body text-body-md transition-colors duration-state-change ease-state-change hover:bg-surface-variant">
+              <span data-design-text-token="body-md">Saltar esta semana (no castiga)</span>
+            </button>
+          </div>
+        </article>
+      </section>
+
+      <!-- Series Compliance Summary -->
+      <section aria-label="Cumplimiento de la serie">
+        <article data-component-id="card-neutral" data-component-type="card" data-component-variant="neutral" class="rounded-xl bg-surface-variant p-20 flex flex-col gap-12">
+          <div class="flex items-center justify-between gap-12">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Cumplimiento semestral</span>
+            <span data-design-text-token="heading-sm" class="font-subheading text-heading-sm text-on-surface tabular-nums">85 %</span>
+          </div>
+
+          <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">
+            11 cumplidas ÷ (14 programadas − 1 saltada)
+          </p>
+
+          <!-- Mini 8-week strip (recent first) -->
+          <div class="grid grid-cols-8 gap-4 pt-4" aria-label="Últimas 8 semanas">
+            <div class="flex flex-col items-center gap-4">
+              <span class="w-full h-24 rounded-sm bg-surface border border-dashed border-outline inline-block" title="S52: En curso"></span>
+              <span class="font-label text-label-sm text-on-surface-variant tabular-nums">S52</span>
+            </div>
+            <div class="flex flex-col items-center gap-4">
+              <span class="w-full h-24 rounded-sm bg-primary inline-block" title="S51: 100 %"></span>
+              <span class="font-label text-label-sm text-on-surface-variant tabular-nums">S51</span>
+            </div>
+            <div class="flex flex-col items-center gap-4">
+              <span class="w-full h-24 rounded-sm bg-slate-gray inline-block" title="S50: 50 %"></span>
+              <span class="font-label text-label-sm text-on-surface-variant tabular-nums">S50</span>
+            </div>
+            <div class="flex flex-col items-center gap-4">
+              <span class="w-full h-24 rounded-sm bg-primary inline-block" title="S49: 100 %"></span>
+              <span class="font-label text-label-sm text-on-surface-variant tabular-nums">S49</span>
+            </div>
+            <div class="flex flex-col items-center gap-4">
+              <span class="w-full h-24 rounded-sm bg-surface border border-outline inline-flex items-center justify-center font-label text-label-sm text-on-surface-variant" title="S48: Saltada">–</span>
+              <span class="font-label text-label-sm text-on-surface-variant tabular-nums">S48</span>
+            </div>
+            <div class="flex flex-col items-center gap-4">
+              <span class="w-full h-24 rounded-sm bg-slate-gray inline-block" title="S47: 50 %"></span>
+              <span class="font-label text-label-sm text-on-surface-variant tabular-nums">S47</span>
+            </div>
+            <div class="flex flex-col items-center gap-4">
+              <span class="w-full h-24 rounded-sm bg-primary inline-block" title="S46: 100 %"></span>
+              <span class="font-label text-label-sm text-on-surface-variant tabular-nums">S46</span>
+            </div>
+            <div class="flex flex-col items-center gap-4">
+              <span class="w-full h-24 rounded-sm bg-primary inline-block" title="S45: 100 %"></span>
+              <span class="font-label text-label-sm text-on-surface-variant tabular-nums">S45</span>
+            </div>
+          </div>
+
+          <a href="../mapa-calor/MapaDeCalor.html" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" class="inline-flex items-center gap-4 bg-transparent text-on-surface pt-4 font-body text-body-md hover:underline">
+            <span data-design-text-token="body-md">Ver mapa completo →</span>
+          </a>
+        </article>
+      </section>
+
+      <!-- Notes & History Context -->
+      <section class="flex flex-col gap-8">
+        <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Notas</h2>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+          Bolsa blanca en portería antes de las 8:00 p. m. Los envases limpios y secos van en la caneca derecha.
+        </p>
+      </section>
+
+      <!-- Destructive / Series Action -->
+      <section class="pt-4 border-t border-outline flex items-center justify-between gap-12">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Serie activa desde jul 2026</span>
+        <button type="button" onclick="confirmDelete()" class="font-label text-label-sm text-on-accent hover:underline py-4">
+          Eliminar actividad
+        </button>
+      </section>
+
+    </main>
+
+    <!-- Shared Bottom Navigation Bar (verbatim shell from Semana.html) -->
+    <nav aria-label="Navegación principal" class="fixed bottom-0 inset-x-0 max-w-md mx-auto bg-surface border-t border-outline px-12 py-8 z-20">
+      <ul class="grid grid-cols-5 items-center">
+        <li>
+          <a href="../hoy/Hoy.html" class="flex flex-col items-center justify-center gap-4 py-4 text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">today</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Hoy</span>
+          </a>
+        </li>
+        <li>
+          <a href="../semana/Semana.html" aria-current="page" class="flex flex-col items-center justify-center gap-4 py-4 text-on-surface">
+            <span class="material-symbols-outlined text-body-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">calendar_today</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Horario</span>
+          </a>
+        </li>
+        <li>
+          <a href="../finanzas/Finanzas.html" class="flex flex-col items-center justify-center gap-4 py-4 text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">account_balance_wallet</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Finanzas</span>
+          </a>
+        </li>
+        <li>
+          <a href="../estudio/Estudio.html" class="flex flex-col items-center justify-center gap-4 py-4 text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">menu_book</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Estudio</span>
+          </a>
+        </li>
+        <li>
+          <a href="../ajustes/Ajustes.html" class="flex flex-col items-center justify-center gap-4 py-4 text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Ajustes</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+  </div>
+
+  <script>
+    var currentState = 'pending';
+
+    function toggleOccurrenceDone() {
+      var statusEl = document.getElementById('occurrence-status');
+      var iconEl = document.getElementById('occurrence-icon');
+      var labelEl = document.getElementById('btn-mark-done-label');
+
+      if (currentState !== 'done') {
+        currentState = 'done';
+        statusEl.textContent = 'Hecha por David';
+        iconEl.textContent = 'check_circle';
+        iconEl.classList.remove('text-on-surface-variant');
+        iconEl.classList.add('text-on-surface');
+        labelEl.textContent = 'Desmarcar como hecha';
+      } else {
+        currentState = 'pending';
+        statusEl.textContent = 'Pendiente por marcar';
+        iconEl.textContent = 'radio_button_unchecked';
+        iconEl.classList.remove('text-on-surface');
+        iconEl.classList.add('text-on-surface-variant');
+        labelEl.textContent = 'Marcar como hecha';
+      }
+    }
+
+    function markOccurrenceSkipped() {
+      currentState = 'skipped';
+      var statusEl = document.getElementById('occurrence-status');
+      var iconEl = document.getElementById('occurrence-icon');
+      var labelEl = document.getElementById('btn-mark-done-label');
+
+      statusEl.textContent = 'Saltada esta semana';
+      iconEl.textContent = 'remove_circle_outline';
+      iconEl.classList.remove('text-on-surface');
+      iconEl.classList.add('text-on-surface-variant');
+      labelEl.textContent = 'Marcar como hecha';
+    }
+
+    function confirmDelete() {
+      var statusEl = document.getElementById('occurrence-status');
+      statusEl.textContent = 'Actividad eliminada de próximas semanas';
+    }
+  </script>
+
+
+</body></html>

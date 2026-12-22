@@ -1,0 +1,224 @@
+/*
+ * Tokens visuales — Panel de vida familiar
+ * Fuente: docs/design/panel_de_vida_familiar_design_system.md
+ * Tres capas: primitivos → semánticos → componente.
+ */
+
+/* Capa 1 · Primitivos */
+:root {
+  --ink-black: #17191c;
+  --paper-white: #ffffff;
+  --mist-gray: #f2f2f3;
+  --fog-white: #fafafb;
+  --slate-gray: #777b86;
+  --ash-gray: #979799;
+  --smoke-gray: #a3a6af;
+  --blush-peach: #fbe1d1;
+  --sienna-brown: #5d2a1a;
+  --outline-gray: #e5e5e7;
+  --variant-ink: #5a5e68;
+}
+
+/* Capa 2 · Semánticos */
+:root {
+  --primary: var(--ink-black);
+  --on-primary: var(--paper-white);
+  --secondary: var(--mist-gray);
+  --on-secondary: var(--ink-black);
+  --accent: var(--blush-peach);
+  --on-accent: var(--sienna-brown);
+  --surface: var(--paper-white);
+  --on-surface: var(--ink-black);
+  --surface-variant: var(--mist-gray);
+  --on-surface-variant: var(--variant-ink);
+  --surface-fog: var(--fog-white);
+  --outline: var(--outline-gray);
+  --muted-ink: var(--slate-gray);
+  --disabled-ink: var(--ash-gray);
+  --hint-ink: var(--smoke-gray);
+
+  /* Alias que consumen los componentes de shadcn/ui */
+  --background: var(--surface);
+  --foreground: var(--on-surface);
+  --card: var(--surface);
+  --card-foreground: var(--on-surface);
+  --popover: var(--surface);
+  --popover-foreground: var(--on-surface);
+  --primary-foreground: var(--on-primary);
+  --secondary-foreground: var(--on-secondary);
+  --muted: var(--surface-variant);
+  --muted-foreground: var(--on-surface-variant);
+  --accent-foreground: var(--on-accent);
+  --destructive: var(--on-accent);
+  --border: var(--outline);
+  --input: var(--outline);
+  --ring: var(--primary);
+  --chart-1: var(--ink-black);
+  --chart-2: var(--slate-gray);
+  --chart-3: var(--ash-gray);
+  --chart-4: var(--smoke-gray);
+  --chart-5: var(--blush-peach);
+  --sidebar: var(--surface);
+  --sidebar-foreground: var(--on-surface);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--on-primary);
+  --sidebar-accent: var(--surface-variant);
+  --sidebar-accent-foreground: var(--on-surface);
+  --sidebar-border: var(--outline);
+  --sidebar-ring: var(--primary);
+}
+
+/* Capa 3 · Componente */
+:root {
+  --button-primary-bg: var(--primary);
+  --button-primary-fg: var(--on-primary);
+  --button-secondary-bg: var(--surface);
+  --button-secondary-fg: var(--on-surface);
+  --button-secondary-border: var(--primary);
+  --card-bg: var(--surface);
+  --card-fg: var(--on-surface);
+  --card-neutral-bg: var(--surface-variant);
+  --card-accent-bg: var(--accent);
+  --card-accent-fg: var(--on-accent);
+  --input-bg: var(--surface);
+  --input-fg: var(--on-surface);
+  --input-border: var(--outline);
+  --input-placeholder: var(--muted-ink);
+  --nav-bg: var(--surface);
+  --nav-fg: var(--on-surface);
+  --nav-muted-fg: var(--on-surface-variant);
+  --nav-active-bg: var(--surface-variant);
+  --focus-ring: var(--primary);
+  --overlay-shadow: 0 4px 24px rgb(0 0 0 / 0.08);
+  --overlay-shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+}
+
+@theme inline {
+  /* Colores primitivos */
+  --color-ink-black: var(--ink-black);
+  --color-paper-white: var(--paper-white);
+  --color-mist-gray: var(--mist-gray);
+  --color-fog-white: var(--fog-white);
+  --color-slate-gray: var(--slate-gray);
+  --color-ash-gray: var(--ash-gray);
+  --color-smoke-gray: var(--smoke-gray);
+  --color-blush-peach: var(--blush-peach);
+  --color-sienna-brown: var(--sienna-brown);
+
+  /* Colores semánticos */
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-secondary: var(--secondary);
+  --color-on-secondary: var(--on-secondary);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-surface: var(--surface);
+  --color-on-surface: var(--on-surface);
+  --color-surface-variant: var(--surface-variant);
+  --color-on-surface-variant: var(--on-surface-variant);
+  --color-surface-fog: var(--surface-fog);
+  --color-outline: var(--outline);
+  --color-muted-ink: var(--muted-ink);
+  --color-disabled-ink: var(--disabled-ink);
+  --color-hint-ink: var(--hint-ink);
+
+  /* Alias shadcn/ui */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Colores de componente */
+  --color-button-primary: var(--button-primary-bg);
+  --color-button-primary-fg: var(--button-primary-fg);
+  --color-button-secondary: var(--button-secondary-bg);
+  --color-button-secondary-fg: var(--button-secondary-fg);
+  --color-button-secondary-border: var(--button-secondary-border);
+  --color-card-neutral: var(--card-neutral-bg);
+  --color-card-accent: var(--card-accent-bg);
+  --color-card-accent-fg: var(--card-accent-fg);
+  --color-input-bg: var(--input-bg);
+  --color-input-fg: var(--input-fg);
+  --color-input-border: var(--input-border);
+  --color-input-placeholder: var(--input-placeholder);
+  --color-nav-bg: var(--nav-bg);
+  --color-nav-fg: var(--nav-fg);
+  --color-nav-muted: var(--nav-muted-fg);
+  --color-nav-active: var(--nav-active-bg);
+
+  /* Tipografía (escala móvil del design system) */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-source-serif), Georgia, "Times New Roman", serif;
+  --font-heading: var(--font-source-serif), Georgia, "Times New Roman", serif;
+
+  --text-display: 32px;
+  --text-display--line-height: 1.2;
+  --text-display--letter-spacing: -0.64px;
+  --text-display--font-weight: 400;
+  --text-heading-lg: 30px;
+  --text-heading-lg--line-height: 1.22;
+  --text-heading-lg--letter-spacing: -0.45px;
+  --text-heading-lg--font-weight: 400;
+  --text-heading: 28px;
+  --text-heading--line-height: 1.25;
+  --text-heading--letter-spacing: -0.42px;
+  --text-heading--font-weight: 400;
+  --text-heading-sm: 26px;
+  --text-heading-sm--line-height: 1.18;
+  --text-heading-sm--letter-spacing: -0.23px;
+  --text-heading-sm--font-weight: 450;
+  --text-subheading: 22px;
+  --text-subheading--line-height: 1.5;
+  --text-subheading--font-weight: 400;
+  --text-body-lg: 20px;
+  --text-body-lg--line-height: 1.35;
+  --text-body-lg--font-weight: 500;
+  --text-body: 17px;
+  --text-body--line-height: 1.35;
+  --text-body--font-weight: 400;
+  --text-body-md: 16px;
+  --text-body-md--line-height: 1.5;
+  --text-body-md--font-weight: 400;
+  --text-caption: 15px;
+  --text-caption--line-height: 1.5;
+  --text-caption--font-weight: 430;
+  --text-label: 14px;
+  --text-label--line-height: 1.43;
+  --text-label--font-weight: 400;
+
+  /* Radios */
+  --radius-sm: 4px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* Movimiento */
+  --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+  --ease-surface-exit: cubic-bezier(0.3, 0, 1, 1);
+  --default-transition-duration: 100ms;
+}

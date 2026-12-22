@@ -1,0 +1,21 @@
+Estrada/
+├── AGENTS.md                 # Instrucciones cortas para la IA (también puedes llamarlo CLAUDE.md)
+├── MEMORY.md                 # Memoria viva entre sesiones (máx. ~50 líneas)
+├── .gitignore                # Excluye .env, node_modules, capturas de prueba, etc.
+├── dashboard.json            # Opcional: estado de fases, tareas y bloqueadores
+├── docs/
+│   ├── brief.md              # Tu brief actual (tal como lo compartiste)
+│   ├── constitution.md       # Principios innegociables del proyecto (se escribe una sola vez)
+│   ├── prd.md                # Requisitos completos, roles, RLS, supuestos y casos límite
+│   ├── architecture.md       # Stack, esquema de base de datos y límites del sistema
+│   └── design/               # Prototipos visuales (ej. HTML mobile-first) y tokens de UI
+├── specs/                    # Una carpeta por fase o módulo (SDD)
+│   ├── 001-acceso-permisos/
+│   │   ├── spec.md           # QUÉ y POR QUÉ (requisitos en formato EARS)
+│   │   ├── plan.md           # Plan técnico de la fase
+│   │   └── tasks.md          # Lista de tareas concretas
+│   ├── 002-horario-mapa-calor/
+│   ├── 003-estudio-biblico/
+│   └── 004-finanzas/
+├── tests/                    # Pruebas automatizadas
+└── src/                      # Código de la PWA (cuando empieces a programar)

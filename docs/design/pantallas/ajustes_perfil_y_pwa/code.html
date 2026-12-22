@@ -1,0 +1,321 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ajustes — Perfil y PWA</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'ink-black': '#17191c',
+        'paper-white': '#ffffff',
+        'mist-gray': '#f2f2f3',
+        'fog-white': '#fafafb',
+        'slate-gray': '#777b86',
+        'ash-gray': '#979799',
+        'smoke-gray': '#a3a6af',
+        'blush-peach': '#fbe1d1',
+        'sienna-brown': '#5d2a1a',
+        'primary': '#17191c',
+        'on-primary': '#ffffff',
+        'secondary': '#f2f2f3',
+        'on-secondary': '#17191c',
+        'accent': '#fbe1d1',
+        'on-accent': '#5d2a1a',
+        'surface': '#ffffff',
+        'on-surface': '#17191c',
+        'surface-variant': '#f2f2f3',
+        'on-surface-variant': '#5a5e68',
+        'surface-fog': '#fafafb',
+        'outline': '#e5e5e7',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        '4': '4px',
+        '8': '8px',
+        '12': '12px',
+        '16': '16px',
+        '20': '20px',
+        '24': '24px',
+        '28': '28px',
+        '32': '32px',
+        '40': '40px',
+        '64': '64px',
+        '80': '80px',
+        '96': '96px',
+        '124': '124px',
+        '128': '128px',
+        '160': '160px',
+      },
+      fontFamily: {
+        'display': ['"Source Serif 4"', 'sans-serif'],
+        'heading': ['"Source Serif 4"', 'sans-serif'],
+        'subheading': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display': ['90px', { lineHeight: '1.3', letterSpacing: '-2.25px', fontWeight: '400' }],
+        'display-mobile': ['32px', { lineHeight: '1.2', letterSpacing: '-0.64px', fontWeight: '400' }],
+        'heading-lg': ['64px', { lineHeight: '1.3', letterSpacing: '-0.96px', fontWeight: '400' }],
+        'heading-lg-mobile': ['30px', { lineHeight: '1.22', letterSpacing: '-0.45px', fontWeight: '400' }],
+        'heading': ['44px', { lineHeight: '1.3', letterSpacing: '-0.66px', fontWeight: '400' }],
+        'heading-mobile': ['28px', { lineHeight: '1.25', letterSpacing: '-0.42px', fontWeight: '400' }],
+        'heading-sm': ['26px', { lineHeight: '1.18', letterSpacing: '-0.23px', fontWeight: '450' }],
+        'subheading': ['22px', { lineHeight: '1.5', letterSpacing: '0px', fontWeight: '400' }],
+        'body-lg': ['20px', { lineHeight: '1.35', letterSpacing: '0px', fontWeight: '500' }],
+        'body': ['17px', { lineHeight: '1.35', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '1.5', letterSpacing: '0px', fontWeight: '400' }],
+        'caption': ['15px', { lineHeight: '1.5', letterSpacing: '0px', fontWeight: '430' }],
+        'label-sm': ['14px', { lineHeight: '1.43', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;1,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;430;450;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col max-w-md mx-auto bg-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Shared App Header (identical shell) -->
+    <header class="px-20 pt-20 pb-12 flex items-center justify-between gap-12">
+      <div class="flex items-center gap-8">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Panel familiar</span>
+      </div>
+      <div class="flex items-center gap-8">
+        <span class="inline-flex items-center justify-center w-32 h-32 rounded-full bg-surface-variant text-on-surface font-label text-label-sm" aria-label="Usuario David">
+          <span data-design-text-token="label-sm">D</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-20 pb-96 flex flex-col gap-20">
+
+      <!-- Page Title -->
+      <section class="flex flex-col gap-4">
+        <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="heading-mobile" class="font-heading text-heading-mobile text-on-surface text-balance">Ajustes</h1>
+        <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">
+          Perfil, notificaciones, aplicación y respaldo
+        </p>
+      </section>
+
+      <!-- 1. Perfil & Administración -->
+      <section class="flex flex-col gap-12" aria-labelledby="perfil-title">
+        <h2 id="perfil-title" data-design-text-token="heading-sm" class="font-subheading text-heading-sm text-on-surface">Perfil</h2>
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-lg bg-surface border border-outline p-20 shadow-[0_20px_25px_-5px_rgba(23,25,28,0.06),0_8px_10px_-6px_rgba(23,25,28,0.04)] flex flex-col gap-16">
+          <div class="flex items-center gap-12">
+            <span class="inline-flex items-center justify-center w-40 h-40 rounded-full bg-primary text-on-primary font-subheading text-body-lg shrink-0" aria-hidden="true">D</span>
+            <div class="flex flex-col gap-4 min-w-0">
+              <span data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface">David</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">david@familia.co · Administrador</span>
+            </div>
+          </div>
+
+          <div class="pt-12 border-t border-outline flex items-center justify-between gap-12">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Acceso completo a los 3 módulos</span>
+            <a href="../usuarios-permisos/UsuariosYPermisos.html" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" class="inline-flex items-center gap-4 font-label text-label-sm text-on-surface hover:underline shrink-0">
+              <span data-design-text-token="label-sm">Permisos →</span>
+            </a>
+          </div>
+        </article>
+      </section>
+
+      <!-- 2. Instalación PWA (Single Blush Peach accent card on screen) -->
+      <section aria-labelledby="pwa-title">
+        <article data-component-id="card-accent" data-component-type="card" data-component-variant="accent" class="rounded-xl bg-accent p-20 flex flex-col gap-12">
+          <div class="flex items-start justify-between gap-12">
+            <div class="flex flex-col gap-4">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-accent">Aplicación móvil (PWA)</span>
+              <h2 id="pwa-title" data-design-text-token="heading-sm" class="font-subheading text-heading-sm text-on-accent">Instalar en el celular</h2>
+            </div>
+            <span class="material-symbols-outlined text-heading-sm text-on-accent shrink-0" aria-hidden="true">install_mobile</span>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-accent text-pretty">
+            Ábrela desde la pantalla de inicio sin barra del navegador y con acceso rápido sin conexión.
+          </p>
+          <div class="pt-4 flex items-center justify-between gap-12">
+            <button id="btn-install-pwa" type="button" onclick="installPwa()" class="inline-flex items-center justify-center gap-8 rounded-full bg-primary text-on-primary px-16 py-8 font-body text-label-sm hover:opacity-90">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">download</span>
+              <span id="pwa-btn-label" data-design-text-token="label-sm">Instalar app</span>
+            </button>
+            <span id="pwa-status" data-design-text-token="label-sm" class="font-label text-label-sm text-on-accent">Lista para instalar</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- 3. Notificaciones -->
+      <section class="flex flex-col gap-12" aria-labelledby="notif-title">
+        <h2 id="notif-title" data-design-text-token="heading-sm" class="font-subheading text-heading-sm text-on-surface">Notificaciones</h2>
+
+        <div class="rounded-xl bg-surface-variant p-16 flex flex-col gap-16">
+          <div class="flex items-center justify-between gap-12">
+            <div class="flex flex-col gap-4">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Actividades del día</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Recordatorio a las 7:30 a. m.</span>
+            </div>
+            <button type="button" role="switch" aria-checked="true" aria-label="Notificaciones de actividades del día" onclick="toggleSwitch(this)" class="w-40 h-24 rounded-full bg-primary p-4 flex items-center justify-end transition-colors duration-state-change ease-state-change shrink-0">
+              <span class="w-16 h-16 rounded-full bg-on-primary inline-block"></span>
+            </button>
+          </div>
+
+          <div class="pt-12 border-t border-outline flex items-center justify-between gap-12">
+            <div class="flex flex-col gap-4">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Alertas de presupuesto</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Avisar al superar el 80 % de un tope</span>
+            </div>
+            <button type="button" role="switch" aria-checked="true" aria-label="Alertas de presupuesto" onclick="toggleSwitch(this)" class="w-40 h-24 rounded-full bg-primary p-4 flex items-center justify-end transition-colors duration-state-change ease-state-change shrink-0">
+              <span class="w-16 h-16 rounded-full bg-on-primary inline-block"></span>
+            </button>
+          </div>
+
+          <div class="pt-12 border-t border-outline flex items-center justify-between gap-12">
+            <div class="flex flex-col gap-4">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Estudio bíblico</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Aviso los jueves a las 6:30 p. m.</span>
+            </div>
+            <button type="button" role="switch" aria-checked="false" aria-label="Notificaciones de estudio bíblico" onclick="toggleSwitch(this)" class="w-40 h-24 rounded-full bg-surface border border-outline p-4 flex items-center justify-start transition-colors duration-state-change ease-state-change shrink-0">
+              <span class="w-16 h-16 rounded-full bg-slate-gray inline-block"></span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Exportación de datos -->
+      <section class="flex flex-col gap-12" aria-labelledby="export-title">
+        <h2 id="export-title" data-design-text-token="heading-sm" class="font-subheading text-heading-sm text-on-surface">Exportar datos</h2>
+
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-xl bg-surface-variant p-20 flex flex-col gap-12">
+          <div class="flex flex-col gap-4">
+            <span data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface">Respaldo familiar completo</span>
+            <p id="backup-note" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">
+              Incluye horario, movimientos en COP y programa de estudio. Último respaldo: 15 dic 2026.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-8 pt-4">
+            <button type="button" onclick="generateBackup(&#39;CSV&#39;)" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="rounded-full bg-surface text-on-surface border border-primary px-16 py-8 font-body text-label-sm hover:bg-surface-fog">
+              <span data-design-text-token="label-sm">Preparar CSV</span>
+            </button>
+            <button type="button" onclick="generateBackup(&#39;JSON&#39;)" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="rounded-full bg-surface text-on-surface border border-primary px-16 py-8 font-body text-label-sm hover:bg-surface-fog">
+              <span data-design-text-token="label-sm">Preparar JSON</span>
+            </button>
+          </div>
+        </article>
+      </section>
+
+      <!-- Session Sign Out -->
+      <section class="pt-4 border-t border-outline flex items-center justify-between gap-12">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Sesión recordada en este celular</span>
+        <a href="../acceso/Acceso.html" class="font-label text-label-sm text-on-accent hover:underline py-4">
+          Cerrar sesión
+        </a>
+      </section>
+
+    </main>
+
+    <!-- Shared Bottom Navigation Bar (verbatim shell) -->
+    <nav aria-label="Navegación principal" class="fixed bottom-0 inset-x-0 max-w-md mx-auto bg-surface border-t border-outline px-12 py-8 z-20">
+      <ul class="grid grid-cols-5 items-center">
+        <li>
+          <a href="../hoy/Hoy.html" class="flex flex-col items-center justify-center gap-4 py-4 text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">today</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Hoy</span>
+          </a>
+        </li>
+        <li>
+          <a href="../semana/Semana.html" class="flex flex-col items-center justify-center gap-4 py-4 text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">calendar_today</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Horario</span>
+          </a>
+        </li>
+        <li>
+          <a href="../finanzas/Finanzas.html" class="flex flex-col items-center justify-center gap-4 py-4 text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">account_balance_wallet</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Finanzas</span>
+          </a>
+        </li>
+        <li>
+          <a href="../estudio/Estudio.html" class="flex flex-col items-center justify-center gap-4 py-4 text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">menu_book</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Estudio</span>
+          </a>
+        </li>
+        <li>
+          <a href="Ajustes.html" aria-current="page" class="flex flex-col items-center justify-center gap-4 py-4 text-on-surface">
+            <span class="material-symbols-outlined text-body-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Ajustes</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+  </div>
+
+  <script>
+    function toggleSwitch(btn) {
+      var active = btn.getAttribute('aria-checked') === 'true';
+      var knob = btn.querySelector('span');
+      btn.setAttribute('aria-checked', active ? 'false' : 'true');
+      if (active) {
+        btn.classList.remove('bg-primary', 'justify-end');
+        btn.classList.add('bg-surface', 'border', 'border-outline', 'justify-start');
+        knob.classList.remove('bg-on-primary');
+        knob.classList.add('bg-slate-gray');
+      } else {
+        btn.classList.remove('bg-surface', 'border', 'border-outline', 'justify-start');
+        btn.classList.add('bg-primary', 'justify-end');
+        knob.classList.remove('bg-slate-gray');
+        knob.classList.add('bg-on-primary');
+      }
+    }
+
+    function installPwa() {
+      document.getElementById('pwa-btn-label').textContent = 'Instalada ✓';
+      document.getElementById('pwa-status').textContent = 'Añadida al inicio';
+    }
+
+    function generateBackup(format) {
+      document.getElementById('backup-note').textContent =
+        'Respaldo ' + format + ' listo (22 dic 2026). Incluye horario, movimientos en COP y estudio.';
+    }
+  </script>
+
+
+</body></html>

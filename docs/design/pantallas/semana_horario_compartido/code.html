@@ -1,0 +1,350 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semana — Horario compartido</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'ink-black': '#17191c',
+        'paper-white': '#ffffff',
+        'mist-gray': '#f2f2f3',
+        'fog-white': '#fafafb',
+        'slate-gray': '#777b86',
+        'ash-gray': '#979799',
+        'smoke-gray': '#a3a6af',
+        'blush-peach': '#fbe1d1',
+        'sienna-brown': '#5d2a1a',
+        'primary': '#17191c',
+        'on-primary': '#ffffff',
+        'secondary': '#f2f2f3',
+        'on-secondary': '#17191c',
+        'accent': '#fbe1d1',
+        'on-accent': '#5d2a1a',
+        'surface': '#ffffff',
+        'on-surface': '#17191c',
+        'surface-variant': '#f2f2f3',
+        'on-surface-variant': '#5a5e68',
+        'surface-fog': '#fafafb',
+        'outline': '#e5e5e7',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        '4': '4px',
+        '8': '8px',
+        '12': '12px',
+        '16': '16px',
+        '20': '20px',
+        '24': '24px',
+        '28': '28px',
+        '32': '32px',
+        '40': '40px',
+        '64': '64px',
+        '80': '80px',
+        '96': '96px',
+        '124': '124px',
+        '128': '128px',
+        '160': '160px',
+      },
+      fontFamily: {
+        'display': ['"Source Serif 4"', 'sans-serif'],
+        'heading': ['"Source Serif 4"', 'sans-serif'],
+        'subheading': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display': ['90px', { lineHeight: '1.3', letterSpacing: '-2.25px', fontWeight: '400' }],
+        'display-mobile': ['32px', { lineHeight: '1.2', letterSpacing: '-0.64px', fontWeight: '400' }],
+        'heading-lg': ['64px', { lineHeight: '1.3', letterSpacing: '-0.96px', fontWeight: '400' }],
+        'heading-lg-mobile': ['30px', { lineHeight: '1.22', letterSpacing: '-0.45px', fontWeight: '400' }],
+        'heading': ['44px', { lineHeight: '1.3', letterSpacing: '-0.66px', fontWeight: '400' }],
+        'heading-mobile': ['28px', { lineHeight: '1.25', letterSpacing: '-0.42px', fontWeight: '400' }],
+        'heading-sm': ['26px', { lineHeight: '1.18', letterSpacing: '-0.23px', fontWeight: '450' }],
+        'subheading': ['22px', { lineHeight: '1.5', letterSpacing: '0px', fontWeight: '400' }],
+        'body-lg': ['20px', { lineHeight: '1.35', letterSpacing: '0px', fontWeight: '500' }],
+        'body': ['17px', { lineHeight: '1.35', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '1.5', letterSpacing: '0px', fontWeight: '400' }],
+        'caption': ['15px', { lineHeight: '1.5', letterSpacing: '0px', fontWeight: '430' }],
+        'label-sm': ['14px', { lineHeight: '1.43', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;1,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;430;450;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col max-w-md mx-auto bg-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Shared App Header (identical shell) -->
+    <header class="px-20 pt-20 pb-12 flex items-center justify-between gap-12">
+      <div class="flex items-center gap-8">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Panel familiar</span>
+      </div>
+      <div class="flex items-center gap-8">
+        <span class="inline-flex items-center justify-center w-32 h-32 rounded-full bg-surface-variant text-on-surface font-label text-label-sm" aria-label="Usuario David">
+          <span data-design-text-token="label-sm">D</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-20 pb-96 flex flex-col gap-20">
+
+      <!-- Page Title & Primary Action -->
+      <section class="flex flex-col gap-12">
+        <div class="flex items-start justify-between gap-12">
+          <div class="flex flex-col gap-4">
+            <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="heading-mobile" class="font-heading text-heading-mobile text-on-surface text-balance">Horario semanal</h1>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">Lun 22 – Dom 28 dic</p>
+          </div>
+          <a href="../crear-editar-actividad/CrearOEditarActividad.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-4 rounded-full bg-primary text-on-primary border border-primary px-16 py-8 font-body text-label-sm shrink-0 transition-opacity duration-state-change ease-state-change hover:opacity-90">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">add</span>
+            <span data-design-text-token="label-sm">Nueva</span>
+          </a>
+        </div>
+
+        <!-- Module Sub-navigation Tabs -->
+        <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" role="tablist" aria-label="Vistas del módulo Horario" class="inline-flex rounded-full bg-surface-variant p-4 gap-4 w-full">
+          <a href="Semana.html" role="tab" aria-selected="true" class="flex-1 text-center rounded-full bg-primary text-on-primary px-12 py-8 font-body text-label-sm">
+            <span data-design-text-token="label-sm">Semana</span>
+          </a>
+          <a href="../pendientes/Pendientes.html" role="tab" aria-selected="false" class="flex-1 text-center rounded-full bg-transparent text-on-surface-variant px-12 py-8 font-body text-label-sm hover:text-on-surface">
+            <span data-design-text-token="label-sm">Pendientes</span>
+          </a>
+          <a href="../mapa-calor/MapaDeCalor.html" role="tab" aria-selected="false" class="flex-1 text-center rounded-full bg-transparent text-on-surface-variant px-12 py-8 font-body text-label-sm hover:text-on-surface">
+            <span data-design-text-token="label-sm">Mapa</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Controls: Day/Week toggle & Person Filter -->
+      <section class="flex flex-col gap-12">
+        <div class="flex items-center justify-between gap-8">
+          <div class="inline-flex items-center gap-4">
+            <button type="button" aria-label="Semana anterior" class="inline-flex items-center justify-center w-32 h-32 rounded-full bg-surface-variant text-on-surface hover:bg-surface-fog">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">chevron_left</span>
+            </button>
+            <button type="button" aria-label="Semana siguiente" class="inline-flex items-center justify-center w-32 h-32 rounded-full bg-surface-variant text-on-surface hover:bg-surface-fog">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">chevron_right</span>
+            </button>
+          </div>
+
+          <div class="inline-flex rounded-full border border-outline p-4 gap-4" role="group" aria-label="Vista por día o semana">
+            <button type="button" onclick="setViewMode(&#39;semana&#39;, this)" class="view-mode-btn rounded-full bg-primary text-on-primary px-12 py-4 font-label text-label-sm">Semana</button>
+            <button type="button" onclick="setViewMode(&#39;dia&#39;, this)" class="view-mode-btn rounded-full bg-transparent text-on-surface-variant px-12 py-4 font-label text-label-sm">Día</button>
+          </div>
+        </div>
+
+        <!-- Filter by person -->
+        <div class="flex items-center gap-8 overflow-x-auto pb-4" role="group" aria-label="Filtrar por persona">
+          <button type="button" onclick="filterPerson(&#39;Todos&#39;, this)" class="person-chip shrink-0 rounded-full bg-primary text-on-primary px-16 py-8 font-label text-label-sm">Todos</button>
+          <button type="button" onclick="filterPerson(&#39;David&#39;, this)" class="person-chip shrink-0 rounded-full bg-surface-variant text-on-surface px-16 py-8 font-label text-label-sm">David</button>
+          <button type="button" onclick="filterPerson(&#39;Laura&#39;, this)" class="person-chip shrink-0 rounded-full bg-surface-variant text-on-surface px-16 py-8 font-label text-label-sm">Laura</button>
+          <button type="button" onclick="filterPerson(&#39;Mateo&#39;, this)" class="person-chip shrink-0 rounded-full bg-surface-variant text-on-surface px-16 py-8 font-label text-label-sm">Mateo</button>
+          <button type="button" onclick="filterPerson(&#39;Sofía&#39;, this)" class="person-chip shrink-0 rounded-full bg-surface-variant text-on-surface px-16 py-8 font-label text-label-sm">Sofía</button>
+        </div>
+
+        <!-- Legend for Fija vs Variable -->
+        <div class="flex items-center gap-16">
+          <span class="inline-flex items-center gap-4 font-label text-label-sm text-on-surface-variant">
+            <span class="w-12 h-12 rounded-sm bg-surface-variant border border-outline inline-block" aria-hidden="true"></span>
+            Fija (se repite)
+          </span>
+          <span class="inline-flex items-center gap-4 font-label text-label-sm text-on-surface-variant">
+            <span class="w-12 h-12 rounded-sm bg-surface border border-primary inline-block" aria-hidden="true"></span>
+            Variable (una fecha)
+          </span>
+        </div>
+      </section>
+
+      <!-- Aviso de cruces (Única tarjeta Blush Peach de la vista) -->
+      <section aria-label="Aviso de cruces">
+        <article data-component-id="card-accent" data-component-type="card" data-component-variant="accent" class="rounded-xl bg-accent p-16 flex items-center gap-12">
+          <span class="material-symbols-outlined text-body-lg text-on-accent shrink-0" aria-hidden="true">warning</span>
+          <div class="flex flex-col gap-4">
+            <h2 data-design-text-token="body-md" class="font-body text-body-md text-on-accent">Cruce el miércoles · 6:00 p. m.</h2>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-accent text-pretty">
+              Clase de inglés (Mateo) coincide con Cita médica (Laura).
+            </p>
+          </div>
+        </article>
+      </section>
+
+      <!-- Weekly Schedule Days -->
+      <section id="schedule-days" class="flex flex-col gap-20">
+
+        <!-- Martes 22 -->
+        <div class="day-group flex flex-col gap-8" data-day="martes">
+          <h2 data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface">Martes 22 · Hoy</h2>
+
+          <div class="activity-card rounded-xl bg-surface-variant p-16 flex items-center justify-between gap-12" data-person="Mateo">
+            <div class="flex flex-col gap-4 min-w-0">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Sacar reciclaje</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">7:00 p. m. · Fija · Mateo</span>
+            </div>
+            <span class="material-symbols-outlined text-body text-on-surface-variant shrink-0" aria-label="Actividad fija">repeat</span>
+          </div>
+
+          <div class="activity-card rounded-xl bg-surface border border-primary p-16 flex items-center justify-between gap-12" data-person="Laura">
+            <div class="flex flex-col gap-4 min-w-0">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Comprar frutas y verduras</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Sin hora · Variable · Laura</span>
+            </div>
+            <span class="material-symbols-outlined text-body text-on-surface shrink-0" aria-label="Actividad variable">event</span>
+          </div>
+        </div>
+
+        <!-- Miércoles 23 -->
+        <div class="day-group flex flex-col gap-8" data-day="miercoles">
+          <h2 data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface">Miércoles 23</h2>
+
+          <div class="activity-card rounded-xl bg-surface-variant p-16 flex items-center justify-between gap-12" data-person="Mateo">
+            <div class="flex flex-col gap-4 min-w-0">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Clase de inglés</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">6:00 p. m. · Fija · Mateo</span>
+            </div>
+            <span class="material-symbols-outlined text-body text-on-surface-variant shrink-0" aria-label="Actividad fija">repeat</span>
+          </div>
+
+          <div class="activity-card rounded-xl bg-surface border border-primary p-16 flex items-center justify-between gap-12" data-person="Laura">
+            <div class="flex flex-col gap-4 min-w-0">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Cita médica general</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">6:00 p. m. · Variable · Laura</span>
+            </div>
+            <span class="material-symbols-outlined text-body text-on-surface shrink-0" aria-label="Actividad variable">event</span>
+          </div>
+        </div>
+
+        <!-- Jueves 24 -->
+        <div class="day-group flex flex-col gap-8" data-day="jueves">
+          <h2 data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface">Jueves 24</h2>
+
+          <div class="activity-card rounded-xl bg-surface-variant p-16 flex items-center justify-between gap-12" data-person="David">
+            <div class="flex flex-col gap-4 min-w-0">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Estudio bíblico en familia</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">7:30 p. m. · Fija · David y Laura</span>
+            </div>
+            <span class="material-symbols-outlined text-body text-on-surface-variant shrink-0" aria-label="Actividad fija">repeat</span>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- Shared Bottom Navigation Bar (identical shell) -->
+    <nav aria-label="Navegación principal" class="fixed bottom-0 inset-x-0 max-w-md mx-auto bg-surface border-t border-outline px-12 py-8 z-20">
+      <ul class="grid grid-cols-5 items-center">
+        <li>
+          <a href="../hoy/Hoy.html" class="flex flex-col items-center justify-center gap-4 py-4 text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">today</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Hoy</span>
+          </a>
+        </li>
+        <li>
+          <a href="Semana.html" aria-current="page" class="flex flex-col items-center justify-center gap-4 py-4 text-on-surface">
+            <span class="material-symbols-outlined text-body-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">calendar_today</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Horario</span>
+          </a>
+        </li>
+        <li>
+          <a href="../finanzas/Finanzas.html" class="flex flex-col items-center justify-center gap-4 py-4 text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">account_balance_wallet</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Finanzas</span>
+          </a>
+        </li>
+        <li>
+          <a href="../estudio/Estudio.html" class="flex flex-col items-center justify-center gap-4 py-4 text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">menu_book</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Estudio</span>
+          </a>
+        </li>
+        <li>
+          <a href="../ajustes/Ajustes.html" class="flex flex-col items-center justify-center gap-4 py-4 text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Ajustes</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+  </div>
+
+  <script>
+    function filterPerson(person, btn) {
+      document.querySelectorAll('.person-chip').forEach(function (el) {
+        el.classList.remove('bg-primary', 'text-on-primary');
+        el.classList.add('bg-surface-variant', 'text-on-surface');
+      });
+      btn.classList.remove('bg-surface-variant', 'text-on-surface');
+      btn.classList.add('bg-primary', 'text-on-primary');
+
+      document.querySelectorAll('.activity-card').forEach(function (card) {
+        var cardPerson = card.getAttribute('data-person');
+        if (person === 'Todos' || cardPerson === person) {
+          card.removeAttribute('hidden');
+        } else {
+          card.setAttribute('hidden', '');
+        }
+      });
+    }
+
+    function setViewMode(mode, btn) {
+      document.querySelectorAll('.view-mode-btn').forEach(function (el) {
+        el.classList.remove('bg-primary', 'text-on-primary');
+        el.classList.add('bg-transparent', 'text-on-surface-variant');
+      });
+      btn.classList.remove('bg-transparent', 'text-on-surface-variant');
+      btn.classList.add('bg-primary', 'text-on-primary');
+
+      document.querySelectorAll('.day-group').forEach(function (group) {
+        if (mode === 'dia' && group.getAttribute('data-day') !== 'martes') {
+          group.setAttribute('hidden', '');
+        } else {
+          group.removeAttribute('hidden');
+        }
+      });
+    }
+  </script>
+
+
+</body></html>
