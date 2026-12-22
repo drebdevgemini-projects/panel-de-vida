@@ -17,7 +17,7 @@ Regla: implementar **una tarea a la vez**, verificarla y actualizar `MEMORY.md` 
   - **Descripción:** Crear `src/lib/supabase/client.ts`, `server.ts` y `admin.ts` (solo servidor, usando `service_role` desde `.env.local`), más `src/lib/validators/auth.ts` (correo/alias válido, contraseña ≥ 8 caracteres, confirmación coincidente y distinta a la temporal) y sus pruebas unitarias.
   - **Hecho cuando:** `node --test` (o el runner configurado) pasa en verde para todos los casos válidos e inválidos de los validadores, y ninguna variable `service_role` lleva prefijo `NEXT_PUBLIC_`.
 
-- [ ] **T4 · Middleware de protección de rutas y cambio obligatorio de clave**
+- [x] **T4 · Middleware de protección de rutas y cambio obligatorio de clave**
   - **Cubre:** RF-1, RF-7, RF-9, RF-15, RF-16.
   - **Descripción:** Implementar `src/middleware.ts` para refrescar la sesión SSR, bloquear usuarios sin sesión o desactivados (`is_active = false`), forzar `/cambiar-clave` si `must_change_password = true`, y bloquear `/admin/*` a no-administradores. Incluir helper `handlePermissionDenied` para redirigir a `/hoy` con aviso ante errores `403`.
   - **Hecho cuando:** un usuario sin sesión es redirigido a `/acceso`, uno con `must_change_password = true` no puede entrar a `/hoy`, y un no-admin es redirigido fuera de `/admin/usuarios`.

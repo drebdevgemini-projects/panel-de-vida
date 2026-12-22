@@ -17,7 +17,7 @@ export async function updateSession(request: NextRequest) {
         return request.cookies.getAll();
       },
       setAll(cookiesToSet) {
-        cookiesToSet.forEach(({ name, value, options }) =>
+        cookiesToSet.forEach(({ name, value }) =>
           request.cookies.set(name, value),
         );
         supabaseResponse = NextResponse.next({ request });
@@ -30,7 +30,14 @@ export async function updateSession(request: NextRequest) {
 
   // Valida y refresca el token de sesión. No ejecutar código entre
   // createServerClient y getClaims().
-  await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
+  const claimsSub = data?.claims?.sub;
+  const userId = typeof claimsSub === "string" ? claimsSub : null;
 
-  return supabaseResponse;
+  return {
+    supabase,
+    userId,
+    // Getter para incluir cookies escritas después (p. ej. al cerrar sesión).
+    getResponse: () => supabaseResponse,
+  };
 }
