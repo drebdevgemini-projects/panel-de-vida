@@ -1,0 +1,205 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import Link from "next/link";
+import { io } from "next/cache";
+import {
+  ArrowRight,
+  BookOpen,
+  CalendarDays,
+  CircleAlert,
+  House,
+  ShieldCheck,
+  Wallet,
+} from "lucide-react";
+
+import { formatFechaLarga } from "@/lib/app/fecha";
+import { getPanelContext } from "@/lib/app/panel-context";
+import {
+  getAccessLabel,
+  type AppModule,
+} from "@/lib/auth/module-access";
+
+export const metadata: Metadata = {
+  title: "Hoy",
+};
+
+type HoyPageProps = {
+  searchParams: Promise<{ aviso?: string | string[] }>;
+};
+
+const MODULE_ICONS = {
+  horario: CalendarDays,
+  finanzas: Wallet,
+  estudio: BookOpen,
+} as const satisfies Record<AppModule, typeof CalendarDays>;
+
+export default function HoyPage({ searchParams }: HoyPageProps) {
+  return (
+    <main className="flex flex-1 flex-col gap-6 px-5 pt-2 pb-6">
+      <header className="flex flex-col gap-1">
+        <Suspense fallback={<span className="h-5" aria-hidden="true" />}>
+          <FechaActual />
+        </Suspense>
+        <h1 className="font-heading text-heading-lg text-balance text-foreground">
+          Hoy en familia
+        </h1>
+      </header>
+
+      <Suspense fallback={null}>
+        <AvisoPermisos searchParams={searchParams} />
+      </Suspense>
+
+      <Suspense fallback={<ContenidoSkeleton />}>
+        <ContenidoHoy />
+      </Suspense>
+    </main>
+  );
+}
+
+async function FechaActual() {
+  await io();
+  return (
+    <p className="text-label text-on-surface-variant">{formatFechaLarga()}</p>
+  );
+}
+
+async function AvisoPermisos({
+  searchParams,
+}: {
+  searchParams: HoyPageProps["searchParams"];
+}) {
+  const { aviso } = await searchParams;
+
+  if (aviso !== "sin-permiso") {
+    return null;
+  }
+
+  return (
+    <div
+      role="status"
+      className="flex items-start gap-2 rounded-md border border-outline bg-surface-fog px-4 py-3 text-label text-on-surface"
+    >
+      <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+      <p className="text-pretty">Tus permisos fueron actualizados.</p>
+    </div>
+  );
+}
+
+async function ContenidoHoy() {
+  const { profile, modules } = await getPanelContext();
+
+  return (
+    <div className="flex flex-1 flex-col gap-6">
+      {modules.length === 0 ? (
+        <EstadoVacio />
+      ) : (
+        <section
+          aria-labelledby="modulos-titulo"
+          className="flex flex-col gap-3"
+        >
+          <h2 id="modulos-titulo" className="text-body-lg text-on-surface">
+            Tus módulos
+          </h2>
+          <ul className="flex flex-col gap-3">
+            {modules.map((module) => {
+              const Icon = MODULE_ICONS[module.key];
+              return (
+                <li key={module.key}>
+                  <article className="flex items-start gap-3 rounded-xl bg-card-neutral p-5">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface text-on-surface">
+                      <Icon className="size-5" aria-hidden="true" />
+                    </span>
+                    <div className="flex min-w-0 flex-1 flex-col gap-1">
+                      <h3 className="text-body-lg text-on-surface">
+                        {module.label}
+                      </h3>
+                      <p className="text-caption text-pretty text-muted-foreground">
+                        {module.description}
+                      </p>
+                      <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <span className="rounded-full bg-surface px-2.5 py-1 text-label text-on-surface-variant">
+                          {getAccessLabel(module.access)}
+                        </span>
+                        <span className="text-label text-muted-foreground">
+                          Próximamente
+                        </span>
+                      </div>
+                    </div>
+                  </article>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
+      {profile.is_admin ? <AccesoAdmin /> : null}
+    </div>
+  );
+}
+
+function EstadoVacio() {
+  return (
+    <section
+      aria-labelledby="sin-modulos-titulo"
+      className="flex flex-col gap-3 rounded-xl bg-card-accent p-6 text-card-accent-fg"
+    >
+      <span className="flex size-11 items-center justify-center rounded-full bg-surface/60">
+        <House className="size-5" aria-hidden="true" />
+      </span>
+      <div className="flex flex-col gap-1.5">
+        <h2
+          id="sin-modulos-titulo"
+          className="font-heading text-heading-sm text-balance"
+        >
+          Aún no tienes módulos asignados
+        </h2>
+        <p className="text-body-md text-pretty">
+          Pídele al administrador del hogar que te asigne acceso a los módulos
+          que necesitas. Cuando lo haga, aparecerán aquí.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+function AccesoAdmin() {
+  return (
+    <section aria-labelledby="admin-titulo">
+      <Link
+        href="/admin/usuarios"
+        // /admin/usuarios se construye en T9; evita un prefetch 404 mientras tanto.
+        prefetch={false}
+        className="flex min-h-11 items-center gap-3 rounded-xl bg-card-accent p-5 text-card-accent-fg transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      >
+        <ShieldCheck className="size-5 shrink-0" aria-hidden="true" />
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <h2 id="admin-titulo" className="text-body-lg">
+            Usuarios y permisos
+          </h2>
+          <span className="text-label">
+            Crea cuentas, asigna permisos y restablece claves.
+          </span>
+        </span>
+        <ArrowRight className="size-5 shrink-0" aria-hidden="true" />
+      </Link>
+    </section>
+  );
+}
+
+function ContenidoSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="flex flex-1 flex-col gap-3"
+    >
+      <span className="sr-only">Cargando tus módulos…</span>
+      <div aria-hidden="true" className="flex flex-col gap-3">
+        <div className="h-6 w-32 animate-pulse rounded-full bg-surface-variant" />
+        <div className="h-28 animate-pulse rounded-xl bg-surface-variant" />
+        <div className="h-28 animate-pulse rounded-xl bg-surface-variant" />
+      </div>
+    </div>
+  );
+}

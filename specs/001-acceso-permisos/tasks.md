@@ -32,7 +32,7 @@ Regla: implementar **una tarea a la vez**, verificarla y actualizar `MEMORY.md` 
   - **Descripción:** Construir `src/app/cambiar-clave/page.tsx` y la acción `auth/change-password` para exigir una nueva contraseña personal (≥ 8 caracteres, confirmada y distinta a la temporal) y actualizar `must_change_password = false`.
   - **Hecho cuando:** un usuario recién creado completa el cambio, deja de ser redirigido a `/cambiar-clave` y puede entrar a `/hoy`; si ingresa la misma clave temporal o menos de 8 caracteres, el sistema lo rechaza con mensaje claro.
 
-- [ ] **T7 · Shell móvil y pantalla Hoy filtrada por permisos**
+- [x] **T7 · Shell móvil y pantalla Hoy filtrada por permisos**
   - **Cubre:** RF-11, RF-16.
   - **Descripción:** Crear `src/app/(app)/layout.tsx` (barra de navegación inferior adaptada a permisos) y `src/app/(app)/hoy/page.tsx` mostrando únicamente los módulos con nivel `Lector` o `Editor`, además del estado vacío amable cuando no hay módulos asignados.
   - **Hecho cuando:** un usuario con `Sin acceso` en los tres módulos ve el estado vacío amable; uno con `Lector` en Horario ve únicamente ese módulo y el acceso a `/admin/usuarios` solo aparece para el administrador.
