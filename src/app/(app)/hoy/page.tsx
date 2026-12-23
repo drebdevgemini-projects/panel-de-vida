@@ -168,8 +168,6 @@ function AccesoAdmin() {
     <section aria-labelledby="admin-titulo">
       <Link
         href="/admin/usuarios"
-        // /admin/usuarios se construye en T9; evita un prefetch 404 mientras tanto.
-        prefetch={false}
         className="flex min-h-11 items-center gap-3 rounded-xl bg-card-accent p-5 text-card-accent-fg transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
         <ShieldCheck className="size-5 shrink-0" aria-hidden="true" />

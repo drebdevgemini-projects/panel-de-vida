@@ -42,7 +42,7 @@ Regla: implementar **una tarea a la vez**, verificarla y actualizar `MEMORY.md` 
   - **Descripción:** Implementar `admin/create-user`, `admin/update-permission`, `admin/reset-password` y `admin/set-user-active` validando `is_admin()` en el servidor antes de usar `service_role`. Impedir que el admin se desactive a sí mismo o modifique su fila fija, rechazar correos duplicados y revocar sesiones al desactivar.
   - **Hecho cuando:** un usuario no-admin que invoca cualquiera de estas acciones recibe rechazo en el servidor, crear un duplicado devuelve error claro y el admin no puede desactivarse a sí mismo.
 
-- [ ] **T9 · Pantalla de Usuarios y permisos (solo Administrador)**
+- [x] **T9 · Pantalla de Usuarios y permisos (solo Administrador)**
   - **Cubre:** RF-5, RF-6, RF-7, RF-8, RF-9, RF-14.
   - **Descripción:** Construir `src/app/(app)/admin/usuarios/page.tsx` con formulario para crear cuenta con clave temporal, matriz usuario × módulo (mostrando al administrador como `Admin (fijo)`), modal de restablecimiento de clave y botones de desactivar/reactivar con estados de carga, error y éxito.
   - **Hecho cuando:** en vista móvil el admin puede crear un familiar, cambiar sus permisos por módulo, restablecer su clave temporal, desactivarlo y reactivarlo sin errores ni desbordes visuales.

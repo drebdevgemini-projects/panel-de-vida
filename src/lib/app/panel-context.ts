@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { io } from "next/cache";
 import { redirect } from "next/navigation";
 
 import {
@@ -30,6 +31,9 @@ type ProfileRow = {
 };
 
 async function loadPanelContext(): Promise<PanelContext> {
+  // La sesión SSR y Supabase Auth leen la hora actual; sin `io()` el
+  // prerender parcial puede intentar hornear ese valor en build.
+  await io();
   const supabase = await createClient();
   const { data: claimsData, error: claimsError } =
     await supabase.auth.getClaims();
