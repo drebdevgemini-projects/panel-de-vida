@@ -37,7 +37,7 @@ Regla: implementar **una tarea a la vez**, verificarla y actualizar `MEMORY.md` 
   - **Descripción:** Crear `src/app/(app)/layout.tsx` (barra de navegación inferior adaptada a permisos) y `src/app/(app)/hoy/page.tsx` mostrando únicamente los módulos con nivel `Lector` o `Editor`, además del estado vacío amable cuando no hay módulos asignados.
   - **Hecho cuando:** un usuario con `Sin acceso` en los tres módulos ve el estado vacío amable; uno con `Lector` en Horario ve únicamente ese módulo y el acceso a `/admin/usuarios` solo aparece para el administrador.
 
-- [ ] **T8 · Acciones de servidor de administración (crear, permisos, clave, estado)**
+- [x] **T8 · Acciones de servidor de administración (crear, permisos, clave, estado)**
   - **Cubre:** RF-5, RF-6, RF-7, RF-8, RF-9, RF-14.
   - **Descripción:** Implementar `admin/create-user`, `admin/update-permission`, `admin/reset-password` y `admin/set-user-active` validando `is_admin()` en el servidor antes de usar `service_role`. Impedir que el admin se desactive a sí mismo o modifique su fila fija, rechazar correos duplicados y revocar sesiones al desactivar.
   - **Hecho cuando:** un usuario no-admin que invoca cualquiera de estas acciones recibe rechazo en el servidor, crear un duplicado devuelve error claro y el admin no puede desactivarse a sí mismo.

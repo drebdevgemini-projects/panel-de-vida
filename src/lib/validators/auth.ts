@@ -62,7 +62,40 @@ export const resetPasswordSchema = z.object({
   temporaryPassword: passwordSchema,
 });
 
+export const UPDATE_PERMISSION_MODULES = [
+  "horario",
+  "estudio",
+  "finanzas",
+] as const;
+
+export const UPDATE_PERMISSION_LEVELS = [
+  "sin_acceso",
+  "lector",
+  "editor",
+] as const;
+
+export const updatePermissionSchema = z.object({
+  userId: z.uuid({ error: "El usuario no es válido." }),
+  module: z.enum(UPDATE_PERMISSION_MODULES, {
+    error: "El módulo no es válido.",
+  }),
+  level: z.enum(UPDATE_PERMISSION_LEVELS, {
+    error: "El nivel de permiso no es válido.",
+  }),
+});
+
+export const setUserActiveSchema = z.object({
+  userId: z.uuid({ error: "El usuario no es válido." }),
+  active: z
+    .enum(["true", "false"], {
+      error: "El estado del usuario no es válido.",
+    })
+    .transform((value) => value === "true"),
+});
+
 export type LoginInput = z.infer<typeof loginSchema>;
 export type CreateUserInput = z.infer<typeof createUserSchema>;
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
+export type UpdatePermissionInput = z.infer<typeof updatePermissionSchema>;
+export type SetUserActiveInput = z.infer<typeof setUserActiveSchema>;

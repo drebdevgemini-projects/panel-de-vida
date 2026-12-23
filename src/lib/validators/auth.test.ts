@@ -7,6 +7,8 @@ import {
   createUserSchema,
   loginSchema,
   resetPasswordSchema,
+  setUserActiveSchema,
+  updatePermissionSchema,
 } from "./auth.ts";
 
 function expectErrorMessage(
@@ -185,6 +187,110 @@ describe("resetPasswordSchema", () => {
       resetPasswordSchema,
       { userId, temporaryPassword: "corta" },
       "La contraseña debe tener al menos 8 caracteres.",
+    );
+  });
+});
+
+describe("updatePermissionSchema", () => {
+  const userId = "22222222-2222-4222-8222-222222222222";
+
+  it("acepta usuario, módulo y nivel válidos", () => {
+    const result = updatePermissionSchema.safeParse({
+      userId,
+      module: "estudio",
+      level: "lector",
+    });
+    assert.equal(result.success, true);
+    if (result.success) {
+      assert.deepEqual(result.data, {
+        userId,
+        module: "estudio",
+        level: "lector",
+      });
+    }
+  });
+
+  it("acepta los tres módulos y los tres niveles", () => {
+    for (const moduleKey of ["horario", "estudio", "finanzas"] as const) {
+      for (const level of ["sin_acceso", "lector", "editor"] as const) {
+        assert.equal(
+          updatePermissionSchema.safeParse({
+            userId,
+            module: moduleKey,
+            level,
+          }).success,
+          true,
+        );
+      }
+    }
+  });
+
+  it("rechaza usuario inválido", () => {
+    expectErrorMessage(
+      updatePermissionSchema,
+      { userId: "no-es-uuid", module: "horario", level: "lector" },
+      "El usuario no es válido.",
+    );
+  });
+
+  it("rechaza módulo desconocido", () => {
+    expectErrorMessage(
+      updatePermissionSchema,
+      { userId, module: "otro", level: "lector" },
+      "El módulo no es válido.",
+    );
+  });
+
+  it("rechaza nivel desconocido", () => {
+    expectErrorMessage(
+      updatePermissionSchema,
+      { userId, module: "horario", level: "administrador" },
+      "El nivel de permiso no es válido.",
+    );
+  });
+});
+
+describe("setUserActiveSchema", () => {
+  const userId = "22222222-2222-4222-8222-222222222222";
+
+  it("convierte 'true' y 'false' a booleano", () => {
+    const activar = setUserActiveSchema.safeParse({
+      userId,
+      active: "true",
+    });
+    assert.equal(activar.success, true);
+    if (activar.success) {
+      assert.equal(activar.data.active, true);
+    }
+
+    const desactivar = setUserActiveSchema.safeParse({
+      userId,
+      active: "false",
+    });
+    assert.equal(desactivar.success, true);
+    if (desactivar.success) {
+      assert.equal(desactivar.data.active, false);
+    }
+  });
+
+  it("rechaza estado distinto de 'true' o 'false'", () => {
+    expectErrorMessage(
+      setUserActiveSchema,
+      { userId, active: "quizas" },
+      "El estado del usuario no es válido.",
+    );
+    expectErrorMessage(
+      setUserActiveSchema,
+      { userId, active: null },
+      "El estado del usuario no es válido.",
+    );
+  });
+
+  it("rechaza usuario inválido", () => {
+    expectErrorMessage(
+      setUserActiveSchema,
+      { userId: "no-es-uuid", active: "false" },
+      "El usuario no es válido.",
     );
   });
 });
