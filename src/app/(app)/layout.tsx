@@ -37,8 +37,6 @@ async function AuthenticatedShell({ children }: { children: ReactNode }) {
       label: "Ajustes",
       icon: "ajustes",
       href: "/ajustes",
-      // /ajustes se construye en T10; sin esto el prefetch registra un 404.
-      prefetch: false,
     },
   ];
 

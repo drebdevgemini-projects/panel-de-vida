@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import type { z } from "zod";
 
 import {
+  changeOwnPasswordSchema,
   changePasswordSchema,
   createUserSchema,
   loginSchema,
@@ -159,6 +160,59 @@ describe("changePasswordSchema", () => {
       changePasswordSchema,
       { ...base, currentPassword: "" },
       "La contraseña temporal es obligatoria.",
+    );
+  });
+});
+
+describe("changeOwnPasswordSchema", () => {
+  const base = {
+    currentPassword: "actual123",
+    newPassword: "nuevaClave9",
+    confirmPassword: "nuevaClave9",
+  };
+
+  it("acepta una nueva contraseña válida, confirmada y distinta a la actual", () => {
+    const result = changeOwnPasswordSchema.safeParse(base);
+    assert.equal(result.success, true);
+  });
+
+  it("rechaza confirmación distinta", () => {
+    expectErrorMessage(
+      changeOwnPasswordSchema,
+      { ...base, confirmPassword: "otraClave9" },
+      "Las contraseñas no coinciden.",
+    );
+  });
+
+  it("rechaza la misma contraseña actual con mensaje propio de Ajustes", () => {
+    expectErrorMessage(
+      changeOwnPasswordSchema,
+      {
+        currentPassword: "actual123",
+        newPassword: "actual123",
+        confirmPassword: "actual123",
+      },
+      "La nueva contraseña debe ser distinta a la actual.",
+    );
+  });
+
+  it("rechaza contraseña actual vacía con mensaje propio de Ajustes", () => {
+    expectErrorMessage(
+      changeOwnPasswordSchema,
+      { ...base, currentPassword: "" },
+      "La contraseña actual es obligatoria.",
+    );
+  });
+
+  it("rechaza nueva contraseña de 7 caracteres", () => {
+    expectErrorMessage(
+      changeOwnPasswordSchema,
+      {
+        currentPassword: "actual123",
+        newPassword: "1234567",
+        confirmPassword: "1234567",
+      },
+      "La contraseña debe tener al menos 8 caracteres.",
     );
   });
 });

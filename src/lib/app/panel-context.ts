@@ -12,6 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 export type PanelProfile = {
   id: string;
   display_name: string;
+  email: string;
   is_admin: boolean;
   is_active: boolean;
   must_change_password: boolean;
@@ -25,6 +26,7 @@ export type PanelContext = {
 type ProfileRow = {
   id: string;
   display_name: string;
+  email: string;
   is_admin: boolean;
   is_active: boolean;
   must_change_password: boolean;
@@ -45,7 +47,9 @@ async function loadPanelContext(): Promise<PanelContext> {
 
   const { data: profileData, error: profileError } = await supabase
     .from("profiles")
-    .select("id, display_name, is_admin, is_active, must_change_password")
+    .select(
+      "id, display_name, email, is_admin, is_active, must_change_password",
+    )
     .eq("id", userId)
     .maybeSingle();
 
@@ -86,6 +90,7 @@ async function loadPanelContext(): Promise<PanelContext> {
     profile: {
       id: profile.id,
       display_name: profile.display_name,
+      email: profile.email,
       is_admin: profile.is_admin,
       is_active: profile.is_active,
       must_change_password: profile.must_change_password,

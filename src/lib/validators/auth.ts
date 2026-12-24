@@ -38,24 +38,36 @@ export const createUserSchema = z.object({
   temporaryPassword: passwordSchema,
 });
 
-export const changePasswordSchema = z
-  .object({
-    currentPassword: z
-      .string({ error: "La contraseña temporal es obligatoria." })
-      .min(1, { error: "La contraseña temporal es obligatoria." }),
-    newPassword: passwordSchema,
-    confirmPassword: z
-      .string({ error: "Confirma la nueva contraseña." })
-      .min(1, { error: "Confirma la nueva contraseña." }),
-  })
-  .refine((data) => data.newPassword === data.confirmPassword, {
-    path: ["confirmPassword"],
-    error: "Las contraseñas no coinciden.",
-  })
-  .refine((data) => data.newPassword !== data.currentPassword, {
-    path: ["newPassword"],
-    error: "La nueva contraseña debe ser distinta a la temporal.",
-  });
+function createPasswordChangeSchema(currentLabel: "temporal" | "actual") {
+  return z
+    .object({
+      currentPassword: z
+        .string({
+          error: `La contraseña ${currentLabel} es obligatoria.`,
+        })
+        .min(1, {
+          error: `La contraseña ${currentLabel} es obligatoria.`,
+        }),
+      newPassword: passwordSchema,
+      confirmPassword: z
+        .string({ error: "Confirma la nueva contraseña." })
+        .min(1, { error: "Confirma la nueva contraseña." }),
+    })
+    .refine((data) => data.newPassword === data.confirmPassword, {
+      path: ["confirmPassword"],
+      error: "Las contraseñas no coinciden.",
+    })
+    .refine((data) => data.newPassword !== data.currentPassword, {
+      path: ["newPassword"],
+      error: `La nueva contraseña debe ser distinta a la ${currentLabel}.`,
+    });
+}
+
+/** Cambio obligatorio en el primer ingreso (RF-15). */
+export const changePasswordSchema = createPasswordChangeSchema("temporal");
+
+/** Cambio de contraseña propio desde Ajustes (RF-10). */
+export const changeOwnPasswordSchema = createPasswordChangeSchema("actual");
 
 export const resetPasswordSchema = z.object({
   userId: z.uuid({ error: "El usuario no es válido." }),
@@ -96,6 +108,7 @@ export const setUserActiveSchema = z.object({
 export type LoginInput = z.infer<typeof loginSchema>;
 export type CreateUserInput = z.infer<typeof createUserSchema>;
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+export type ChangeOwnPasswordInput = z.infer<typeof changeOwnPasswordSchema>;
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 export type UpdatePermissionInput = z.infer<typeof updatePermissionSchema>;
 export type SetUserActiveInput = z.infer<typeof setUserActiveSchema>;

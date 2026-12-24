@@ -5,7 +5,7 @@ export type ChangePasswordFieldErrors = {
 };
 
 export type ChangePasswordState = {
-  status: "idle" | "error";
+  status: "idle" | "error" | "success";
   message: string | null;
   fieldErrors: ChangePasswordFieldErrors;
 };

@@ -10,11 +10,19 @@ import type {
 import {
   mapCurrentPasswordError,
   mapNewPasswordError,
+  MENSAJE_ACTUAL_INCORRECTA,
+  MENSAJE_CLAVE_ACTUALIZADA,
+  MENSAJE_CLAVE_IGUAL_A_ACTUAL,
+  MENSAJE_CLAVE_IGUAL_A_TEMPORAL,
   MENSAJE_ERROR_CAMBIO_CLAVE,
+  MENSAJE_TEMPORAL_INCORRECTA,
 } from "@/lib/auth/password-errors";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient as createServerClient } from "@/lib/supabase/server";
-import { changePasswordSchema } from "@/lib/validators/auth";
+import {
+  changeOwnPasswordSchema,
+  changePasswordSchema,
+} from "@/lib/validators/auth";
 
 const FIELD_NAMES = [
   "currentPassword",
@@ -23,21 +31,19 @@ const FIELD_NAMES = [
 ] as const;
 
 type PasswordFieldName = (typeof FIELD_NAMES)[number];
+type ChangeMode = "temporal" | "ajustes";
 
 function errorState(message: string): ChangePasswordState {
   return { status: "error", message, fieldErrors: {} };
 }
 
-/**
- * Cambio de contraseña del usuario autenticado (RF-10, RF-15).
- * Verifica la contraseña temporal contra Auth, actualiza la nueva clave en
- * Supabase Auth y limpia `must_change_password` solo en la fila propia.
- */
-export async function changePasswordAction(
-  _prevState: ChangePasswordState,
+async function runPasswordChange(
   formData: FormData,
+  mode: ChangeMode,
 ): Promise<ChangePasswordState> {
-  const parsed = changePasswordSchema.safeParse({
+  const schema =
+    mode === "temporal" ? changePasswordSchema : changeOwnPasswordSchema;
+  const parsed = schema.safeParse({
     currentPassword: formData.get("currentPassword"),
     newPassword: formData.get("newPassword"),
     confirmPassword: formData.get("confirmPassword"),
@@ -85,7 +91,7 @@ export async function changePasswordAction(
 
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
-    .select("email, is_active")
+    .select("email, is_active, must_change_password")
     .eq("id", userId)
     .maybeSingle();
 
@@ -106,6 +112,10 @@ export async function changePasswordAction(
     redirect("/acceso?estado=desactivado");
   }
 
+  if (mode === "ajustes" && profile.must_change_password) {
+    redirect("/cambiar-clave");
+  }
+
   const email =
     typeof profile.email === "string" && profile.email.length > 0
       ? profile.email
@@ -118,7 +128,7 @@ export async function changePasswordAction(
   }
 
   // Cliente aislado (sin cookies ni persistencia) para confirmar que quien
-  // cambia la clave conoce la contraseña temporal actual.
+  // cambia la clave conoce la contraseña actual.
   const verifyClient = createClient(supabaseUrl, supabaseKey, {
     auth: {
       autoRefreshToken: false,
@@ -139,7 +149,12 @@ export async function changePasswordAction(
   }
 
   if (verifyError) {
-    const mapped = mapCurrentPasswordError(verifyError);
+    const mapped = mapCurrentPasswordError(
+      verifyError,
+      mode === "ajustes"
+        ? MENSAJE_ACTUAL_INCORRECTA
+        : MENSAJE_TEMPORAL_INCORRECTA,
+    );
     return {
       status: "error",
       message: mapped.message,
@@ -158,7 +173,12 @@ export async function changePasswordAction(
   }
 
   if (updateError) {
-    const mapped = mapNewPasswordError(updateError);
+    const mapped = mapNewPasswordError(
+      updateError,
+      mode === "ajustes"
+        ? MENSAJE_CLAVE_IGUAL_A_ACTUAL
+        : MENSAJE_CLAVE_IGUAL_A_TEMPORAL,
+    );
     return {
       status: "error",
       message: mapped.message,
@@ -168,24 +188,55 @@ export async function changePasswordAction(
     };
   }
 
-  // Sesión y contraseña temporal ya verificadas: se limpia únicamente la
-  // marca de cambio obligatorio de la propia fila (profiles no admite UPDATE
-  // directo desde el cliente por RLS).
-  try {
-    const admin = createAdminClient();
-    const { data: updated, error: flagError } = await admin
-      .from("profiles")
-      .update({ must_change_password: false })
-      .eq("id", userId)
-      .select("id")
-      .maybeSingle();
+  // Solo si quedaba pendiente el cambio obligatorio se limpia la marca de la
+  // propia fila (profiles no admite UPDATE directo desde el cliente por RLS).
+  if (profile.must_change_password) {
+    try {
+      const admin = createAdminClient();
+      const { data: updated, error: flagError } = await admin
+        .from("profiles")
+        .update({ must_change_password: false })
+        .eq("id", userId)
+        .select("id")
+        .maybeSingle();
 
-    if (flagError || !updated) {
+      if (flagError || !updated) {
+        return errorState(MENSAJE_ERROR_CAMBIO_CLAVE);
+      }
+    } catch {
       return errorState(MENSAJE_ERROR_CAMBIO_CLAVE);
     }
-  } catch {
-    return errorState(MENSAJE_ERROR_CAMBIO_CLAVE);
   }
 
-  redirect("/hoy");
+  return {
+    status: "success",
+    message: mode === "ajustes" ? MENSAJE_CLAVE_ACTUALIZADA : null,
+    fieldErrors: {},
+  };
+}
+
+/**
+ * Cambio obligatorio de la contraseña temporal en el primer ingreso
+ * (RF-15). Al completarlo redirige a Hoy.
+ */
+export async function changePasswordAction(
+  _prevState: ChangePasswordState,
+  formData: FormData,
+): Promise<ChangePasswordState> {
+  const result = await runPasswordChange(formData, "temporal");
+  if (result.status === "success") {
+    redirect("/hoy");
+  }
+  return result;
+}
+
+/**
+ * Cambio de contraseña propio desde Ajustes (RF-10). Mantiene la sesión
+ * actual y no toca las cuentas ni sesiones de otros familiares.
+ */
+export async function changeOwnPasswordAction(
+  _prevState: ChangePasswordState,
+  formData: FormData,
+): Promise<ChangePasswordState> {
+  return runPasswordChange(formData, "ajustes");
 }

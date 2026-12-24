@@ -9,7 +9,9 @@ import {
 import {
   mapCurrentPasswordError,
   mapNewPasswordError,
+  MENSAJE_ACTUAL_INCORRECTA,
   MENSAJE_CLAVE_DEBIL,
+  MENSAJE_CLAVE_IGUAL_A_ACTUAL,
   MENSAJE_CLAVE_IGUAL_A_TEMPORAL,
   MENSAJE_ERROR_CAMBIO_CLAVE,
   MENSAJE_TEMPORAL_INCORRECTA,
@@ -48,6 +50,15 @@ describe("mapCurrentPasswordError", () => {
     assert.equal(result.currentPassword, undefined);
     assert.equal(result.message, MENSAJE_ERROR_CAMBIO_CLAVE);
   });
+
+  it("permite personalizar el mensaje de contraseña incorrecta para Ajustes", () => {
+    const result = mapCurrentPasswordError(
+      { status: 400, code: "invalid_credentials" },
+      MENSAJE_ACTUAL_INCORRECTA,
+    );
+    assert.equal(result.currentPassword, MENSAJE_ACTUAL_INCORRECTA);
+    assert.equal(result.message, null);
+  });
 });
 
 describe("mapNewPasswordError", () => {
@@ -76,5 +87,14 @@ describe("mapNewPasswordError", () => {
     const result = mapNewPasswordError({ status: 500, message: "database exploded" });
     assert.equal(result.message, MENSAJE_ERROR_CAMBIO_CLAVE);
     assert.equal(result.newPassword, undefined);
+  });
+
+  it("permite personalizar el mensaje de clave repetida para Ajustes", () => {
+    const result = mapNewPasswordError(
+      { code: "same_password", status: 422 },
+      MENSAJE_CLAVE_IGUAL_A_ACTUAL,
+    );
+    assert.equal(result.newPassword, MENSAJE_CLAVE_IGUAL_A_ACTUAL);
+    assert.equal(result.message, null);
   });
 });

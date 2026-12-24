@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 
 import { resetPasswordAction } from "@/app/actions/admin/reset-password";
-import { PasswordField } from "@/components/admin/password-field";
+import { PasswordField } from "@/components/ui/password-field";
 import { Button } from "@/components/ui/button";
 import {
   INITIAL_RESET_PASSWORD_STATE,

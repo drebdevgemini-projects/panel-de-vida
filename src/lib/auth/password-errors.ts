@@ -13,8 +13,17 @@ import {
 export const MENSAJE_TEMPORAL_INCORRECTA =
   "La contraseña temporal no es correcta.";
 
+export const MENSAJE_ACTUAL_INCORRECTA =
+  "La contraseña actual no es correcta.";
+
 export const MENSAJE_CLAVE_IGUAL_A_TEMPORAL =
   "La nueva contraseña debe ser distinta a la temporal.";
+
+export const MENSAJE_CLAVE_IGUAL_A_ACTUAL =
+  "La nueva contraseña debe ser distinta a la actual.";
+
+export const MENSAJE_CLAVE_ACTUALIZADA =
+  "Contraseña actualizada. Tu sesión sigue abierta en este dispositivo.";
 
 export const MENSAJE_CLAVE_DEBIL =
   "La nueva contraseña no cumple los requisitos de seguridad. Usa al menos 8 caracteres.";
@@ -56,8 +65,11 @@ export type CurrentPasswordError = {
   message: string | null;
 };
 
-/** Error al verificar la contraseña temporal contra Supabase Auth. */
-export function mapCurrentPasswordError(error: unknown): CurrentPasswordError {
+/** Error al verificar la contraseña actual contra Supabase Auth. */
+export function mapCurrentPasswordError(
+  error: unknown,
+  incorrectMessage: string = MENSAJE_TEMPORAL_INCORRECTA,
+): CurrentPasswordError {
   if (isBanned(error)) {
     return { message: MENSAJE_CUENTA_DESACTIVADA };
   }
@@ -82,7 +94,7 @@ export function mapCurrentPasswordError(error: unknown): CurrentPasswordError {
     code === "email_not_confirmed";
 
   if (esCredencialInvalida) {
-    return { currentPassword: MENSAJE_TEMPORAL_INCORRECTA, message: null };
+    return { currentPassword: incorrectMessage, message: null };
   }
 
   return { message: MENSAJE_ERROR_CAMBIO_CLAVE };
@@ -94,11 +106,14 @@ export type NewPasswordError = {
 };
 
 /** Error al guardar la nueva contraseña en Supabase Auth. */
-export function mapNewPasswordError(error: unknown): NewPasswordError {
+export function mapNewPasswordError(
+  error: unknown,
+  sameAsCurrentMessage: string = MENSAJE_CLAVE_IGUAL_A_TEMPORAL,
+): NewPasswordError {
   const { code, message } = toErrorLike(error);
 
   if (code === "same_password") {
-    return { newPassword: MENSAJE_CLAVE_IGUAL_A_TEMPORAL, message: null };
+    return { newPassword: sameAsCurrentMessage, message: null };
   }
 
   if (

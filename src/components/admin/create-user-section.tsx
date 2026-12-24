@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 
 import { createUserAction } from "@/app/actions/admin/create-user";
-import { PasswordField } from "@/components/admin/password-field";
+import { PasswordField } from "@/components/ui/password-field";
 import { Button } from "@/components/ui/button";
 import {
   INITIAL_CREATE_USER_STATE,

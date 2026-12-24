@@ -47,7 +47,7 @@ Regla: implementar **una tarea a la vez**, verificarla y actualizar `MEMORY.md` 
   - **Descripción:** Construir `src/app/(app)/admin/usuarios/page.tsx` con formulario para crear cuenta con clave temporal, matriz usuario × módulo (mostrando al administrador como `Admin (fijo)`), modal de restablecimiento de clave y botones de desactivar/reactivar con estados de carga, error y éxito.
   - **Hecho cuando:** en vista móvil el admin puede crear un familiar, cambiar sus permisos por módulo, restablecer su clave temporal, desactivarlo y reactivarlo sin errores ni desbordes visuales.
 
-- [ ] **T10 · Pantalla de Ajustes y verificación integral E2E**
+- [x] **T10 · Pantalla de Ajustes y verificación integral E2E**
   - **Cubre:** RF-4, RF-10, RF-13 (y verificación de RF-1 a RF-16).
   - **Descripción:** Construir `src/app/(app)/ajustes/page.tsx` con cambio de propia contraseña, botón de cierre de sesión y guía breve de instalación PWA en Android y iPhone. Ejecutar verificación completa del flujo en móvil (`390×844`) y actualizar `MEMORY.md`.
   - **Hecho cuando:** todos los pasos del criterio de finalización de `spec.md` (login admin → crear usuario → cambio obligatorio → `Sin acceso`/`Lector` bloqueados por servidor → desactivar → reactivar → Ajustes) están probados y registrados en verde.
