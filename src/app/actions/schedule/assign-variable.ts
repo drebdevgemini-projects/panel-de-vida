@@ -44,7 +44,9 @@ export async function assignVariableAction(
   }
 
   const { activityId, date } = parsed.data;
+  const shouldRedirectToDetail = formData.get("redirectToDetail") === "true";
 
+  let createdOccurrenceId: string;
   try {
     const { data, error } = await guard.supabase.rpc(
       "schedule_assign_variable",
@@ -65,20 +67,7 @@ export async function assignVariableAction(
       };
     }
 
-    try {
-      revalidatePath("/horario");
-      revalidatePath("/horario/pendientes");
-      revalidatePath(`/horario/${activityId}`);
-      revalidatePath("/hoy");
-    } catch {
-      // La siguiente navegación obtendrá los datos frescos.
-    }
-
-    return {
-      status: "success",
-      message: `Fecha asignada para el ${formatDateShort(date)}.`,
-      occurrenceId: data,
-    };
+    createdOccurrenceId = data;
   } catch {
     return {
       status: "error",
@@ -86,4 +75,25 @@ export async function assignVariableAction(
       code: "server",
     };
   }
+
+  try {
+    revalidatePath("/horario");
+    revalidatePath("/horario/pendientes");
+    revalidatePath(`/horario/${activityId}`);
+    revalidatePath("/hoy");
+  } catch {
+    // La siguiente navegación obtendrá los datos frescos.
+  }
+
+  if (shouldRedirectToDetail) {
+    redirect(
+      `/horario/${activityId}?fecha=${encodeURIComponent(date)}&aviso=reprogramada`,
+    );
+  }
+
+  return {
+    status: "success",
+    message: `Fecha asignada para el ${formatDateShort(date)}.`,
+    occurrenceId: createdOccurrenceId,
+  };
 }

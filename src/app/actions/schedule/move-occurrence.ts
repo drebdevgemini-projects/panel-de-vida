@@ -49,7 +49,10 @@ export async function moveOccurrenceAction(
     typeof rawActivityId === "string" && isValidUuid(rawActivityId)
       ? rawActivityId
       : null;
+  const shouldRedirectToDetail =
+    Boolean(activityId) && formData.get("redirectToDetail") === "true";
 
+  let updatedOccurrenceId: string;
   try {
     const { data, error } = await guard.supabase.rpc(
       "schedule_move_occurrence",
@@ -70,23 +73,7 @@ export async function moveOccurrenceAction(
       };
     }
 
-    try {
-      revalidatePath("/horario");
-      revalidatePath("/horario/pendientes");
-      revalidatePath("/horario/mapa");
-      revalidatePath("/hoy");
-      if (activityId) {
-        revalidatePath(`/horario/${activityId}`);
-      }
-    } catch {
-      // La siguiente navegación obtendrá los datos frescos.
-    }
-
-    return {
-      status: "success",
-      message: `Ocurrencia reprogramada para el ${formatDateShort(newDate)}.`,
-      occurrenceId: data,
-    };
+    updatedOccurrenceId = data;
   } catch {
     return {
       status: "error",
@@ -94,4 +81,28 @@ export async function moveOccurrenceAction(
       code: "server",
     };
   }
+
+  try {
+    revalidatePath("/horario");
+    revalidatePath("/horario/pendientes");
+    revalidatePath("/horario/mapa");
+    revalidatePath("/hoy");
+    if (activityId) {
+      revalidatePath(`/horario/${activityId}`);
+    }
+  } catch {
+    // La siguiente navegación obtendrá los datos frescos.
+  }
+
+  if (shouldRedirectToDetail && activityId) {
+    redirect(
+      `/horario/${activityId}?fecha=${encodeURIComponent(newDate)}&aviso=reprogramada`,
+    );
+  }
+
+  return {
+    status: "success",
+    message: `Ocurrencia reprogramada para el ${formatDateShort(newDate)}.`,
+    occurrenceId: updatedOccurrenceId,
+  };
 }

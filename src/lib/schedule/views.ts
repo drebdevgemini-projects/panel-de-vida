@@ -1,13 +1,23 @@
 import {
   HEATMAP_BAND_LABELS,
   type HeatmapBand,
+  type ScheduleActivityKind,
 } from "./catalog.ts";
+import {
+  findConflicts,
+  type ConflictAssignee,
+  type ConflictAssigneeMap,
+  type ConflictOccurrence,
+  type ScheduleConflict,
+} from "./conflicts.ts";
 import {
   addDaysIso,
   daysBetweenIso,
   formatWeekNumberLabel,
   formatWeekRange,
+  getIsoWeekday,
   getMondayOfWeekIso,
+  getWeekDays,
   getWeekEndIso,
   isValidIsoDate,
 } from "./dates.ts";
@@ -231,4 +241,108 @@ export function selectDetailOccurrence<T extends { scheduled_date: string }>(
   }
 
   return { occurrence: closest, dateNotice: null };
+}
+
+export type DraftActivityConflictInput = {
+  title: string;
+  kind: ScheduleActivityKind;
+  weekdays: readonly number[];
+  scheduledDate: string;
+  noDate: boolean;
+  time: string;
+  durationMinutes: number | null;
+  assignees: readonly ConflictAssignee[];
+};
+
+const DRAFT_ACTIVITY_ID = "__draft_activity__";
+
+/**
+ * Previsualiza en vivo los cruces de horario que generaría el borrador del
+ * formulario en la semana en curso (RF-31).
+ */
+export function previewDraftConflicts({
+  draft,
+  weekMondayIso,
+  effectiveStartIso,
+  existingOccurrences,
+  existingAssignees,
+}: {
+  draft: DraftActivityConflictInput;
+  weekMondayIso: string;
+  effectiveStartIso: string;
+  existingOccurrences: readonly ConflictOccurrence[];
+  existingAssignees: ConflictAssigneeMap;
+}): ScheduleConflict[] {
+  const trimmedTime = draft.time.trim();
+  if (!/^([01]\d|2[0-3]):([0-5]\d)$/.test(trimmedTime)) {
+    return [];
+  }
+  if (draft.assignees.length === 0) {
+    return [];
+  }
+
+  const weekEndIso = getWeekEndIso(weekMondayIso);
+  const title = draft.title.trim() || "Esta actividad";
+  const draftOccurrences: ConflictOccurrence[] = [];
+
+  if (draft.kind === "fija") {
+    if (draft.weekdays.length === 0) {
+      return [];
+    }
+    const weekdaySet = new Set(draft.weekdays);
+    for (const dayIso of getWeekDays(weekMondayIso)) {
+      if (dayIso < effectiveStartIso) {
+        continue;
+      }
+      if (weekdaySet.has(getIsoWeekday(dayIso))) {
+        draftOccurrences.push({
+          id: `${DRAFT_ACTIVITY_ID}:${dayIso}`,
+          activity_id: DRAFT_ACTIVITY_ID,
+          title,
+          scheduled_date: dayIso,
+          time: trimmedTime,
+          duration_minutes: draft.durationMinutes,
+        });
+      }
+    }
+  } else {
+    if (draft.noDate) {
+      return [];
+    }
+    const dateIso = draft.scheduledDate.trim();
+    if (
+      !isValidIsoDate(dateIso) ||
+      dateIso < weekMondayIso ||
+      dateIso > weekEndIso
+    ) {
+      return [];
+    }
+    draftOccurrences.push({
+      id: `${DRAFT_ACTIVITY_ID}:${dateIso}`,
+      activity_id: DRAFT_ACTIVITY_ID,
+      title,
+      scheduled_date: dateIso,
+      time: trimmedTime,
+      duration_minutes: draft.durationMinutes,
+    });
+  }
+
+  if (draftOccurrences.length === 0) {
+    return [];
+  }
+
+  const mergedAssignees: ConflictAssigneeMap = {
+    ...existingAssignees,
+    [DRAFT_ACTIVITY_ID]: draft.assignees,
+  };
+
+  return findConflicts(
+    [...existingOccurrences, ...draftOccurrences],
+    mergedAssignees,
+    { dateFrom: weekMondayIso, dateTo: weekEndIso },
+  ).filter(
+    (conflict) =>
+      conflict.activityIds[0] === DRAFT_ACTIVITY_ID ||
+      conflict.activityIds[1] === DRAFT_ACTIVITY_ID,
+  );
 }

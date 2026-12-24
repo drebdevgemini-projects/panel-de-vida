@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 
 import {
   buildRecentWeeksStrip,
+  previewDraftConflicts,
   selectDetailOccurrence,
   summarizePreviousWeek,
 } from "./views.ts";
@@ -132,5 +133,92 @@ describe("selectDetailOccurrence (RF-35)", () => {
       "2026-12-22",
     );
     assert.equal(upcomingInWeek.occurrence?.id, "occ-thu");
+  });
+});
+
+describe("previewDraftConflicts (RF-31)", () => {
+  const existingOccurrences = [
+    {
+      id: "occ-tutoria",
+      activity_id: "act-tutoria",
+      title: "Tutoría Mateo",
+      scheduled_date: "2026-12-24",
+      time: "19:00",
+      duration_minutes: 60,
+    },
+    {
+      id: "occ-ajeno",
+      activity_id: "act-ajeno",
+      title: "Reunión ajena",
+      scheduled_date: "2026-12-24",
+      time: "19:15",
+      duration_minutes: 30,
+    },
+  ];
+
+  const existingAssignees = {
+    "act-tutoria": [{ profileId: "p-laura", displayName: "Laura" }],
+    "act-ajeno": [{ profileId: "p-mateo", displayName: "Mateo" }],
+  };
+
+  it("detecta cruce en vivo solo cuando comparte día, intervalo y responsable desde la fecha efectiva", () => {
+    // Jueves 2026-12-24 es weekday ISO 4.
+    const conflictsLaura = previewDraftConflicts({
+      draft: {
+        title: "Sacar reciclaje",
+        kind: "fija",
+        weekdays: [2, 4],
+        scheduledDate: "",
+        noDate: false,
+        time: "19:30",
+        durationMinutes: 20,
+        assignees: [{ profileId: "p-laura", displayName: "Laura" }],
+      },
+      weekMondayIso: "2026-12-21",
+      effectiveStartIso: "2026-12-24",
+      existingOccurrences,
+      existingAssignees,
+    });
+    assert.equal(conflictsLaura.length, 1);
+    assert.match(conflictsLaura[0]!.message, /Laura/);
+    assert.match(conflictsLaura[0]!.message, /Sacar reciclaje/);
+
+    const conflictsDavid = previewDraftConflicts({
+      draft: {
+        title: "Sacar reciclaje",
+        kind: "fija",
+        weekdays: [4],
+        scheduledDate: "",
+        noDate: false,
+        time: "19:30",
+        durationMinutes: 20,
+        assignees: [{ profileId: "p-david", displayName: "David" }],
+      },
+      weekMondayIso: "2026-12-21",
+      effectiveStartIso: "2026-12-24",
+      existingOccurrences,
+      existingAssignees,
+    });
+    assert.equal(conflictsDavid.length, 0);
+  });
+
+  it("no genera cruce si es variable sin fecha o sin hora", () => {
+    const noDateConflicts = previewDraftConflicts({
+      draft: {
+        title: "Pendiente",
+        kind: "variable",
+        weekdays: [],
+        scheduledDate: "2026-12-24",
+        noDate: true,
+        time: "19:30",
+        durationMinutes: 20,
+        assignees: [{ profileId: "p-laura", displayName: "Laura" }],
+      },
+      weekMondayIso: "2026-12-21",
+      effectiveStartIso: "2026-12-21",
+      existingOccurrences,
+      existingAssignees,
+    });
+    assert.equal(noDateConflicts.length, 0);
   });
 });
