@@ -90,6 +90,23 @@ export function summarizePreviousWeek(
   };
 }
 
+export function formatPreviousWeekSummaryText(
+  summary: PreviousWeekSummary,
+): string {
+  if (summary.total === 0) {
+    return "Sin actividades registradas en la semana anterior";
+  }
+  const cumplidasLabel =
+    summary.cumplidas === 1
+      ? "1 cumplida"
+      : `${summary.cumplidas} cumplidas`;
+  const pasanLabel =
+    summary.pasanAEstaSemana === 1
+      ? "1 puede pasar a esta semana"
+      : `${summary.pasanAEstaSemana} pueden pasar a esta semana`;
+  return `${cumplidasLabel} · ${pasanLabel}`;
+}
+
 export type RecentWeekStripCell = {
   mondayIso: string;
   endIso: string;

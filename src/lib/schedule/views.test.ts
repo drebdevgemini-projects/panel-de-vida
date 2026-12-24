@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 
 import {
   buildRecentWeeksStrip,
+  formatPreviousWeekSummaryText,
   previewDraftConflicts,
   selectDetailOccurrence,
   summarizePreviousWeek,
@@ -60,6 +61,18 @@ describe("summarizePreviousWeek (RF-41)", () => {
     assert.equal(summary.total, 5);
     assert.equal(summary.cumplidas, 1);
     assert.equal(summary.pasanAEstaSemana, 2);
+    assert.equal(
+      formatPreviousWeekSummaryText(summary),
+      "1 cumplida · 2 pueden pasar a esta semana",
+    );
+  });
+
+  it("muestra texto claro cuando no hubo datos en la semana anterior", () => {
+    const empty = summarizePreviousWeek([], "2026-12-23");
+    assert.equal(
+      formatPreviousWeekSummaryText(empty),
+      "Sin actividades registradas en la semana anterior",
+    );
   });
 });
 

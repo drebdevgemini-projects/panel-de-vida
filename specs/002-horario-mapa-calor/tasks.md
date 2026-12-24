@@ -28,7 +28,7 @@ Regla: implementar **una tarea a la vez**, verificarla y actualizar `MEMORY.md` 
   - **Descripción:** Construir `/horario/nueva`, `/horario/[id]/editar` con `activity-form.tsx` controlado (validación, días, fecha/Sin fecha, hora, duración, responsables, notas, aviso de cruces en vivo) y `/horario/[id]` con `detail-summary.tsx`, estado de la ocurrencia, acciones por rol/estado (marcar/desmarcar, saltar/deshacer, reprogramar, eliminar con confirmación) y resumen semestral con mini tira de 8 semanas. Manejar `aviso` de éxito/error y fecha inválida sin ocurrencia.
   - **Hecho cuando:** editor/admin crean y editan ambos tipos, la edición fija conserva historial y aplica desde hoy/mañana si hoy está marcada, variable cerrada queda en solo lectura, `Lector` no ve crear/editar y solo puede marcar donde es responsable; estados de carga/error/éxito funcionan.
 
-- [ ] **T6 · Pendientes, resumen semanal y reprogramación/asignación**
+- [x] **T6 · Pendientes, resumen semanal y reprogramación/asignación**
   - **Cubre:** RF-37, RF-38, RF-39, RF-40, RF-41.
   - **Descripción:** Construir `/horario/pendientes` con tarjeta de resumen de la semana anterior, grupos `Sin cumplir` y `Sin fecha`, selector de día destino (hoy a +6 días), acción `Pasar` para ocurrencias vencidas en gracia y variables sin fecha, estados vacíos y solo lectura para `Lector`.
   - **Hecho cuando:** mover un pendiente cambia solo esa ocurrencia (o asigna fecha a la variable), evita duplicados del mismo día, actualiza la semana y el resumen, y una ocurrencia fuera de los 7 días ya no aparece como pendiente; `npm.cmd test` y `tsc` siguen verdes.
