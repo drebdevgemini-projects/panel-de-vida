@@ -10,6 +10,7 @@ Este repositorio es privado. La guía de trabajo para agentes está en `AGENTS.m
 - Un archivo `.env.local` en la raíz (ignorado por git) con:
   - `NEXT_PUBLIC_SUPABASE_URL`
   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+  - `SUPABASE_SECRET_KEY` (solo servidor: acciones de administración)
 
 No hay registro abierto: las cuentas las crea el administrador desde la app.
 
@@ -31,4 +32,4 @@ npm.cmd run lint
 - Tokens visuales en 3 capas: `src/styles/tokens.css` (primitivos → semánticos → componente). No uses hexadecimales sueltos en componentes.
 - Tipografía: Source Serif 4 (titulares) e Inter (cuerpo y UI) vía `next/font/google`.
 - Manifiesto: `src/app/manifest.ts`; iconos en `public/icons/`.
-- Service Worker: `public/sw.js`. Solo cachea activos estáticos propios (`/_next/static/` e `/icons/`); nunca cachea API, POST, Supabase ni navegación. Se registra solo en producción.
+- Service Worker: `public/sw.js`. Cachea activos estáticos propios (`/_next/static/` e `/icons/`) y las vistas de Estudio bíblico ya abiertas (`/estudio*`, network-first). Nunca cachea POST, API ni Supabase. Se registra solo en producción.

@@ -116,13 +116,27 @@ async function ContenidoHoy() {
                       <p className="text-caption text-pretty text-muted-foreground">
                         {module.description}
                       </p>
-                      <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
                         <span className="rounded-full bg-surface px-2.5 py-1 text-label text-on-surface-variant">
                           {getAccessLabel(module.access)}
                         </span>
-                        <span className="text-label text-muted-foreground">
-                          Próximamente
-                        </span>
+                        {module.key === "estudio" ? (
+                          <Link
+                            href="/estudio"
+                            prefetch={false}
+                            className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-surface px-3 text-label text-on-surface transition-colors hover:bg-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                          >
+                            <span>Abrir Estudio bíblico</span>
+                            <ArrowRight
+                              className="size-4"
+                              aria-hidden="true"
+                            />
+                          </Link>
+                        ) : (
+                          <span className="text-label text-muted-foreground">
+                            Próximamente
+                          </span>
+                        )}
                       </div>
                     </div>
                   </article>

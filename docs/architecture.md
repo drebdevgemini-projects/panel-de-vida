@@ -1,0 +1,191 @@
+# Arquitectura — Panel de vida familiar
+
+Estado verificado contra el repositorio el 24 de diciembre de 2026. Describe lo implementado en las fases 1 y 2 y lo planificado para Horario semanal (spec 002, pendiente de aprobación). `estructura.txt` es el árbol objetivo, no el estado actual; `MEMORY.md` es el resumen entre sesiones.
+
+## 1. Visión general
+
+PWA mobile-first para un solo hogar (~5 personas) con tres módulos:
+
+| Módulo | Spec | Estado |
+| --- | --- | --- |
+| Acceso, usuarios y permisos | `specs/001-acceso-permisos/` | Fase 1 cerrada (T1–T10, migraciones `0001`–`0002`) |
+| Estudio bíblico | `specs/003-estudio-biblico/` | Fase 2 cerrada (T1–T7, migraciones `0003`–`0005`) |
+| Horario semanal y mapa de calor | `specs/002-horario-mapa-calor/` | `spec.md`, `plan.md` y `tasks.md` redactados; pendiente de aprobación antes de implementar |
+| Finanzas (COP) | `specs/004-finanzas/` | Sin spec; no iniciar |
+
+- Frontend y backend en un solo proyecto **Next.js 16.5.3 (App Router)** con React 19.3.1, TypeScript, Tailwind CSS v4, shadcn/ui y Zod 4.6.7.
+- Persistencia y autenticación en **Supabase** (Postgres con RLS + Supabase Auth).
+- Despliegue previsto en Vercel. No hay servicios de analítica ni integraciones de terceros.
+- Sin dependencias nuevas: se reutilizan Next, React, Zod, Lucide y los componentes existentes.
+
+## 2. Estructura del repositorio
+
+```text
+docs/                       PRD, constitución, design system y prototipos
+specs/001…004/              spec.md, plan.md, tasks.md por fase
+public/
+├── sw.js                   Service Worker propio (sin dependencias)
+└── icons/                  Iconos PWA
+src/
+├── app/
+│   ├── layout.tsx          Fuentes Inter + Source Serif 4, manifest, SW
+│   ├── manifest.ts         Manifiesto PWA
+│   ├── globals.css         Tailwind v4 + tokens
+│   ├── proxy.ts            Middleware de Next 16 (sesión + route guard)
+│   ├── page.tsx            Portada pública
+│   ├── (auth)/acceso/      Inicio de sesión
+│   ├── cambiar-clave/      Primer ingreso (clave temporal)
+│   ├── (app)/              Shell autenticado con BottomNav
+│   │   ├── layout.tsx
+│   │   ├── hoy/            Inicio y tarjetas de módulos
+│   │   ├── estudio/        Programa, biblioteca e historial
+│   │   ├── admin/usuarios/ Gestión de usuarios (solo Admin)
+│   │   └── ajustes/        Perfil, clave, instalación PWA, cerrar sesión
+│   └── actions/            Server Actions: auth, admin y study
+├── components/
+│   ├── app/                BottomNav, LogoutForm, ErrorState
+│   ├── auth/               Formularios de acceso y clave
+│   ├── admin/              Usuarios y permisos
+│   ├── study/              UI de Estudio bíblico
+│   ├── pwa/                Registro del Service Worker
+│   └── ui/                 Button, PasswordField
+├── lib/
+│   ├── app/                Contexto del panel y fecha local
+│   ├── auth/               Reglas puras de rutas, permisos y errores
+│   ├── admin/              Guarda, reglas y errores de administración
+│   ├── study/              Dominio, datos y guardas de Estudio
+│   ├── supabase/           Clientes server/browser/admin/middleware
+│   ├── validators/         Esquemas Zod de autenticación
+│   └── utils.ts
+└── styles/tokens.css       Tokens en 3 capas (primitivos → semánticos → componente)
+supabase/migrations/        Migraciones 0001–0005
+```
+
+## 3. Flujo de una petición
+
+1. **`src/proxy.ts`** ejecuta `updateSession()` (`src/lib/supabase/middleware.ts`): refresca la sesión con `@supabase/ssr`, obtiene `userId` con `getClaims()` y lee el perfil (`is_active`, `is_admin`, `must_change_password`).
+2. **`decideRoute()`** (`src/lib/auth/route-guard.ts`, función pura con pruebas) decide:
+   - sin sesión y ruta protegida (`/hoy`, `/ajustes`, `/cambiar-clave`, `/admin`, `/estudio`) → `/acceso`;
+   - sesión sin perfil o perfil inactivo → cierre de sesión local y `/acceso`;
+   - `must_change_password` → `/cambiar-clave`;
+   - `/admin/*` sin rol admin → `/hoy?aviso=sin-permiso`.
+3. **Layout raíz** (`src/app/layout.tsx`) carga `Inter` y `Source_Serif_4` con `next/font/google`, fija `lang="es"` y registra el Service Worker solo en producción (`src/components/pwa/service-worker-register.tsx`).
+4. **Shell autenticado** (`src/app/(app)/layout.tsx`) envuelve el contenido en `<Suspense>`, obtiene `getPanelContext()` y pinta cabecera, avatar y `BottomNav` fijo. Solo los módulos visibles tienen enlace; los no implementados aparecen deshabilitados.
+5. **`getPanelContext()`** (`src/lib/app/panel-context.ts`, memoizado con `cache()`):
+   - llama `await io()` antes de leer datos dependientes del tiempo (compatible con `cacheComponents`);
+   - valida sesión y perfil, redirige a `/acceso` o `/cambiar-clave`;
+   - filtra los módulos visibles con `getVisibleModules()` (`src/lib/auth/module-access.ts`): el Admin ve los tres; el resto solo niveles `lector`/`editor`.
+6. **Next 16 con `cacheComponents: true`** (`next.config.ts`): todo dato dinámico (cookies, `searchParams`, `new Date()`, perfil) vive bajo `<Suspense>`; antes de `new Date()` se usa `await io()` cuando aplica. Los Server Components leen con `createClient()` de `src/lib/supabase/server.ts`.
+
+## 4. Clientes de Supabase y secretos
+
+| Archivo | Cliente | Uso |
+| --- | --- | --- |
+| `src/lib/supabase/server.ts` | `createServerClient` con cookies | Server Components y Server Actions; respeta RLS y la sesión del usuario. Opción `rememberSession` controla si la cookie expira al cerrar el navegador. |
+| `src/lib/supabase/client.ts` | `createBrowserClient` | Cliente de navegador (publishable key). |
+| `src/lib/supabase/middleware.ts` | `createServerClient` para el proxy | Refresco de sesión; conserva la temporalidad de la cookie (`src/lib/auth/session-cookie.ts`). |
+| `src/lib/supabase/admin.ts` | `createClient` con `service_role` | Solo en servidor y solo después de validar la operación; omite RLS. |
+
+Variables de entorno (los valores viven en `.env.local`, no versionado, y nunca se imprimen):
+
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+- `SUPABASE_SECRET_KEY` (solo servidor; usada por `createAdminClient()`)
+
+El Service Worker nunca llama a Supabase ni a `/api`.
+
+## 5. Base de datos y seguridad
+
+Proyecto remoto `panel-de-vida` (`wblgdcmobiyovfuptjer`), migraciones aplicadas del `0001` al `0005`:
+
+| Migración | Contenido |
+| --- | --- |
+| `0001_acceso_permisos.sql` | Enums `app_module` (`horario`, `estudio`, `finanzas`) y `module_permission` (`sin_acceso`, `lector`, `editor`); tablas `profiles` y `user_module_permissions`; `set_updated_at`; funciones `security definer` `is_admin()`, `is_active_user()` y `has_module_access(module, min)`; RLS y privilegios base. |
+| `0002_permisos_escritura_admin.sql` | Grant de `insert/update/delete` en `user_module_permissions` a `authenticated`; RLS limita la escritura a `is_admin()`. |
+| `0003_estudio_biblico.sql` | Enums de categorías y secciones; tablas `study_topics`, `study_month_plans`, `study_plan_weeks`, `study_sessions`, `study_session_sections`; checks, triggers, RLS de lectura para `Lector` y de escritura de temas para `Editor`/Admin. |
+| `0004_estudio_biblico_rpc.sql` | RPCs `security definer` solo para `service_role`: `study_replace_month_plan`, `study_update_plan_week`, `study_save_session`, `study_complete_session`; trigger `guard_study_topic_update` (tema archivado inmutable y categoría bloqueada si hay sesión). |
+| `0005_estudio_enlaces_oficiales.sql` | Función `study_links_are_official` y checks en `study_topics.links` y `study_session_sections.links`: solo URLs `http(s)` de `jw.org`/subdominios, máx. 8. |
+
+Patrones de seguridad:
+
+- **Lecturas del cliente:** RLS activo en todas las tablas; `has_module_access('estudio','lector')` concede `SELECT`; `Sin acceso` no obtiene filas. `profiles` solo permite la fila propia o todo al admin.
+- **Escrituras de admin:** `requireAdmin()` (`src/lib/admin/admin-guard.ts`) valida sesión, perfil activo, `is_admin()` y cambio de clave pendiente antes de usar `createAdminClient()` en `src/app/actions/admin/*`. El cliente de `service_role` nunca se importa en componentes cliente.
+- **Escrituras de Estudio:** temas por `INSERT`/`UPDATE` con cliente de sesión y grants por columna; plan, sesiones y archivado vía RPC `service_role` tras `requireAdmin()`. `requireStudyAccess()` (`src/lib/study/study-guard.ts`) repite la validación en cada Server Action.
+- **Privacidad:** `profiles` no es legible entre usuarios; los nombres de responsables en Estudio se guardan como snapshot.
+- **Horario (planificado, sin aplicar):** migraciones `0006_horario_semanal.sql` y `0007_horario_rpc.sql` con tablas `schedule_activities`, `schedule_activity_patterns`, `schedule_activity_assignees` y `schedule_occurrences`; RLS de solo lectura para `Lector`+ y RPCs `security definer` concedidas a `authenticated` que validan `auth.uid()`, `has_module_access('horario', …)` y las reglas de estado/ventana en base de datos. La excepción del `Lector` responsable se valida dentro de la RPC de marcado.
+
+## 6. Permisos
+
+- Niveles por módulo: `Sin acceso`, `Lector`, `Editor` (etiquetas exactas en UI). El **Administrador** es un rol global (`profiles.is_admin`) que equivale a acceso total y se muestra como `Administrador`; en `has_module_access` un admin activo siempre pasa.
+- Usuarios inactivos: `has_module_access` devuelve `false`, el proxy cierra su sesión y no pueden operar.
+- La UI refleja los permisos (`getVisibleModules`, botones ocultos), pero la decisión real vive en RLS/RPC y en las guardas de servidor (`requireAdmin`, `requireStudyAccess`; en el plan de Horario, `requireScheduleAccess`/`requireSchedulePage`).
+- Excepciones explícitas: en Horario, un responsable puede marcar como hecha su ocurrencia aunque sea `Lector`; no puede saltar, reprogramar ni editar. En Estudio, solo el Admin arma plan/sesiones y archiva; los Editores gestionan temas. En Finanzas, el cierre de mes será solo del Admin (fase futura).
+
+## 7. Rutas y módulos implementados
+
+| Ruta | Acceso | Contenido |
+| --- | --- | --- |
+| `/` | Público | Portada estática. |
+| `/acceso` | Público | Login; sesión recordada opcional y aviso para pedir clave al admin. |
+| `/cambiar-clave` | Sesión con clave temporal | Cambio obligatorio de contraseña en primer ingreso. |
+| `/hoy` | Sesión activa | Fecha local larga, tarjetas de módulos visibles, enlace a Estudio y acceso admin a usuarios. Horario y Finanzas figuran como `Próximamente`. |
+| `/admin/usuarios` | Admin (proxy + `requireAdmin`) | Crear cuentas con clave temporal, editar matriz usuario × módulo, desactivar/reactivar y restablecer claves (diálogo con `PasswordField`). |
+| `/ajustes` | Sesión activa | Perfil, resumen de módulos, guía de instalación PWA, cambio de clave propia y cierre de sesión con limpieza de caché de Estudio. |
+| `/estudio` | `Lector`+ | Pestañas Programa / Biblioteca / Historial (`?mes=YYYY-MM&tab=programa|biblioteca|historial`), plan mensual, temas y sesiones. |
+| `/estudio/temas/nuevo`, `/estudio/temas/[id]` | `Editor`+ | Alta y edición de temas y enlaces oficiales. |
+| `/estudio/sesion/nueva`, `/estudio/sesion/[id]`, `/estudio/sesion/[id]/editar` | Admin | Armar, consultar y editar sesiones; marcar abordado archiva sesión y tema. |
+
+Rutas planificadas de Horario (spec 002, no implementadas): `/horario`, `/horario/pendientes`, `/horario/mapa`, `/horario/nueva`, `/horario/[id]`, `/horario/[id]/editar`. El plan incluye además actualizar `route-guard.ts` y `BottomNav` para enlazar `/horario`.
+
+Los avisos de redirección viajan como `?aviso=solo-admin|solo-editor|sin-permiso` y se muestran en español.
+
+## 8. Reglas de dominio y localización
+
+- Zona horaria `America/Bogota` en todas las fechas y en la regla de 7 días. Semanas de lunes a domingo; una semana pertenece al mes/semestre de su lunes.
+- Fechas de calendario como `YYYY-MM-DD` manipuladas en UTC para evitar corrimientos (`src/lib/study/dates.ts`). Horas de Postgres (`HH:MM:SS`) se normalizan a `HH:MM` para `input[type=time]`.
+- Montos futuros de Finanzas en pesos colombianos (`COP`) sin decimales.
+- Terminología fija: `actividad`, `movimiento`, `ahorro`, `sesión`, `tema`.
+- Estudio bíblico: 8 categorías fijas; plan mensual con JW Broadcasting en semana 1 o 2 y rotación por categoría menos reciente; sesiones con 3 secciones fijas (`discurso_video`, `preguntas`, `interactivo`), secciones vacías ocultas; temas abordados se archivan, nunca se borran; enlaces solo oficiales de `jw.org` (Zod + checks DB).
+- Horario (planificado): actividades fijas recurrentes o variables de fecha única/sin fecha; estados derivados sin cron (`futura`, `cumplida`, `saltada`, `pendiente`, `no cumplida`); cumplimiento `cumplidas ÷ (programadas − saltadas)`; edición de serie solo hacia adelante conservando historial; cruces por solapamiento horario con responsable compartido.
+
+## 9. Interfaz y diseño
+
+- Tokens en tres capas en `src/styles/tokens.css` (primitivos → semánticos → componente); los componentes consumen tokens, sin hexadecimales sueltos.
+- Tipografía: Source Serif 4 (400) para titulares e Inter para cuerpo/UI; el texto de titulares va dentro de `<span>` para que `tailwind-merge` no pise `text-body-*`.
+- Solo tema claro en esta versión; una tarjeta de acento durazno por pantalla como máximo.
+- Objetivo móvil `390×844`, sin scroll horizontal de página, controles táctiles de al menos 44 px y estados de carga (skeleton), vacío, error y éxito en español.
+- El mapa de calor (fase 2) tendrá scroll horizontal intencional y mostrará primero las semanas recientes.
+
+## 10. PWA y sin conexión
+
+- `src/app/manifest.ts`: nombre, iconos 192/512/maskable, `display: standalone`, `start_url: /`, `lang: es`.
+- `public/sw.js` es propio y sin dependencias; se registra solo en producción (`NODE_ENV === "production"`).
+- Cachés actuales:
+  - `panel-familiar-static-v1`: `/_next/static/`, `/icons/` (cache-first con respaldo de red).
+  - `panel-familiar-study-v1`: GET de `/estudio*` (documento y payload RSC) con estrategia network-first y respaldo en caché; nunca cachea POST, API ni Supabase.
+- `LogoutForm` elimina `panel-familiar-study-v1` y avisa al SW con `CLEAR_STUDY_CACHE`.
+- Planificado para Horario: caché `panel-familiar-schedule-v1` con la misma estrategia para `/horario*` y limpieza de ambas cachés al cerrar sesión. El registro y la edición sin conexión quedan para la Fase 4.
+- El README aún dice que el SW «nunca cachea navegación»; el comportamiento vigente desde la fase 2 es el descrito aquí.
+
+## 11. Server Actions y estado de formularios
+
+- Acciones en `src/app/actions/` con `"use server"`, validación Zod y guardas de servidor; devuelven estados tipados en español o redirigen con `redirect()`/`revalidatePath()`.
+- Componentes cliente usan `useActionState` con campos controlados (React 19 reinicia los no controlados al terminar la acción), `useFormStatus` y `aria-busy` para estados pendientes.
+- Los errores crudos de Supabase/Auth se traducen con mapas en `src/lib/*/*-errors.ts`; nunca se muestran mensajes internos.
+- Para acciones que revalidan la ruta actual y hacen desaparecer el formulario, la Server Action redirige ella misma al destino con `aviso`.
+
+## 12. Pruebas y verificación
+
+- **Unitarias:** `npm.cmd test` con runner nativo de Node (`node --test "src/**/*.test.ts"`); los imports usan extensión `.ts` (`allowImportingTsExtensions`). Cubren reglas puras de rutas, permisos, validadores, fechas, errores y dominio de Estudio.
+- **Tipos y lint:** `npx.cmd tsc --noEmit` y `npm.cmd run lint`.
+- **Build:** `npm.cmd run build` y `npm.cmd run start` (o `node node_modules/next/dist/bin/next start -p 3100`).
+- **E2E:** Playwright/Edge (`playwright-core` global) en viewport `390×844` sobre build de producción, con `node --env-file=.env.local`; se acotan selectores a `main:visible`, se esperan respuestas POST + `aria-busy="false"` y se limpian datos temporales de prueba.
+- En PowerShell usar `npm.cmd`, `npx.cmd` y `supabase.cmd` (los `.ps1` están bloqueados). No editar archivos con acentos desde PowerShell.
+- No se hace `git push` sin aprobación. Al cerrar una tarea o fase se actualiza `MEMORY.md`.
+
+## 13. Pendientes conocidos
+
+- Aprobar `specs/002-horario-mapa-calor/spec.md` y `plan.md` antes de implementar Horario (tareas T1–T9 en `tasks.md`).
+- Abrir `specs/004-finanzas/` solo cuando corresponda la Fase 3, con su propia spec/plan aprobados.
+- Notificaciones push, registro/edición offline y exportación de datos pertenecen a fases futuras; no adelantarlos.
+- El trabajo de las fases 1 y 2 sigue sin commits en el repositorio local.

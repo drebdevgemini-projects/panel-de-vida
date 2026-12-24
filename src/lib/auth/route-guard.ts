@@ -36,7 +36,8 @@ export function decideRoute({
     isCambiarClave ||
     isAdminRoute ||
     matchesPath(pathname, "/hoy") ||
-    matchesPath(pathname, "/ajustes");
+    matchesPath(pathname, "/ajustes") ||
+    matchesPath(pathname, "/estudio");
 
   if (!hasSession) {
     return isProtectedRoute

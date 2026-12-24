@@ -21,6 +21,8 @@ describe("decideRoute sin sesión", () => {
       "/cambiar-clave",
       "/admin",
       "/admin/usuarios",
+      "/estudio",
+      "/estudio/sesion/123",
     ]) {
       assert.deepEqual(
         decideRoute({ pathname, hasSession: false, profile: null }),

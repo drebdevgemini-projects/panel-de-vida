@@ -6,6 +6,25 @@ import { LoaderCircle, LogOut } from "lucide-react";
 import { logoutAction } from "@/app/actions/auth/logout";
 import { Button } from "@/components/ui/button";
 
+const STUDY_CACHE_NAME = "panel-familiar-study-v1";
+
+function clearStudyOfflineCache() {
+  try {
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.controller?.postMessage("CLEAR_STUDY_CACHE");
+    }
+  } catch {
+    // La limpieza de caché no debe impedir cerrar sesión.
+  }
+  try {
+    if ("caches" in window) {
+      void caches.delete(STUDY_CACHE_NAME);
+    }
+  } catch {
+    // La limpieza de caché no debe impedir cerrar sesión.
+  }
+}
+
 function LogoutSubmitButton() {
   const { pending } = useFormStatus();
 
@@ -33,7 +52,7 @@ function LogoutSubmitButton() {
 
 export function LogoutForm() {
   return (
-    <form action={logoutAction}>
+    <form action={logoutAction} onSubmit={clearStudyOfflineCache}>
       <LogoutSubmitButton />
     </form>
   );
