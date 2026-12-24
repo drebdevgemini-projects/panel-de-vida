@@ -1,0 +1,323 @@
+import { z } from "zod";
+
+import {
+  SCHEDULE_ACTIVITY_KINDS,
+  SCHEDULE_DURATION_VALUES,
+  type ScheduleActivityKind,
+} from "./catalog.ts";
+import { isValidIsoDate } from "./dates.ts";
+import { weekdaysToMask } from "./masks.ts";
+
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const TIME_INPUT_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+export function isValidUuid(value: string): boolean {
+  return UUID_PATTERN.test(value);
+}
+
+/** Convierte `HH:MM` (o `HH:MM:SS` válido) en la hora `HH:MM:SS` que espera el RPC. */
+export function normalizeTimeForDb(
+  value: string | null | undefined,
+): string | null {
+  if (!value) {
+    return null;
+  }
+  const match = /^([01]\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?$/.exec(value.trim());
+  return match ? `${match[1]}:${match[2]}:00` : null;
+}
+
+const titleSchema = z.preprocess(
+  (value) => (value == null ? "" : value),
+  z
+    .string({ error: "El título es obligatorio." })
+    .trim()
+    .min(1, { error: "Escribe un título para la actividad." })
+    .max(120, {
+      error: "El título no puede superar 120 caracteres.",
+    }),
+);
+
+const kindSchema = z.preprocess(
+  (value) => (value == null ? "" : value),
+  z.enum(SCHEDULE_ACTIVITY_KINDS, {
+    error: "Elige el tipo de actividad (Fija o Variable).",
+  }),
+);
+
+const weekdaysSchema = z.preprocess(
+  (value) => {
+    if (value == null || value === "") {
+      return [];
+    }
+    if (Array.isArray(value)) {
+      return value.map((item) =>
+        typeof item === "string" ? Number(item) : item,
+      );
+    }
+    return [typeof value === "string" ? Number(value) : value];
+  },
+  z
+    .array(
+      z
+        .number({ error: "Día de la semana inválido." })
+        .int({ error: "Día de la semana inválido." })
+        .min(1, { error: "Día de la semana inválido." })
+        .max(7, { error: "Día de la semana inválido." }),
+      { error: "Los días de la semana no son válidos." },
+    )
+    .refine((days) => new Set(days).size === days.length, {
+      error: "No repitas días de la semana.",
+    }),
+);
+
+const scheduledDateSchema = z.preprocess(
+  (value) => {
+    if (value == null) {
+      return "";
+    }
+    return typeof value === "string" ? value.trim() : value;
+  },
+  z
+    .string({ error: "La fecha no es válida." })
+    .refine((value) => value === "" || isValidIsoDate(value), {
+      error: "La fecha no es válida.",
+    }),
+);
+
+const timeSchema = z.preprocess(
+  (value) => {
+    if (value == null) {
+      return "";
+    }
+    return typeof value === "string" ? value.trim() : value;
+  },
+  z
+    .string({ error: "La hora no es válida." })
+    .refine((value) => value === "" || TIME_INPUT_PATTERN.test(value), {
+      error: "La hora debe tener el formato HH:MM.",
+    })
+    .transform((value) => (value === "" ? null : normalizeTimeForDb(value))),
+);
+
+const durationSchema = z.preprocess(
+  (value) => {
+    if (value == null || value === "") {
+      return null;
+    }
+    return typeof value === "string" ? Number(value) : value;
+  },
+  z.union(
+    [
+      z.literal(SCHEDULE_DURATION_VALUES[0]),
+      z.literal(SCHEDULE_DURATION_VALUES[1]),
+      z.literal(SCHEDULE_DURATION_VALUES[2]),
+      z.literal(SCHEDULE_DURATION_VALUES[3]),
+      z.null(),
+    ],
+    { error: "La duración debe ser 15, 20, 30 o 60 minutos." },
+  ),
+);
+
+const notesSchema = z
+  .preprocess(
+    (value) => (value == null ? "" : value),
+    z
+      .string({ error: "Las notas no son válidas." })
+      .trim()
+      .max(2000, {
+        error: "Las notas no pueden superar 2000 caracteres.",
+      }),
+  )
+  .transform((value) => (value.length > 0 ? value : null));
+
+const assigneeIdsSchema = z.preprocess(
+  (value) => {
+    if (value == null || value === "") {
+      return [];
+    }
+    if (Array.isArray(value)) {
+      return value.filter(
+        (item) => !(typeof item === "string" && item.trim() === ""),
+      );
+    }
+    return [value];
+  },
+  z
+    .array(
+      z
+        .string({ error: "Uno de los responsables no es válido." })
+        .refine(isValidUuid, {
+          error: "Uno de los responsables no es válido.",
+        }),
+      { error: "Los responsables no son válidos." },
+    )
+    .min(1, { error: "Elige al menos un responsable." })
+    .refine((ids) => new Set(ids).size === ids.length, {
+      error: "Un responsable no puede repetirse.",
+    }),
+);
+
+export const scheduleActivityIdSchema = z.uuid({
+  error: "La actividad no es válida.",
+});
+
+export const occurrenceIdSchema = z.uuid({
+  error: "La ocurrencia no es válida.",
+});
+
+export type ScheduleActivityPayload = {
+  kind: ScheduleActivityKind;
+  title: string;
+  weekdayMask: number | null;
+  scheduledDate: string | null;
+  time: string | null;
+  durationMinutes: number | null;
+  notes: string | null;
+  assigneeIds: string[];
+};
+
+/**
+ * Formulario de crear/editar actividad (RF-32 y RF-33).
+ * Normaliza los campos de formulario al payload que consumen las RPCs.
+ */
+export const scheduleActivityFormSchema = z
+  .object(
+    {
+      title: titleSchema,
+      kind: kindSchema,
+      weekdays: weekdaysSchema,
+      scheduledDate: scheduledDateSchema,
+      time: timeSchema,
+      durationMinutes: durationSchema,
+      notes: notesSchema,
+      assigneeIds: assigneeIdsSchema,
+    },
+    { error: "Revisa los datos de la actividad." },
+  )
+  .superRefine((data, context) => {
+    if (data.kind === "fija") {
+      if (data.weekdays.length === 0) {
+        context.addIssue({
+          code: "custom",
+          path: ["weekdays"],
+          message: "Elige al menos un día de la semana.",
+        });
+      }
+      if (data.scheduledDate !== "") {
+        context.addIssue({
+          code: "custom",
+          path: ["scheduledDate"],
+          message: "Una actividad fija no lleva una fecha única.",
+        });
+      }
+    } else if (data.weekdays.length > 0) {
+      context.addIssue({
+        code: "custom",
+        path: ["weekdays"],
+        message: "Una actividad variable no repite días de la semana.",
+      });
+    }
+  })
+  .transform((data): ScheduleActivityPayload => {
+    const kind = data.kind as ScheduleActivityKind;
+    return {
+      kind,
+      title: data.title,
+      weekdayMask: kind === "fija" ? weekdaysToMask(data.weekdays) : null,
+      scheduledDate:
+        kind === "variable" && data.scheduledDate !== ""
+          ? data.scheduledDate
+          : null,
+      time: data.time,
+      durationMinutes: data.durationMinutes,
+      notes: data.notes,
+      assigneeIds: data.assigneeIds,
+    };
+  });
+
+const flagSchema = z.preprocess(
+  (value) => {
+    if (typeof value === "boolean") {
+      return value;
+    }
+    if (typeof value === "string") {
+      const normalized = value.trim().toLowerCase();
+      if (normalized === "true" || normalized === "1" || normalized === "on") {
+        return true;
+      }
+      if (
+        normalized === "false" ||
+        normalized === "0" ||
+        normalized === "off" ||
+        normalized === ""
+      ) {
+        return false;
+      }
+    }
+    return value;
+  },
+  z.boolean({ error: "La acción no es válida." }),
+);
+
+const isoDateRequiredSchema = z.preprocess(
+  (value) => {
+    if (value == null) {
+      return "";
+    }
+    return typeof value === "string" ? value.trim() : value;
+  },
+  z
+    .string({ error: "Elige una fecha válida." })
+    .refine(isValidIsoDate, { error: "Elige una fecha válida." }),
+);
+
+export const setOccurrenceCompletedSchema = z.object({
+  occurrenceId: occurrenceIdSchema,
+  completed: flagSchema,
+});
+
+export const setOccurrenceSkippedSchema = z.object({
+  occurrenceId: occurrenceIdSchema,
+  skipped: flagSchema,
+});
+
+export const moveOccurrenceSchema = z.object({
+  occurrenceId: occurrenceIdSchema,
+  newDate: isoDateRequiredSchema,
+});
+
+export const assignVariableSchema = z.object({
+  activityId: scheduleActivityIdSchema,
+  date: isoDateRequiredSchema,
+});
+
+export const archiveActivitySchema = z.object({
+  activityId: scheduleActivityIdSchema,
+});
+
+export type SetOccurrenceCompletedInput = z.infer<
+  typeof setOccurrenceCompletedSchema
+>;
+export type SetOccurrenceSkippedInput = z.infer<
+  typeof setOccurrenceSkippedSchema
+>;
+export type MoveOccurrenceInput = z.infer<typeof moveOccurrenceSchema>;
+export type AssignVariableInput = z.infer<typeof assignVariableSchema>;
+export type ArchiveActivityInput = z.infer<typeof archiveActivitySchema>;
+
+/** Primer mensaje de error por campo, listo para el formulario. */
+export function getScheduleFieldErrors(
+  error: z.ZodError,
+): Record<string, string> {
+  const fieldErrors: Record<string, string> = {};
+  for (const issue of error.issues) {
+    const key =
+      issue.path.length > 0 ? String(issue.path[0]) : "form";
+    if (!fieldErrors[key]) {
+      fieldErrors[key] = issue.message;
+    }
+  }
+  return fieldErrors;
+}
