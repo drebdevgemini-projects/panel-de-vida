@@ -1,7 +1,7 @@
 # Plan Técnico — Spec 002: Horario semanal y mapa de calor
 
-Estado: aprobado · Basado en: `specs/002-horario-mapa-calor/spec.md` (aprobada el 24-dic-2026)
-Implementación en curso: T1–T2 cerrados.
+Estado: implementado · Basado en: `specs/002-horario-mapa-calor/spec.md` (aprobada y cerrada el 24-dic-2026)
+Implementación completada: T1–T9 cerrados y verificados.
 
 ## 1. Arquitectura
 

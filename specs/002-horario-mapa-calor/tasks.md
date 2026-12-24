@@ -43,7 +43,7 @@ Regla: implementar **una tarea a la vez**, verificarla y actualizar `MEMORY.md` 
   - **Descripción:** Extender `public/sw.js` con `panel-familiar-schedule-v1`, estrategia network-first para GET `/horario*` (documento y RSC), fallback offline en español y mensajes de limpieza; actualizar `src/components/app/logout-form.tsx` para borrar las cachés de Estudio y Horario y notificar al SW. Mantener la regla de no cachear POST/API/Supabase.
   - **Hecho cuando:** en build de producción, tras abrir `/horario` en línea y pasar a offline, una recarga de la vista abierta responde desde caché; una escritura offline muestra error y no simula éxito; cerrar sesión elimina `panel-familiar-study-v1` y `panel-familiar-schedule-v1`.
 
-- [ ] **T9 · Verificación E2E integral, limpieza y cierre de documentación**
+- [x] **T9 · Verificación E2E integral, limpieza y cierre de documentación**
   - **Cubre:** criterios de finalización completos.
   - **Descripción:** Compilar (`npx.cmd tsc --noEmit`, `npm.cmd run lint`, `npm.cmd test`, `npm.cmd run build`) y ejecutar E2E Playwright/Edge en 390×844 sobre `next start -p 3100` con usuarios admin/editor/lector responsable/lector no responsable/sin acceso; validar crear, editar hacia adelante, archivar, marcar, saltar, reprogramar, pendientes, mapa/fórmula, Hoy/navegación, offline y limpieza de caché. Limpiar datos temporales de prueba (`t12-*` o prefijo acordado), actualizar `MEMORY.md` y, si cambió algún detalle, `docs/architecture.md`.
   - **Hecho cuando:** todos los comandos y el E2E pasan en verde sin desbordes horizontales ni controles menores a 44 px, no quedan usuarios/actividades/ocurrencias de prueba y `MEMORY.md` refleja el estado real.

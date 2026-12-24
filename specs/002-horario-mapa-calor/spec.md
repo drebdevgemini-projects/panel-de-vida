@@ -1,6 +1,6 @@
 # Spec 002 — Horario semanal y mapa de calor
 
-Estado: aprobada · Implementación en curso (Fase 1): T1–T2 cerrados, T3 siguiente
+Estado: cerrada · Implementada y verificada (T1–T9 cerrados el 24-dic-2026)
 Basado en: `docs/prd.md` §4, §5 y §8; `docs/constitution.md`; `docs/design/panel_de_vida_familiar_design_system.md`.
 
 La numeración de requisitos continúa la secuencia usada por las specs 001 y 003 (`RF-1`–`RF-29`); no se renumeran specs ya implementadas. Aprobada por el administrador junto con `plan.md` el 24-dic-2026.

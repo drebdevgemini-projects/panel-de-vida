@@ -6,11 +6,11 @@ Guía breve de trabajo para agentes de código en este repositorio. Para los pri
 PWA familiar para ~5 personas con 3 módulos: **Horario semanal**, **Finanzas (COP)** y **Estudio bíblico**. Permisos por usuario y módulo (`Sin acceso`, `Lector`, `Editor`) más rol `Administrador`. Uso principal en celular.
 
 ## Estado real (verificar antes de asumir)
-- Proyecto Next.js 16.5.3 (App Router) + React 19 + TypeScript + Tailwind v4 + shadcn/ui inicializado. T1 completado; T2–T10 pendientes en `specs/001-acceso-permisos/tasks.md`.
-- Estructura actual: `src/app/` (layout, page, manifest, icon), `src/styles/tokens.css`, `src/lib/supabase/` (client, server, middleware), `src/components/` (ui/button, pwa), `src/proxy.ts` (Next 16 renombró `middleware.ts` a `proxy.ts`) y `public/` (iconos, `sw.js`).
-- Solo `specs/001-acceso-permisos/` tiene `spec.md`, `plan.md` y `tasks.md`. `specs/002-horario-mapa-calor/`, `003-estudio-biblico/` y `004-finanzas/` están vacías: no implementar sin spec aprobada.
-- `docs/architecture.md` aún no existe. `estructura.txt` es el árbol objetivo, no el estado actual.
-- `.env.local` no se versiona y debe existir en cada máquina con `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+- Proyecto Next.js 16.5.3 (App Router, `cacheComponents`) + React 19 + TypeScript + Tailwind v4 + shadcn/ui + Zod 4 + Supabase. Fases `specs/001-acceso-permisos/` (T1–T10), `specs/003-estudio-biblico/` (T1–T7) y `specs/002-horario-mapa-calor/` (T1–T9) cerradas y verificadas.
+- Estructura actual: `src/app/` con `(auth)`, `(app)` (Hoy, Horario, Estudio, Admin, Ajustes), `actions/` (auth, admin, schedule, study), `src/components/` (app, auth, admin, schedule, study, pwa, ui), `src/lib/` (app, auth, admin, schedule, study, supabase, validators), `src/styles/tokens.css`, `src/proxy.ts` (Next 16 renombró `middleware.ts` a `proxy.ts`) y `public/` (iconos, `sw.js`).
+- `specs/001-acceso-permisos/`, `specs/002-horario-mapa-calor/` y `specs/003-estudio-biblico/` tienen `spec.md`, `plan.md` y `tasks.md` aprobados e implementados. `specs/004-finanzas/` está vacía: no implementar sin spec aprobada.
+- `docs/architecture.md` describe la arquitectura verificada. `estructura.txt` es el árbol objetivo, no el estado actual.
+- `.env.local` no se versiona y debe existir en cada máquina con `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` y `SUPABASE_SECRET_KEY` (solo servidor).
 - `MEMORY.md` es un resumen entre sesiones y puede estar desfasado; si contradice un archivo o una spec, gana el archivo verificado.
 
 ## Dónde está cada cosa
@@ -23,6 +23,9 @@ PWA familiar para ~5 personas con 3 módulos: **Horario semanal**, **Finanzas (C
 - `specs/001-acceso-permisos/spec.md` — Qué y por qué (EARS, aprobada).
 - `specs/001-acceso-permisos/plan.md` — Cómo técnico.
 - `specs/001-acceso-permisos/tasks.md` — Orden de tareas; una a la vez.
+- `specs/002-horario-mapa-calor/` — Horario semanal y mapa de calor (implementada, T1–T9).
+- `specs/003-estudio-biblico/` — Estudio bíblico (Fase 2, implementada).
+- `docs/architecture.md` — Arquitectura, datos, seguridad y PWA verificados.
 - `MEMORY.md` — Estado actual, decisiones recientes y próximos pasos (máx. ~50 líneas).
 
 ## Orden de lectura
