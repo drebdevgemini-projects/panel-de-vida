@@ -19,6 +19,8 @@ import {
   type AppModule,
 } from "@/lib/auth/module-access";
 import { TodayActivitiesSection } from "@/components/schedule/today-activities";
+import { TodayFinanceSummaryCard } from "@/components/finance/today-finance-summary";
+import { getTodayFinanceSummary } from "@/lib/finance/data";
 import { loadTodaySchedule } from "@/lib/schedule/data";
 import { getBogotaTodayIso } from "@/lib/schedule/dates";
 import { createClient } from "@/lib/supabase/server";
@@ -106,8 +108,21 @@ async function ContenidoHoy() {
     });
   }
 
+  const finanzasModule = modules.find((item) => item.key === "finanzas");
+
+  let todayFinance = null;
+  if (finanzasModule) {
+    await io();
+    const financeSupabase = await createClient();
+    todayFinance = await getTodayFinanceSummary(financeSupabase);
+  }
+
   return (
     <div className="flex flex-1 flex-col gap-6">
+      {todayFinance !== null ? (
+        <TodayFinanceSummaryCard summary={todayFinance} />
+      ) : null}
+
       {todayActivities !== null ? (
         <TodayActivitiesSection items={todayActivities} />
       ) : null}
@@ -167,9 +182,17 @@ async function ContenidoHoy() {
                             />
                           </Link>
                         ) : (
-                          <span className="text-label text-muted-foreground">
-                            Próximamente
-                          </span>
+                          <Link
+                            href="/finanzas"
+                            prefetch={false}
+                            className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-surface px-3 text-label text-on-surface transition-colors hover:bg-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                          >
+                            <span>Abrir Finanzas</span>
+                            <ArrowRight
+                              className="size-4"
+                              aria-hidden="true"
+                            />
+                          </Link>
                         )}
                       </div>
                     </div>

@@ -101,6 +101,23 @@
   --heatmap-mid-bg: var(--slate-gray);
   --heatmap-high-bg: var(--primary);
   --heatmap-skipped-bg: var(--surface-variant);
+  --finance-status-open-bg: var(--surface-variant);
+  --finance-status-open-fg: var(--on-surface-variant);
+  --finance-status-closed-bg: var(--primary);
+  --finance-status-closed-fg: var(--on-primary);
+  --finance-alert-normal-bg: var(--primary);
+  --finance-alert-80-bg: var(--accent);
+  --finance-alert-80-fg: var(--on-accent);
+  --finance-alert-100-bg: var(--primary);
+  --finance-alert-100-fg: var(--on-primary);
+  --finance-negative-bg: var(--accent);
+  --finance-negative-fg: var(--on-accent);
+  --finance-voided-bg: var(--surface-fog);
+  --finance-voided-fg: var(--muted-ink);
+  --finance-pending-bg: var(--accent);
+  --finance-pending-fg: var(--on-accent);
+  --finance-rejected-bg: var(--primary);
+  --finance-rejected-fg: var(--on-primary);
 }
 
 @theme inline {
@@ -189,6 +206,23 @@
   --color-heatmap-mid: var(--heatmap-mid-bg);
   --color-heatmap-high: var(--heatmap-high-bg);
   --color-heatmap-skipped: var(--heatmap-skipped-bg);
+  --color-finance-status-open: var(--finance-status-open-bg);
+  --color-finance-status-open-fg: var(--finance-status-open-fg);
+  --color-finance-status-closed: var(--finance-status-closed-bg);
+  --color-finance-status-closed-fg: var(--finance-status-closed-fg);
+  --color-finance-alert-normal: var(--finance-alert-normal-bg);
+  --color-finance-alert-80: var(--finance-alert-80-bg);
+  --color-finance-alert-80-fg: var(--finance-alert-80-fg);
+  --color-finance-alert-100: var(--finance-alert-100-bg);
+  --color-finance-alert-100-fg: var(--finance-alert-100-fg);
+  --color-finance-negative: var(--finance-negative-bg);
+  --color-finance-negative-fg: var(--finance-negative-fg);
+  --color-finance-voided: var(--finance-voided-bg);
+  --color-finance-voided-fg: var(--finance-voided-fg);
+  --color-finance-pending: var(--finance-pending-bg);
+  --color-finance-pending-fg: var(--finance-pending-fg);
+  --color-finance-rejected: var(--finance-rejected-bg);
+  --color-finance-rejected-fg: var(--finance-rejected-fg);
 
   /* Tipografía (escala móvil del design system) */
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;

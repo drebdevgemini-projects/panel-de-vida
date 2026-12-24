@@ -38,7 +38,8 @@ export function decideRoute({
     matchesPath(pathname, "/hoy") ||
     matchesPath(pathname, "/ajustes") ||
     matchesPath(pathname, "/estudio") ||
-    matchesPath(pathname, "/horario");
+    matchesPath(pathname, "/horario") ||
+    matchesPath(pathname, "/finanzas");
 
   if (!hasSession) {
     return isProtectedRoute

@@ -23,19 +23,20 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 async function AuthenticatedShell({ children }: { children: ReactNode }) {
   const { profile, modules } = await getPanelContext();
 
-  // Horario semanal (spec 002) y Estudio bíblico (spec 003) ya tienen rutas
-  // activas. Finanzas sigue como destino no interactivo hasta su fase.
+  // Horario semanal (spec 002), Estudio bíblico (spec 003) y Finanzas
+  // (spec 004) tienen rutas activas en el shell autenticado.
   const navItems: BottomNavItem[] = [
     { key: "hoy", label: "Hoy", icon: "hoy", href: "/hoy" },
     ...modules.map<BottomNavItem>((module) => ({
       key: module.key,
       label: module.shortLabel,
       icon: module.key,
-      ...(module.key === "horario"
-        ? { href: "/horario" }
-        : module.key === "estudio"
-          ? { href: "/estudio" }
-          : {}),
+      href:
+        module.key === "horario"
+          ? "/horario"
+          : module.key === "estudio"
+            ? "/estudio"
+            : "/finanzas",
     })),
     {
       key: "ajustes",

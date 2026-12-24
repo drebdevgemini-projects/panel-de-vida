@@ -27,6 +27,16 @@ describe("decideRoute sin sesión", () => {
       "/horario/pendientes",
       "/horario/mapa",
       "/horario/123",
+      "/finanzas",
+      "/finanzas/categorias",
+      "/finanzas/presupuesto",
+      "/finanzas/movimientos",
+      "/finanzas/movimientos/nuevo",
+      "/finanzas/movimientos/123/editar",
+      "/finanzas/cuentas",
+      "/finanzas/deudas",
+      "/finanzas/cierre",
+      "/finanzas/reportes",
     ]) {
       assert.deepEqual(
         decideRoute({ pathname, hasSession: false, profile: null }),
@@ -61,7 +71,15 @@ describe("decideRoute con sesión", () => {
   });
 
   it("fuerza /cambiar-clave cuando hay cambio de contraseña pendiente", () => {
-    for (const pathname of ["/hoy", "/ajustes", "/admin/usuarios", "/acceso", "/"]) {
+    for (const pathname of [
+      "/hoy",
+      "/ajustes",
+      "/admin/usuarios",
+      "/acceso",
+      "/",
+      "/finanzas",
+      "/finanzas/presupuesto",
+    ]) {
       assert.deepEqual(
         decideRoute({ pathname, hasSession: true, profile: pendiente }),
         { action: "redirect", location: "/cambiar-clave" },
@@ -116,6 +134,10 @@ describe("decideRoute con sesión", () => {
     );
     assert.deepEqual(
       decideRoute({ pathname: "/hoyx", hasSession: false, profile: null }),
+      { action: "next" },
+    );
+    assert.deepEqual(
+      decideRoute({ pathname: "/finanzasx", hasSession: false, profile: null }),
       { action: "next" },
     );
   });
