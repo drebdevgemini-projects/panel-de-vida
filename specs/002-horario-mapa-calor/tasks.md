@@ -33,7 +33,7 @@ Regla: implementar **una tarea a la vez**, verificarla y actualizar `MEMORY.md` 
   - **Descripción:** Construir `/horario/pendientes` con tarjeta de resumen de la semana anterior, grupos `Sin cumplir` y `Sin fecha`, selector de día destino (hoy a +6 días), acción `Pasar` para ocurrencias vencidas en gracia y variables sin fecha, estados vacíos y solo lectura para `Lector`.
   - **Hecho cuando:** mover un pendiente cambia solo esa ocurrencia (o asigna fecha a la variable), evita duplicados del mismo día, actualiza la semana y el resumen, y una ocurrencia fuera de los 7 días ya no aparece como pendiente; `npm.cmd test` y `tsc` siguen verdes.
 
-- [ ] **T7 · Mapa de calor semestral (vista general y por actividad)**
+- [x] **T7 · Mapa de calor semestral (vista general y por actividad)**
   - **Cubre:** RF-42, RF-43; RF-33/RF-34 en lo relativo a historial.
   - **Descripción:** Construir `/horario/mapa` con selector de semestre, tarjeta resumen, vista general (filas fijas incluidas archivadas con historial, columnas semanas recientes primero, intensidad por banda y `Sin datos`), vista por actividad (filas días programados, columnas semanas, estados cumplida/no cumplida/saltada/futura/pendiente con aria/texto) y nota de fórmula con conteos. Scroll horizontal solo dentro de la cuadrícula en móvil.
   - **Hecho cuando:** mapa general y por actividad respetan la fórmula `cumplidas ÷ (programadas − saltadas)`, no dividen por cero, no usan el color como única señal, muestran semanas recientes primero y el historial de una actividad editada/archivada se conserva.
