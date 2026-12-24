@@ -38,7 +38,7 @@ Regla: implementar **una tarea a la vez**, verificarla y actualizar `MEMORY.md` 
   - **Descripción:** Construir `/horario/mapa` con selector de semestre, tarjeta resumen, vista general (filas fijas incluidas archivadas con historial, columnas semanas recientes primero, intensidad por banda y `Sin datos`), vista por actividad (filas días programados, columnas semanas, estados cumplida/no cumplida/saltada/futura/pendiente con aria/texto) y nota de fórmula con conteos. Scroll horizontal solo dentro de la cuadrícula en móvil.
   - **Hecho cuando:** mapa general y por actividad respetan la fórmula `cumplidas ÷ (programadas − saltadas)`, no dividen por cero, no usan el color como única señal, muestran semanas recientes primero y el historial de una actividad editada/archivada se conserva.
 
-- [ ] **T8 · Caché offline de Horario y limpieza al cerrar sesión**
+- [x] **T8 · Caché offline de Horario y limpieza al cerrar sesión**
   - **Cubre:** RF-45; NFR PWA/offline.
   - **Descripción:** Extender `public/sw.js` con `panel-familiar-schedule-v1`, estrategia network-first para GET `/horario*` (documento y RSC), fallback offline en español y mensajes de limpieza; actualizar `src/components/app/logout-form.tsx` para borrar las cachés de Estudio y Horario y notificar al SW. Mantener la regla de no cachear POST/API/Supabase.
   - **Hecho cuando:** en build de producción, tras abrir `/horario` en línea y pasar a offline, una recarga de la vista abierta responde desde caché; una escritura offline muestra error y no simula éxito; cerrar sesión elimina `panel-familiar-study-v1` y `panel-familiar-schedule-v1`.

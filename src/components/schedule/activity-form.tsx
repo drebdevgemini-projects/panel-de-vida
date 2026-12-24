@@ -14,6 +14,7 @@ import {
 } from "@/lib/schedule/catalog";
 import type { ActivityFormContext } from "@/lib/schedule/data";
 import { formatDateShort } from "@/lib/schedule/dates";
+import { withOfflineActivityFormAction } from "@/lib/schedule/offline-action";
 import { INITIAL_ACTIVITY_FORM_STATE } from "@/lib/schedule/state";
 import { previewDraftConflicts } from "@/lib/schedule/views";
 
@@ -36,10 +37,15 @@ export function ActivityForm({
   cancelHref: string;
 }) {
   const initial = context.initialValues;
-  const serverAction =
-    mode === "create"
-      ? createScheduleActivityAction
-      : updateScheduleActivityAction;
+  const serverAction = useMemo(
+    () =>
+      withOfflineActivityFormAction(
+        mode === "create"
+          ? createScheduleActivityAction
+          : updateScheduleActivityAction,
+      ),
+    [mode],
+  );
 
   const [state, formAction, isPending] = useActionState(
     serverAction,

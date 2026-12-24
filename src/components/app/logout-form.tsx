@@ -7,11 +7,13 @@ import { logoutAction } from "@/app/actions/auth/logout";
 import { Button } from "@/components/ui/button";
 
 const STUDY_CACHE_NAME = "panel-familiar-study-v1";
+const SCHEDULE_CACHE_NAME = "panel-familiar-schedule-v1";
 
-function clearStudyOfflineCache() {
+function clearOfflineModuleCaches() {
   try {
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.controller?.postMessage("CLEAR_STUDY_CACHE");
+      navigator.serviceWorker.controller?.postMessage("CLEAR_SCHEDULE_CACHE");
     }
   } catch {
     // La limpieza de caché no debe impedir cerrar sesión.
@@ -19,6 +21,7 @@ function clearStudyOfflineCache() {
   try {
     if ("caches" in window) {
       void caches.delete(STUDY_CACHE_NAME);
+      void caches.delete(SCHEDULE_CACHE_NAME);
     }
   } catch {
     // La limpieza de caché no debe impedir cerrar sesión.
@@ -52,7 +55,7 @@ function LogoutSubmitButton() {
 
 export function LogoutForm() {
   return (
-    <form action={logoutAction} onSubmit={clearStudyOfflineCache}>
+    <form action={logoutAction} onSubmit={clearOfflineModuleCaches}>
       <LogoutSubmitButton />
     </form>
   );

@@ -13,8 +13,14 @@ import type {
   PendingUnscheduledItem,
 } from "@/lib/schedule/data";
 import { getTimeInputLabel } from "@/lib/schedule/dates";
+import { withOfflineOccurrenceAction } from "@/lib/schedule/offline-action";
 import { INITIAL_OCCURRENCE_ACTION_STATE } from "@/lib/schedule/state";
 import { formatPreviousWeekSummaryText } from "@/lib/schedule/views";
+
+const safeMoveOccurrenceAction =
+  withOfflineOccurrenceAction(moveOccurrenceAction);
+const safeAssignVariableAction =
+  withOfflineOccurrenceAction(assignVariableAction);
 
 function formatCountLabel(count: number): string {
   return count === 1 ? "1 actividad" : `${count} actividades`;
@@ -32,7 +38,7 @@ function OverdueItemCard({
   canEditSchedule: boolean;
 }) {
   const [state, formAction, isPending] = useActionState(
-    moveOccurrenceAction,
+    safeMoveOccurrenceAction,
     INITIAL_OCCURRENCE_ACTION_STATE,
   );
 
@@ -110,7 +116,7 @@ function UnscheduledItemCard({
   canEditSchedule: boolean;
 }) {
   const [state, formAction, isPending] = useActionState(
-    assignVariableAction,
+    safeAssignVariableAction,
     INITIAL_OCCURRENCE_ACTION_STATE,
   );
 

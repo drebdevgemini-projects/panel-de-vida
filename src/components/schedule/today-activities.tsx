@@ -20,11 +20,16 @@ import {
 } from "@/lib/schedule/catalog";
 import type { TodayOccurrenceItem } from "@/lib/schedule/data";
 import { getTimeInputLabel } from "@/lib/schedule/dates";
+import { withOfflineOccurrenceAction } from "@/lib/schedule/offline-action";
 import { INITIAL_OCCURRENCE_ACTION_STATE } from "@/lib/schedule/state";
+
+const safeSetCompletedAction = withOfflineOccurrenceAction(
+  setOccurrenceCompletedAction,
+);
 
 function TodayOccurrenceRow({ item }: { item: TodayOccurrenceItem }) {
   const [state, formAction, isPending] = useActionState(
-    setOccurrenceCompletedAction,
+    safeSetCompletedAction,
     INITIAL_OCCURRENCE_ACTION_STATE,
   );
 

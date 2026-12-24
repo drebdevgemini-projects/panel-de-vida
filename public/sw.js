@@ -1,8 +1,9 @@
 // Service Worker del Panel de vida familiar.
-// Cachea activos estáticos propios y las vistas de Estudio bíblico ya abiertas
-// para consultar el programa sin conexión. Nunca cachea API, POST ni Supabase.
+// Cachea activos estáticos propios y las vistas ya abiertas de Horario semanal
+// y Estudio bíblico para consultarlas sin conexión. Nunca cachea API, POST ni Supabase.
 const STATIC_CACHE = "panel-familiar-static-v1";
 const STUDY_CACHE = "panel-familiar-study-v1";
+const SCHEDULE_CACHE = "panel-familiar-schedule-v1";
 const STATIC_PREFIXES = ["/_next/static/", "/icons/"];
 const PRECACHE_URLS = [
   "/icons/icon-192.png",
@@ -15,6 +16,30 @@ function isStudyPath(pathname) {
   return pathname === "/estudio" || pathname.startsWith("/estudio/");
 }
 
+function isSchedulePath(pathname) {
+  return pathname === "/horario" || pathname.startsWith("/horario/");
+}
+
+function getModuleCacheConfig(pathname) {
+  if (isStudyPath(pathname)) {
+    return {
+      cacheName: STUDY_CACHE,
+      matchesPath: isStudyPath,
+      offlineHint:
+        "Abre esta vista del Estudio bíblico una vez con internet para leerla sin conexión.",
+    };
+  }
+  if (isSchedulePath(pathname)) {
+    return {
+      cacheName: SCHEDULE_CACHE,
+      matchesPath: isSchedulePath,
+      offlineHint:
+        "Abre esta vista del Horario semanal una vez con internet para consultarla sin conexión.",
+    };
+  }
+  return null;
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
@@ -25,13 +50,14 @@ self.addEventListener("install", (event) => {
 });
 
 self.addEventListener("activate", (event) => {
+  const allowedCaches = new Set([STATIC_CACHE, STUDY_CACHE, SCHEDULE_CACHE]);
   event.waitUntil(
     caches
       .keys()
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key !== STATIC_CACHE && key !== STUDY_CACHE)
+            .filter((key) => !allowedCaches.has(key))
             .map((key) => caches.delete(key)),
         ),
       )
@@ -42,6 +68,15 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("message", (event) => {
   if (event.data === "CLEAR_STUDY_CACHE") {
     event.waitUntil(caches.delete(STUDY_CACHE));
+  } else if (event.data === "CLEAR_SCHEDULE_CACHE") {
+    event.waitUntil(caches.delete(SCHEDULE_CACHE));
+  } else if (event.data === "CLEAR_MODULE_CACHES") {
+    event.waitUntil(
+      Promise.all([
+        caches.delete(STUDY_CACHE),
+        caches.delete(SCHEDULE_CACHE),
+      ]),
+    );
   }
 });
 
@@ -68,10 +103,11 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (!isStudyPath(url.pathname)) return;
+  const moduleConfig = getModuleCacheConfig(url.pathname);
+  if (!moduleConfig) return;
 
-  // Red primero para tener el programa al día; si no hay red, la última
-  // copia guardada de esa vista (documento o carga RSC) sigue disponible.
+  // Red primero para mostrar siempre datos al día; si no hay red, la última
+  // copia guardada de esa vista (documento o carga RSC por URL+query) sigue disponible.
   event.respondWith(
     fetch(request)
       .then((response) => {
@@ -80,10 +116,12 @@ self.addEventListener("fetch", (event) => {
           response.ok &&
           response.type === "basic" &&
           finalUrl.origin === self.location.origin &&
-          isStudyPath(finalUrl.pathname)
+          moduleConfig.matchesPath(finalUrl.pathname)
         ) {
           const copy = response.clone();
-          caches.open(STUDY_CACHE).then((cache) => cache.put(request, copy));
+          caches
+            .open(moduleConfig.cacheName)
+            .then((cache) => cache.put(request, copy));
         }
         return response;
       })
@@ -91,7 +129,7 @@ self.addEventListener("fetch", (event) => {
         caches.match(request).then((cached) => {
           if (cached) return cached;
           return new Response(
-            "<!doctype html><html lang=\"es\"><meta charset=\"utf-8\"><title>Sin conexión</title><body><main><h1>Sin conexión</h1><p>Abre esta vista del Estudio bíblico una vez con internet para leerla sin conexión.</p></main></body></html>",
+            `<!doctype html><html lang="es"><meta charset="utf-8"><title>Sin conexión</title><body><main><h1>Sin conexión</h1><p>${moduleConfig.offlineHint}</p></main></body></html>`,
             {
               status: 503,
               headers: { "Content-Type": "text/html; charset=utf-8" },

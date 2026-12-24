@@ -21,9 +21,24 @@ import { setOccurrenceSkippedAction } from "@/app/actions/schedule/set-skipped";
 import type { OccurrenceStatus } from "@/lib/schedule/catalog";
 import type { ActivityDetailOccurrence } from "@/lib/schedule/data";
 import { formatDateLong } from "@/lib/schedule/dates";
+import { withOfflineOccurrenceAction } from "@/lib/schedule/offline-action";
 import { INITIAL_OCCURRENCE_ACTION_STATE } from "@/lib/schedule/state";
 
 import { scheduleInputClassName, scheduleLabelClassName } from "./form-styles";
+
+const safeSetCompletedAction = withOfflineOccurrenceAction(
+  setOccurrenceCompletedAction,
+);
+const safeSetSkippedAction = withOfflineOccurrenceAction(
+  setOccurrenceSkippedAction,
+);
+const safeMoveOccurrenceAction =
+  withOfflineOccurrenceAction(moveOccurrenceAction);
+const safeAssignVariableAction =
+  withOfflineOccurrenceAction(assignVariableAction);
+const safeArchiveActivityAction = withOfflineOccurrenceAction(
+  archiveScheduleActivityAction,
+);
 
 function getStatusHeadline(occurrence: ActivityDetailOccurrence): string {
   switch (occurrence.status) {
@@ -66,19 +81,19 @@ export function OccurrenceActionsCard({
   occurrence: ActivityDetailOccurrence | null;
 }) {
   const [completeState, completeAction, isCompleting] = useActionState(
-    setOccurrenceCompletedAction,
+    safeSetCompletedAction,
     INITIAL_OCCURRENCE_ACTION_STATE,
   );
   const [skipState, skipAction, isSkipping] = useActionState(
-    setOccurrenceSkippedAction,
+    safeSetSkippedAction,
     INITIAL_OCCURRENCE_ACTION_STATE,
   );
   const [moveState, moveAction, isMoving] = useActionState(
-    moveOccurrenceAction,
+    safeMoveOccurrenceAction,
     INITIAL_OCCURRENCE_ACTION_STATE,
   );
   const [assignState, assignAction, isAssigning] = useActionState(
-    assignVariableAction,
+    safeAssignVariableAction,
     INITIAL_OCCURRENCE_ACTION_STATE,
   );
 
@@ -390,7 +405,7 @@ export function ArchiveActivitySection({
 }) {
   const [confirming, setConfirming] = useState(false);
   const [state, formAction, isPending] = useActionState(
-    archiveScheduleActivityAction,
+    safeArchiveActivityAction,
     INITIAL_OCCURRENCE_ACTION_STATE,
   );
 
