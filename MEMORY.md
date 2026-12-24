@@ -7,8 +7,8 @@ Memoria entre sesiones (máx. ~50 líneas). No guardar claves, tokens ni datos p
 - **Fase 2 cerrada (Estudio bíblico):** T1–T7 (`specs/003-estudio-biblico/tasks.md`), E2E 150/150 en 390×844 sobre `next start -p 3100` (admin/editor/lector/sin acceso, RLS, archivado, historial, offline + limpieza de caché, limpieza `t11-*` y datos 2099-01). `npx.cmd tsc --noEmit`, `npm.cmd run lint`, `npm.cmd test` (122/122) y `npm.cmd run build` en verde.
 - **Supabase remoto** `panel-de-vida` (`wblgdcmobiyovfuptjer`): migraciones `0001`–`0007` aplicadas. `0003`–`0005` = Estudio bíblico; `0006`–`0007` = Horario (esquema/RLS de solo lectura y RPCs `security definer`).
 - `.env.local` existe con URL, publishable key y secret key; valores nunca se imprimen y el entorno bloquea escribir `.env*`.
-- `docs/architecture.md` creado (verificado contra el repo el 24-dic-2026). `specs/002-horario-mapa-calor/` aprobada (24-dic-2026): **T1–T2 cerrados**, T3–T9 pendientes. `specs/004-finanzas/` vacía: no implementar sin spec/plan aprobados.
-- **Avance Horario:** T1 verificado contra Supabase remoto con 115/115 comprobaciones de permisos/RLS/RPCs (limpieza `t12-*` en 0). T2: dominio puro `src/lib/schedule/` (`catalog`, `dates`, `masks`, `occurrences`, `conflicts`, `heatmap`, `validators`, `errors`, `types`) con 62 pruebas nuevas; `npx.cmd tsc --noEmit`, `npm.cmd run lint` y `npm.cmd test` (184/184) en verde.
+- `docs/architecture.md` creado (verificado contra el repo el 24-dic-2026). `specs/002-horario-mapa-calor/` aprobada (24-dic-2026): **T1–T3 cerrados**, T4–T9 pendientes. `specs/004-finanzas/` vacía: no implementar sin spec/plan aprobados.
+- **Avance Horario:** T1 verificado contra Supabase remoto (115/115 comprobaciones RLS/RPCs, limpieza `t12-*` en 0). T2: dominio puro `src/lib/schedule/` con 62 pruebas. T3: `state`, `action-errors`, `views`, `schedule-guard`, `page-access`, `data` y 7 Server Actions en `src/app/actions/schedule/` (197/197 pruebas, `tsc` y `lint` en verde).
 
 ## Decisiones (y por qué)
 - **Orden de fases:** Acceso + Horario (002) → Estudio bíblico (003, ejecutada como Fase 2) → Finanzas (004) → Notificaciones/offline. Sin dependencias nuevas.
@@ -33,4 +33,4 @@ Memoria entre sesiones (máx. ~50 líneas). No guardar claves, tokens ni datos p
 - Scripts de verificación REST/SQL temporales en `C:\Users\cliente\AppData\Local\Temp\opencode\` con `node --env-file=.env.local archivo.mjs`; limpiar siempre usuarios `t12-*`, perfiles y actividades al final. `schedule_move_occurrence` rechaza con `schedule_duplicate_date` si el patrón diario ya ocupa la fecha destino.
 
 ## Próximos pasos
-- Horario (spec 002): implementar **T3** (guardas `schedule-guard.ts`/`page-access.ts`, `data.ts` y Server Actions en `src/app/actions/schedule/`), luego T4–T9 una a la vez. Nada commiteado aún; no hacer `git push` sin aprobación.
+- Horario (spec 002): implementar **T4** (vista Semana `/horario`, `BottomNav`, `route-guard`, tokens e integración con `Hoy`), luego T5–T9 con commits locales por tarea (sin `git push`).

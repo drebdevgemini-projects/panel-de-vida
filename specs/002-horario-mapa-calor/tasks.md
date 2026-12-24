@@ -13,7 +13,7 @@ Regla: implementar **una tarea a la vez**, verificarla y actualizar `MEMORY.md` 
   - **Descripción:** Implementar `src/lib/schedule/` (`catalog.ts`, `dates.ts`, `masks.ts`, `occurrences.ts`, `conflicts.ts`, `heatmap.ts`, `validators.ts`, `errors.ts`, `types.ts`) con funciones puras: fechas/semanas/semestres en Bogotá, máscara de días, estados y ventana de 7 días, regla de edición hacia adelante, cruces por solapamiento y responsables compartidos, fórmula de cumplimiento, celdas por actividad/general y validadores Zod. Agregar `*.test.ts`.
   - **Hecho cuando:** `npm.cmd test` pasa en verde con pruebas de límites de 7 días, semana que cruza mes/año, semestre con semana cuyo lunes cae en el semestre, denominador cero → `Sin datos`, saltadas, futuras, cruces con/sin duración y validaciones inválidas; `npx.cmd tsc --noEmit` sin errores.
 
-- [ ] **T3 · Guardas y Server Actions de Horario**
+- [x] **T3 · Guardas y Server Actions de Horario**
   - **Cubre:** RF-32–RF-34, RF-36–RF-39, RF-46.
   - **Descripción:** Crear `src/lib/schedule/schedule-guard.ts`, `page-access.ts` y `data.ts` (lecturas + `schedule_ensure_occurrences`); crear `src/app/actions/schedule/` con `create-activity.ts`, `update-activity.ts`, `archive-activity.ts`, `set-completed.ts`, `set-skipped.ts`, `move-occurrence.ts`, `assign-variable.ts`. Todas validan sesión, cambio de clave, rol y Zod; invocan RPC con cliente de sesión, revalidan rutas y traducen errores a mensajes en español.
   - **Hecho cuando:** las acciones compilan, el servidor rechaza intentos no autorizados aunque se salte la UI, la RPC de marcado acepta al `Lector` responsable elegible y rechaza fuera de ventana/futuro/saltado, y `npx.cmd tsc --noEmit` pasa.
