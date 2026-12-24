@@ -34,7 +34,7 @@ test("mapea claves estables de RPC a mensajes en español", () => {
 
 test("mapea fallos de guarda y campos Zod", () => {
   assert.equal(mapFinanceGuardFailure("forbidden", { adminOnly: true }).message, "Solo el administrador puede cerrar el mes.");
-  assert.equal(mapFinanceGuardFailure("pending", { adminOnly: false }).code, "forbidden");
+  assert.equal(mapFinanceGuardFailure("pending", { adminOnly: false }).code, "pending");
   assert.equal(mapFinanceGuardFailure("error", { adminOnly: false }).code, "server");
   const fields = mapFinanceValidationFieldErrors([
     { path: ["items", 0, "baseAmount"], message: "Monto inválido." },

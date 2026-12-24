@@ -13,6 +13,23 @@ export type FinanceErrorCode =
 
 export type FinanceFieldErrors = Record<string, string>;
 
+export type FinanceActionResult =
+  | {
+      ok: true;
+      message: string;
+      entityId?: string;
+      nextMonth?: string;
+    }
+  | {
+      ok: false;
+      code: FinanceErrorCode;
+      message: string;
+      fieldErrors?: FinanceFieldErrors;
+    };
+
+export const MENSAJE_SESION_EXPIRADA_FINANZAS =
+  "Tu sesión expiró. Inicia sesión de nuevo para continuar.";
+
 export type FinanceActionState = {
   status: "idle" | "error" | "success" | "queued";
   message: string | null;

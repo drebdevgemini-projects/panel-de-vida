@@ -3,6 +3,8 @@
  * Los montos viajan como enteros COP (bigint en Postgres, number seguro en TS).
  */
 
+import type { DebtPaymentHistoryItem } from "./balances.ts";
+
 export type FinanceMonthStatus = "abierto" | "cerrado";
 export type FinanceAccountKind = "cuenta" | "ahorro";
 export type FinanceMovementKind =
@@ -245,4 +247,112 @@ export interface FinanceReportData {
   accounts: FinanceReportAccount[];
   debts: FinanceReportDebt[];
   history: FinanceReportHistoryItem[];
+}
+
+export interface FinanceMonthOption {
+  monthStart: string;
+  monthKey: string;
+  label: string;
+  status: FinanceMonthStatus;
+  isOpen: boolean;
+  closedOn: string | null;
+}
+
+export interface FinanceOverviewData {
+  months: FinanceMonthOption[];
+  monthStart: string;
+  monthLabel: string;
+  status: FinanceMonthStatus;
+  summary: FinanceMonthSummary;
+}
+
+export interface FinanceCategoriesData {
+  monthStart: string;
+  monthLabel: string;
+  status: FinanceMonthStatus;
+  openMonthStart: string | null;
+  openMonthStatus: FinanceMonthStatus | null;
+  categories: FinanceCategoryRow[];
+  inUseCategoryIds: string[];
+}
+
+export interface FinanceBudgetData {
+  monthStart: string;
+  monthLabel: string;
+  status: FinanceMonthStatus;
+  lines: BudgetLineView[];
+  budgets: FinanceMonthBudgetRow[];
+  categories: FinanceCategoryRow[];
+  expenseCategories: FinanceCategoryRow[];
+  hasPreviousMonth: boolean;
+  closure: FinanceMonthClosureRow | null;
+  closureLines: FinanceMonthClosureLineRow[];
+}
+
+export interface FinanceMovementFormData {
+  monthStart: string;
+  monthLabel: string;
+  status: FinanceMonthStatus;
+  isOpen: boolean;
+  accounts: AccountBalanceView[];
+  categories: FinanceCategoryRow[];
+  debts: DebtBalanceView[];
+  closedMonths: FinanceMonthOption[];
+}
+
+export interface FinanceMovementListData {
+  monthStart: string;
+  monthLabel: string;
+  status: FinanceMonthStatus;
+  isOpen: boolean;
+  movements: FinanceMovementRow[];
+  accounts: FinanceAccountRow[];
+  categories: FinanceCategoryRow[];
+  debts: FinanceDebtRow[];
+  summary: FinanceMonthSummary;
+}
+
+export interface FinanceAccountsData {
+  openMonthStart: string | null;
+  accounts: AccountBalanceView[];
+}
+
+export type FinanceDebtWithHistory = DebtBalanceView & {
+  history: DebtPaymentHistoryItem[];
+};
+
+export interface FinanceDebtsData {
+  debts: FinanceDebtWithHistory[];
+}
+
+export interface FinanceClosingData {
+  monthStart: string;
+  monthLabel: string;
+  status: FinanceMonthStatus;
+  isClosed: boolean;
+  closure: FinanceMonthClosureRow | null;
+  closureLines: FinanceMonthClosureLineRow[];
+  preview: ClosurePreview | null;
+  summary: FinanceMonthSummary;
+  nextMonthStart: string;
+  todayIso: string;
+}
+
+export interface FinanceReportsData {
+  monthStart: string;
+  monthLabel: string;
+  status: FinanceMonthStatus;
+  summary: FinanceMonthSummary;
+  report: FinanceReportData;
+  history: FinanceMonthClosureRow[];
+}
+
+export interface TodayFinanceSummary {
+  monthStart: string;
+  monthLabel: string;
+  status: FinanceMonthStatus;
+  incomeTotal: number;
+  expenseTotal: number;
+  availableTotal: number;
+  availableBalance: number;
 }
