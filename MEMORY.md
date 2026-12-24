@@ -5,10 +5,10 @@ Memoria entre sesiones (máx. ~50 líneas). No guardar claves, tokens ni datos p
 ## Estado actual
 - **Fase 1 cerrada:** T1–T10 (`specs/001-acceso-permisos/tasks.md`), E2E 53/53 en 390×844. Stack: Next.js 16.5.3 (App Router, Turbopack, Cache Components) + React 19.3 + TS + Tailwind v4 + shadcn/ui (`base-nova`) + Supabase (`@supabase/supabase-js`, `@supabase/ssr`, CLI global `supabase.cmd`) + Zod 4.6.7.
 - **Fase 2 cerrada (Estudio bíblico):** T1–T7 (`specs/003-estudio-biblico/tasks.md`), E2E 150/150 en 390×844 sobre `next start -p 3100` (admin/editor/lector/sin acceso, RLS, archivado, historial, offline + limpieza de caché, limpieza `t11-*` y datos 2099-01). `npx.cmd tsc --noEmit`, `npm.cmd run lint`, `npm.cmd test` (122/122) y `npm.cmd run build` en verde.
-- **Supabase remoto** `panel-de-vida` (`wblgdcmobiyovfuptjer`): migraciones `0001`–`0007` aplicadas. `0003`–`0005` = Estudio bíblico; `0006`–`0007` = Horario (esquema/RLS de solo lectura y RPCs `security definer`).
+- **Supabase remoto** `panel-de-vida` (`wblgdcmobiyovfuptjer`): migraciones `0001`–`0009` aplicadas. `0003`–`0005` = Estudio bíblico; `0006`–`0007` = Horario; `0008`–`0009` = Finanzas (esquema/RLS solo lectura, RPCs e idempotencia; verificado T1 con 95 comprobaciones y limpieza a 0).
 - `.env.local` existe con URL, publishable key y secret key; valores nunca se imprimen y el entorno bloquea escribir `.env*`.
 - `docs/architecture.md` y `AGENTS.md` sincronizados con el repo (24-dic-2026). **Spec 002 cerrada (Horario semanal y mapa de calor):** T1–T9 completados y commiteados por tarea. `npx.cmd tsc --noEmit`, `npm.cmd run lint`, `npm.cmd test` (203/203) y `npm.cmd run build` (22 rutas) en verde; E2E móvil `390×844` en producción (`next start -p 3100`) **77/77 en verde** con limpieza `t12-*` verificada en 0.
-- `specs/004-finanzas/` vacía: no implementar hasta uso real familiar y aprobación explícita de `spec.md`, `plan.md` y `tasks.md`.
+- `specs/004-finanzas/` aprobada (24-dic-2026) e implementación iniciada: T1 migraciones aplicadas y verificadas; resto T2–T11 pendiente.
 
 ## Decisiones (y por qué)
 - **Orden de fases:** Acceso + Horario (002) → Estudio bíblico (003, ejecutada como Fase 2) → Finanzas (004) → Notificaciones/offline. Sin dependencias nuevas.
@@ -30,7 +30,8 @@ Memoria entre sesiones (máx. ~50 líneas). No guardar claves, tokens ni datos p
 - `useActionState`: React 19 reinicia campos no controlados al terminar la acción (usar controlados para conservar valores); autoenvío con `form.requestSubmit()`. Si la Server Action revalida la ruta actual y el formulario deja de renderizarse (semana ya con sesión), el `useEffect` de éxito no corre: redirigir con `redirect()` en la propia Server Action.
 - `input[type=time]` con `HH:MM:SS` de Postgres falla el validador `HH:MM`: normalizar al cargar con `toTimeInputValue` (`src/lib/study/dates.ts`).
 - SW solo se registra en producción: probar con `npm.cmd run build` + `node node_modules/next/dist/bin/next start -p 3100`; esperar `navigator.serviceWorker.controller` y `caches.has("panel-familiar-study-v1")` antes de `context.setOffline(true)`. Para detener el servidor, matar el PID que escucha el puerto (`Get-NetTCPConnection -LocalPort 3100`).
-- Scripts de verificación REST/SQL temporales en `C:\Users\cliente\AppData\Local\Temp\opencode\` con `node --env-file=.env.local archivo.mjs`; limpiar siempre usuarios `t12-*`, perfiles y actividades al final. `schedule_move_occurrence` rechaza con `schedule_duplicate_date` si el patrón diario ya ocupa la fecha destino.
+- Scripts de verificación REST/SQL temporales en `C:\Users\cliente\AppData\Local\Temp\opencode\` con `node --env-file=.env.local archivo.mjs`; limpiar siempre usuarios `t12-*`/`t13-fin-*`, perfiles y datos al final. `schedule_move_occurrence` rechaza con `schedule_duplicate_date` si el patrón diario ya ocupa la fecha destino.
+- Finanzas T1: para limpiar datos de prueba hay que truncar tablas `finance_*` con `alter table finance_categories disable trigger user` y resembrar reservadas, luego borrar usuarios; las FK `on delete set null` sobre tablas inmutables bloquean `deleteUser`. `supabase.cmd db query --remote --yes` ejecuta SQL de escritura remoto.
 
 ## Próximos pasos
 - Fase siguiente (`specs/004-finanzas/`): redactar y aprobar `spec.md`, `plan.md` y `tasks.md` cuando la familia esté usando Acceso + Horario + Estudio en sus celulares. Commits locales al día; no hacer `git push` sin aprobación.
