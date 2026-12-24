@@ -8,7 +8,7 @@ Memoria entre sesiones (máx. ~50 líneas). No guardar claves, tokens ni datos p
 - **Supabase remoto** `panel-de-vida` (`wblgdcmobiyovfuptjer`): migraciones `0001`–`0009` aplicadas. `0003`–`0005` = Estudio bíblico; `0006`–`0007` = Horario; `0008`–`0009` = Finanzas (esquema/RLS solo lectura, RPCs e idempotencia; verificado T1 con 95 comprobaciones y limpieza a 0).
 - `.env.local` existe con URL, publishable key y secret key; valores nunca se imprimen y el entorno bloquea escribir `.env*`.
 - `docs/architecture.md` y `AGENTS.md` sincronizados con el repo (24-dic-2026). **Spec 002 cerrada (Horario semanal y mapa de calor):** T1–T9 completados y commiteados por tarea. `npx.cmd tsc --noEmit`, `npm.cmd run lint`, `npm.cmd test` (203/203) y `npm.cmd run build` (22 rutas) en verde; E2E móvil `390×844` en producción (`next start -p 3100`) **77/77 en verde** con limpieza `t12-*` verificada en 0.
-- `specs/004-finanzas/` aprobada (24-dic-2026) e implementación iniciada: T1 migraciones aplicadas y verificadas; resto T2–T11 pendiente.
+- `specs/004-finanzas/` aprobada (24-dic-2026): T1 (migraciones 0008/0009 aplicadas y verificadas 95/95) y T2 (dominio puro `src/lib/finance/`, 251 pruebas) en verde; T3–T11 pendientes.
 
 ## Decisiones (y por qué)
 - **Orden de fases:** Acceso + Horario (002) → Estudio bíblico (003, ejecutada como Fase 2) → Finanzas (004) → Notificaciones/offline. Sin dependencias nuevas.
