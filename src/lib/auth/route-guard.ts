@@ -37,7 +37,8 @@ export function decideRoute({
     isAdminRoute ||
     matchesPath(pathname, "/hoy") ||
     matchesPath(pathname, "/ajustes") ||
-    matchesPath(pathname, "/estudio");
+    matchesPath(pathname, "/estudio") ||
+    matchesPath(pathname, "/horario");
 
   if (!hasSession) {
     return isProtectedRoute

@@ -18,6 +18,10 @@ import {
   getAccessLabel,
   type AppModule,
 } from "@/lib/auth/module-access";
+import { TodayActivitiesSection } from "@/components/schedule/today-activities";
+import { loadTodaySchedule } from "@/lib/schedule/data";
+import { getBogotaTodayIso } from "@/lib/schedule/dates";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
   title: "Hoy",
@@ -87,9 +91,27 @@ async function AvisoPermisos({
 
 async function ContenidoHoy() {
   const { profile, modules } = await getPanelContext();
+  const horarioModule = modules.find((item) => item.key === "horario");
+
+  let todayActivities = null;
+  if (horarioModule) {
+    await io();
+    const todayIso = getBogotaTodayIso();
+    const supabase = await createClient();
+    todayActivities = await loadTodaySchedule({
+      supabase,
+      todayIso,
+      profileId: profile.id,
+      canEditSchedule: profile.is_admin || horarioModule.access === "editor",
+    });
+  }
 
   return (
     <div className="flex flex-1 flex-col gap-6">
+      {todayActivities !== null ? (
+        <TodayActivitiesSection items={todayActivities} />
+      ) : null}
+
       {modules.length === 0 ? (
         <EstadoVacio />
       ) : (
@@ -120,7 +142,19 @@ async function ContenidoHoy() {
                         <span className="rounded-full bg-surface px-2.5 py-1 text-label text-on-surface-variant">
                           {getAccessLabel(module.access)}
                         </span>
-                        {module.key === "estudio" ? (
+                        {module.key === "horario" ? (
+                          <Link
+                            href="/horario"
+                            prefetch={false}
+                            className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-surface px-3 text-label text-on-surface transition-colors hover:bg-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                          >
+                            <span>Abrir Horario semanal</span>
+                            <ArrowRight
+                              className="size-4"
+                              aria-hidden="true"
+                            />
+                          </Link>
+                        ) : module.key === "estudio" ? (
                           <Link
                             href="/estudio"
                             prefetch={false}

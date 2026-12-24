@@ -91,6 +91,16 @@
   --focus-ring: var(--primary);
   --overlay-shadow: 0 4px 24px rgb(0 0 0 / 0.08);
   --overlay-shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+  --occurrence-fixed-bg: var(--surface-variant);
+  --occurrence-fixed-border: var(--outline);
+  --occurrence-variable-bg: var(--surface);
+  --occurrence-variable-border: var(--primary);
+  --heatmap-none-bg: var(--surface-fog);
+  --heatmap-zero-bg: var(--surface);
+  --heatmap-low-bg: var(--smoke-gray);
+  --heatmap-mid-bg: var(--slate-gray);
+  --heatmap-high-bg: var(--primary);
+  --heatmap-skipped-bg: var(--surface-variant);
 }
 
 @theme inline {
@@ -169,6 +179,16 @@
   --color-nav-fg: var(--nav-fg);
   --color-nav-muted: var(--nav-muted-fg);
   --color-nav-active: var(--nav-active-bg);
+  --color-occurrence-fixed: var(--occurrence-fixed-bg);
+  --color-occurrence-fixed-border: var(--occurrence-fixed-border);
+  --color-occurrence-variable: var(--occurrence-variable-bg);
+  --color-occurrence-variable-border: var(--occurrence-variable-border);
+  --color-heatmap-none: var(--heatmap-none-bg);
+  --color-heatmap-zero: var(--heatmap-zero-bg);
+  --color-heatmap-low: var(--heatmap-low-bg);
+  --color-heatmap-mid: var(--heatmap-mid-bg);
+  --color-heatmap-high: var(--heatmap-high-bg);
+  --color-heatmap-skipped: var(--heatmap-skipped-bg);
 
   /* Tipografía (escala móvil del design system) */
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;

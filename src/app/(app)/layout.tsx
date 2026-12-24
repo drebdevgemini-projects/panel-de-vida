@@ -23,15 +23,19 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 async function AuthenticatedShell({ children }: { children: ReactNode }) {
   const { profile, modules } = await getPanelContext();
 
-  // Estudio bíblico ya tiene pantalla propia (spec 003). Horario y Finanzas
-  // siguen como destinos no interactivos hasta que existan sus rutas.
+  // Horario semanal (spec 002) y Estudio bíblico (spec 003) ya tienen rutas
+  // activas. Finanzas sigue como destino no interactivo hasta su fase.
   const navItems: BottomNavItem[] = [
     { key: "hoy", label: "Hoy", icon: "hoy", href: "/hoy" },
     ...modules.map<BottomNavItem>((module) => ({
       key: module.key,
       label: module.shortLabel,
       icon: module.key,
-      ...(module.key === "estudio" ? { href: "/estudio" } : {}),
+      ...(module.key === "horario"
+        ? { href: "/horario" }
+        : module.key === "estudio"
+          ? { href: "/estudio" }
+          : {}),
     })),
     {
       key: "ajustes",
