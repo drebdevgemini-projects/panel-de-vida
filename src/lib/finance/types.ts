@@ -282,8 +282,10 @@ export interface FinanceBudgetData {
   status: FinanceMonthStatus;
   lines: BudgetLineView[];
   budgets: FinanceMonthBudgetRow[];
+  previousBudgets: FinanceMonthBudgetRow[];
   categories: FinanceCategoryRow[];
   expenseCategories: FinanceCategoryRow[];
+  movements: FinanceMovementRow[];
   hasPreviousMonth: boolean;
   closure: FinanceMonthClosureRow | null;
   closureLines: FinanceMonthClosureLineRow[];
@@ -298,6 +300,9 @@ export interface FinanceMovementFormData {
   categories: FinanceCategoryRow[];
   debts: DebtBalanceView[];
   closedMonths: FinanceMonthOption[];
+  accountRows: FinanceAccountRow[];
+  debtRows: FinanceDebtRow[];
+  movementRows: FinanceMovementRow[];
 }
 
 export interface FinanceMovementListData {
@@ -315,6 +320,7 @@ export interface FinanceMovementListData {
 export interface FinanceAccountsData {
   openMonthStart: string | null;
   accounts: AccountBalanceView[];
+  movements: FinanceMovementRow[];
 }
 
 export type FinanceDebtWithHistory = DebtBalanceView & {
@@ -323,6 +329,9 @@ export type FinanceDebtWithHistory = DebtBalanceView & {
 
 export interface FinanceDebtsData {
   debts: FinanceDebtWithHistory[];
+  debtRows: FinanceDebtRow[];
+  accountRows: FinanceAccountRow[];
+  movementRows: FinanceMovementRow[];
 }
 
 export interface FinanceClosingData {

@@ -10,9 +10,6 @@ import {
   Trash2,
 } from "lucide-react";
 
-import { archiveCategoryAction } from "@/app/actions/finance/archive-category";
-import { createCategoryAction } from "@/app/actions/finance/create-category";
-import { updateCategoryAction } from "@/app/actions/finance/update-category";
 import { Button } from "@/components/ui/button";
 import {
   INITIAL_FINANCE_ACTION_STATE,
@@ -25,6 +22,7 @@ import {
   financeInputClassName,
   financeLabelClassName,
 } from "./form-styles";
+import { useFinanceOffline } from "./finance-offline-provider";
 
 type CategoryFormDialogProps = {
   mode: "create" | "edit";
@@ -87,22 +85,30 @@ function CategoryFormDialogContent({
   onClose: () => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const { submit } = useFinanceOffline();
   const isCreate = mode === "create";
   const [name, setName] = useState(initialName);
   const [state, formAction, isPending] = useActionState<
     FinanceActionState,
     FormData
   >(
-    async (previous, formData) => {
-      formData.set("clientMutationId", createClientId());
+    async (_previous, formData) => {
+      const rawName = String(formData.get("name") ?? "");
       if (isCreate) {
-        formData.set("id", createClientId());
-        return createCategoryAction(previous, formData);
+        return submit("create_category", {
+          id: createClientId(),
+          name: rawName,
+        });
       }
-      return updateCategoryAction(previous, formData);
+      return submit("update_category", {
+        categoryId: formData.get("categoryId"),
+        name: rawName,
+      });
     },
     INITIAL_FINANCE_ACTION_STATE,
   );
+  const completed =
+    state.status === "success" || state.status === "queued";
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -123,7 +129,7 @@ function CategoryFormDialogContent({
       onClose={onClose}
       className={financeDialogClassName}
     >
-      {state.status === "success" ? (
+      {completed ? (
         <div role="status" aria-live="polite" className="flex flex-col gap-4 p-5">
           <div className="flex items-start gap-3">
             <CircleCheck
@@ -292,16 +298,19 @@ function ArchiveCategoryDialogContent({
   onClose: () => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const { submit } = useFinanceOffline();
   const [state, formAction, isPending] = useActionState<
     FinanceActionState,
     FormData
   >(
-    async (previous, formData) => {
-      formData.set("clientMutationId", createClientId());
-      return archiveCategoryAction(previous, formData);
-    },
+    async (_previous, formData) =>
+      submit("archive_category", {
+        categoryId: formData.get("categoryId"),
+      }),
     INITIAL_FINANCE_ACTION_STATE,
   );
+  const completed =
+    state.status === "success" || state.status === "queued";
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -319,7 +328,7 @@ function ArchiveCategoryDialogContent({
       onClose={onClose}
       className={financeDialogClassName}
     >
-      {state.status === "success" ? (
+      {completed ? (
         <div role="status" aria-live="polite" className="flex flex-col gap-4 p-5">
           <div className="flex items-start gap-3">
             <CircleCheck

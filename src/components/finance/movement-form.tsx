@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -10,9 +10,11 @@ import {
   Save,
 } from "lucide-react";
 
-import { createMovementAction } from "@/app/actions/finance/create-movement";
-import { updateMovementAction } from "@/app/actions/finance/update-movement";
 import { Button } from "@/components/ui/button";
+import {
+  buildAccountBalanceViews,
+  buildDebtBalanceViews,
+} from "@/lib/finance/balances";
 import {
   FINANCE_MOVEMENT_KINDS,
   FINANCE_MOVEMENT_KIND_LABELS,
@@ -28,6 +30,7 @@ import {
   type FinanceActionState,
 } from "@/lib/finance/errors";
 import { formatCop, parseCopInput } from "@/lib/finance/money";
+import { applyPendingOperations } from "@/lib/finance/offline-logic";
 import type {
   FinanceMovementFormData,
   FinanceMovementKind,
@@ -40,6 +43,7 @@ import {
   financeLabelClassName,
   financeSelectClassName,
 } from "./form-styles";
+import { useFinanceOffline } from "./finance-offline-provider";
 
 function createClientId(): string {
   return crypto.randomUUID();
@@ -64,7 +68,7 @@ function FieldError({
 
 export function MovementForm({
   mode,
-  data,
+  data: baseData,
   todayIso,
   initial,
   initialKind,
@@ -78,6 +82,53 @@ export function MovementForm({
   initialDebtId?: string;
 }) {
   const router = useRouter();
+  const { operations, submit } = useFinanceOffline();
+  const data = useMemo<FinanceMovementFormData>(() => {
+    if (!baseData.isOpen) {
+      return baseData;
+    }
+    const overlaid = applyPendingOperations(
+      {
+        openMonthStart: baseData.monthStart,
+        categories: baseData.categories,
+        budgets: [],
+        accounts: baseData.accountRows,
+        debts: baseData.debtRows,
+        movements: baseData.movementRows,
+      },
+      operations,
+    );
+    const accounts = buildAccountBalanceViews(
+      overlaid.accounts,
+      overlaid.movements,
+    ).sort((a, b) => {
+      const aArchived = a.account.archived_at !== null ? 1 : 0;
+      const bArchived = b.account.archived_at !== null ? 1 : 0;
+      if (aArchived !== bArchived) {
+        return aArchived - bArchived;
+      }
+      return a.account.name.localeCompare(b.account.name, "es-CO", {
+        sensitivity: "base",
+      });
+    });
+    const debts = buildDebtBalanceViews(
+      overlaid.debts,
+      overlaid.movements,
+    ).sort((a, b) => {
+      if (a.isPaidOff !== b.isPaidOff) {
+        return a.isPaidOff ? 1 : -1;
+      }
+      return a.debt.name.localeCompare(b.debt.name, "es-CO", {
+        sensitivity: "base",
+      });
+    });
+    return {
+      ...baseData,
+      accounts,
+      categories: overlaid.categories,
+      debts,
+    };
+  }, [baseData, operations]);
   const monthKey = getMonthKeyFromStart(data.monthStart);
   const backHref = `/finanzas/movimientos?mes=${encodeURIComponent(monthKey)}`;
 
@@ -125,25 +176,87 @@ export function MovementForm({
     FinanceActionState,
     FormData
   >(
-    async (previous, formData) => {
-      formData.set("clientMutationId", createClientId());
-      const submittedKind = String(formData.get("kind") ?? "");
-      if (submittedKind === "pago_deuda") {
-        if (String(formData.get("interestAmount") ?? "").trim() === "") {
-          formData.set("interestAmount", "0");
-        }
-      }
+    async (_previous, formData) => {
+      const submittedKind = String(
+        formData.get("kind") ?? "gasto",
+      ) as FinanceMovementKind;
+      const submittedIsPago = submittedKind === "pago_deuda";
+      const submittedIsGasto = submittedKind === "gasto";
+      const parsedAmount = parseCopInput(
+        String(formData.get("amount") ?? ""),
+      );
+      const rawPrincipal = String(
+        formData.get("principalAmount") ?? "",
+      ).trim();
+      const rawInterest = String(formData.get("interestAmount") ?? "").trim();
+      const principalAmount = submittedIsPago
+        ? rawPrincipal === ""
+          ? -1
+          : (parseCopInput(rawPrincipal) ?? -1)
+        : null;
+      const interestAmount = submittedIsPago
+        ? rawInterest === ""
+          ? 0
+          : (parseCopInput(rawInterest) ?? -1)
+        : null;
+      const rawDestination = String(
+        formData.get("destinationAccountId") ?? "",
+      );
+      const rawCategory = String(formData.get("categoryId") ?? "");
+      const rawDebt = String(formData.get("debtId") ?? "");
+      const rawSourceMonth = String(formData.get("sourceMonth") ?? "");
+      const adjustmentRequested =
+        String(formData.get("isAdjustment") ?? "") === "true";
+      const payload = {
+        monthStart: String(formData.get("monthStart") ?? data.monthStart),
+        kind: submittedKind,
+        amount: parsedAmount ?? -1,
+        occurredOn: String(formData.get("occurredOn") ?? ""),
+        description: String(formData.get("description") ?? ""),
+        accountId: String(formData.get("accountId") ?? ""),
+        destinationAccountId:
+          submittedKind === "transferencia" && rawDestination
+            ? rawDestination
+            : null,
+        categoryId:
+          (submittedIsGasto ||
+            (submittedIsPago &&
+              interestAmount !== null &&
+              interestAmount > 0)) &&
+          rawCategory
+            ? rawCategory
+            : null,
+        debtId: submittedIsPago && rawDebt ? rawDebt : null,
+        principalAmount,
+        interestAmount,
+        isAdjustment: submittedIsGasto && adjustmentRequested,
+        sourceMonth:
+          submittedIsGasto && adjustmentRequested && rawSourceMonth
+            ? rawSourceMonth
+            : null,
+      };
       if (mode === "create") {
-        formData.set("movementId", createClientId());
-        return createMovementAction(previous, formData);
+        return submit("create_movement", {
+          id: createClientId(),
+          ...payload,
+        });
       }
-      return updateMovementAction(previous, formData);
+      return submit("update_movement", {
+        movementId: formData.get("movementId"),
+        ...payload,
+      });
     },
     INITIAL_FINANCE_ACTION_STATE,
   );
+  const completed =
+    state.status === "success" || state.status === "queued";
 
   useEffect(() => {
-    if (mode === "create" && state.status === "success" && state.entityId) {
+    if (
+      mode === "create" &&
+      (state.status === "success" || state.status === "queued") &&
+      state.entityId
+    ) {
       router.push(backHref);
     }
   }, [mode, state, router, backHref]);
@@ -203,7 +316,7 @@ export function MovementForm({
           <p className="text-pretty">{state.message}</p>
         </div>
       ) : null}
-      {mode === "edit" && state.status === "success" && state.message ? (
+      {mode === "edit" && completed && state.message ? (
         <div
           role="status"
           className="flex items-start gap-2 rounded-md border border-outline bg-surface px-4 py-3 text-label text-on-surface"

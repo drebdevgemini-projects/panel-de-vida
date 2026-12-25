@@ -16,7 +16,6 @@ import {
   TrendingUp,
 } from "lucide-react";
 
-import { voidMovementAction } from "@/app/actions/finance/void-movement";
 import { Button } from "@/components/ui/button";
 import {
   FINANCE_MOVEMENT_KINDS,
@@ -29,6 +28,7 @@ import {
   type FinanceActionState,
 } from "@/lib/finance/errors";
 import { formatCop } from "@/lib/finance/money";
+import { applyPendingOperations } from "@/lib/finance/offline-logic";
 import type {
   FinanceMovementKind,
   FinanceMovementListData,
@@ -41,10 +41,7 @@ import {
   financeLabelClassName,
   financeSelectClassName,
 } from "./form-styles";
-
-function createClientId(): string {
-  return crypto.randomUUID();
-}
+import { useFinanceOffline } from "./finance-offline-provider";
 
 function normalizeText(value: string): string {
   return value
@@ -72,9 +69,11 @@ function MovementStatusBadge({ movement }: { movement: FinanceMovementRow }) {
   return (
     <span
       className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-1 ${
-        isVoided
-          ? "bg-finance-voided text-finance-voided-fg"
-          : "bg-surface text-on-surface-variant"
+        movement.pending
+          ? "bg-finance-pending text-finance-pending-fg"
+          : isVoided
+            ? "bg-finance-voided text-finance-voided-fg"
+            : "bg-surface text-on-surface-variant"
       }`}
     >
       <span className="text-label">{label}</span>
@@ -123,16 +122,19 @@ function VoidMovementDialogContent({
   description: string;
   onClose: () => void;
 }) {
+  const { submit } = useFinanceOffline();
   const [state, formAction, isPending] = useActionState<
     FinanceActionState,
     FormData
   >(
-    async (previous, formData) => {
-      formData.set("clientMutationId", createClientId());
-      return voidMovementAction(previous, formData);
-    },
+    async (_previous, formData) =>
+      submit("void_movement", {
+        movementId: formData.get("movementId"),
+      }),
     INITIAL_FINANCE_ACTION_STATE,
   );
+  const completed =
+    state.status === "success" || state.status === "queued";
   const titleId = `anular-movimiento-${movementId}`;
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -150,7 +152,7 @@ function VoidMovementDialogContent({
       onClose={onClose}
       className={financeDialogClassName}
     >
-      {state.status === "success" ? (
+      {completed ? (
         <div role="status" aria-live="polite" className="flex flex-col gap-4 p-5">
           <div className="flex items-start gap-3">
             <CircleCheck
@@ -262,7 +264,7 @@ function MovementCard({
 }) {
   const isVoided = movement.voided_at !== null;
   const editable =
-    canEdit && data.isOpen && !isVoided;
+    canEdit && data.isOpen && !isVoided && !movement.pending;
   const accountName = accountsById.get(movement.account_id) ?? "Cuenta";
   const destinationName = movement.destination_account_id
     ? accountsById.get(movement.destination_account_id) ?? "Cuenta destino"
@@ -399,12 +401,39 @@ function MovementCard({
 }
 
 export function MovementsList({
-  data,
+  data: baseData,
   canEdit,
 }: {
   data: FinanceMovementListData;
   canEdit: boolean;
 }) {
+  const { operations } = useFinanceOffline();
+  const data = useMemo<FinanceMovementListData>(() => {
+    const overlaid = applyPendingOperations(
+      {
+        openMonthStart: baseData.isOpen ? baseData.monthStart : "",
+        categories: baseData.categories,
+        budgets: [],
+        accounts: baseData.accounts,
+        debts: baseData.debts,
+        movements: baseData.movements,
+      },
+      operations,
+    );
+    const movements = [...overlaid.movements].sort(
+      (a, b) =>
+        b.occurred_on.localeCompare(a.occurred_on) ||
+        (b.created_at ?? "").localeCompare(a.created_at ?? "") ||
+        b.id.localeCompare(a.id),
+    );
+    return {
+      ...baseData,
+      movements,
+      accounts: overlaid.accounts,
+      categories: overlaid.categories,
+      debts: overlaid.debts,
+    };
+  }, [baseData, operations]);
   const [search, setSearch] = useState("");
   const [kindFilter, setKindFilter] = useState<"" | FinanceMovementKind>("");
   const [categoryFilter, setCategoryFilter] = useState("");

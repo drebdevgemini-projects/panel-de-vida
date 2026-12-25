@@ -9,14 +9,12 @@ import {
   Plus,
 } from "lucide-react";
 
-import { createDebtAction } from "@/app/actions/finance/create-debt";
-import { updateDebtAction } from "@/app/actions/finance/update-debt";
 import { Button } from "@/components/ui/button";
 import {
   INITIAL_FINANCE_ACTION_STATE,
   type FinanceActionState,
 } from "@/lib/finance/errors";
-import { formatCop } from "@/lib/finance/money";
+import { formatCop, parseCopInput } from "@/lib/finance/money";
 
 import {
   financeDialogClassName,
@@ -25,6 +23,7 @@ import {
   financeLabelClassName,
   financeTextareaClassName,
 } from "./form-styles";
+import { useFinanceOffline } from "./finance-offline-provider";
 
 function createClientId(): string {
   return crypto.randomUUID();
@@ -85,6 +84,7 @@ function DebtFormDialogContent({
   onClose: () => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const { submit } = useFinanceOffline();
   const isCreate = props.mode === "create";
   const [name, setName] = useState(isCreate ? "" : props.initialName);
   const [initialAmount, setInitialAmount] = useState(
@@ -106,16 +106,33 @@ function DebtFormDialogContent({
     FinanceActionState,
     FormData
   >(
-    async (previous, formData) => {
-      formData.set("clientMutationId", createClientId());
+    async (_previous, formData) => {
+      const rawInstallment = String(formData.get("installmentAmount") ?? "").trim();
+      const rawDueDate = String(formData.get("dueDate") ?? "").trim();
+      const rawNotes = String(formData.get("notes") ?? "").trim();
+      const payload = {
+        name: String(formData.get("name") ?? ""),
+        initialAmount:
+          parseCopInput(String(formData.get("initialAmount") ?? "")) ?? -1,
+        installmentAmount:
+          rawInstallment === ""
+            ? null
+            : (parseCopInput(rawInstallment) ?? -1),
+        dueDate: rawDueDate === "" ? null : rawDueDate,
+        notes: rawNotes === "" ? null : rawNotes,
+      };
       if (isCreate) {
-        formData.set("debtId", createClientId());
-        return createDebtAction(previous, formData);
+        return submit("create_debt", { id: createClientId(), ...payload });
       }
-      return updateDebtAction(previous, formData);
+      return submit("update_debt", {
+        debtId: formData.get("debtId"),
+        ...payload,
+      });
     },
     INITIAL_FINANCE_ACTION_STATE,
   );
+  const completed =
+    state.status === "success" || state.status === "queued";
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -140,7 +157,7 @@ function DebtFormDialogContent({
       onClose={onClose}
       className={financeDialogClassName}
     >
-      {state.status === "success" ? (
+      {completed ? (
         <div role="status" aria-live="polite" className="flex flex-col gap-4 p-5">
           <div className="flex items-start gap-3">
             <CircleCheck

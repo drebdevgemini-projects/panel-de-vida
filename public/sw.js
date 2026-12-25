@@ -1,9 +1,11 @@
 // Service Worker del Panel de vida familiar.
-// Cachea activos estáticos propios y las vistas ya abiertas de Horario semanal
-// y Estudio bíblico para consultarlas sin conexión. Nunca cachea API, POST ni Supabase.
+// Cachea activos estáticos propios y las vistas ya abiertas de Horario semanal,
+// Estudio bíblico y Finanzas para consultarlas sin conexión. Nunca cachea API,
+// POST ni Supabase.
 const STATIC_CACHE = "panel-familiar-static-v1";
 const STUDY_CACHE = "panel-familiar-study-v1";
 const SCHEDULE_CACHE = "panel-familiar-schedule-v1";
+const FINANCE_CACHE = "panel-familiar-finance-v1";
 const STATIC_PREFIXES = ["/_next/static/", "/icons/"];
 const PRECACHE_URLS = [
   "/icons/icon-192.png",
@@ -18,6 +20,10 @@ function isStudyPath(pathname) {
 
 function isSchedulePath(pathname) {
   return pathname === "/horario" || pathname.startsWith("/horario/");
+}
+
+function isFinancePath(pathname) {
+  return pathname === "/finanzas" || pathname.startsWith("/finanzas/");
 }
 
 function getModuleCacheConfig(pathname) {
@@ -37,6 +43,14 @@ function getModuleCacheConfig(pathname) {
         "Abre esta vista del Horario semanal una vez con internet para consultarla sin conexión.",
     };
   }
+  if (isFinancePath(pathname)) {
+    return {
+      cacheName: FINANCE_CACHE,
+      matchesPath: isFinancePath,
+      offlineHint:
+        "Abre esta vista de Finanzas una vez con internet para consultarla sin conexión.",
+    };
+  }
   return null;
 }
 
@@ -50,7 +64,12 @@ self.addEventListener("install", (event) => {
 });
 
 self.addEventListener("activate", (event) => {
-  const allowedCaches = new Set([STATIC_CACHE, STUDY_CACHE, SCHEDULE_CACHE]);
+  const allowedCaches = new Set([
+    STATIC_CACHE,
+    STUDY_CACHE,
+    SCHEDULE_CACHE,
+    FINANCE_CACHE,
+  ]);
   event.waitUntil(
     caches
       .keys()
@@ -70,11 +89,14 @@ self.addEventListener("message", (event) => {
     event.waitUntil(caches.delete(STUDY_CACHE));
   } else if (event.data === "CLEAR_SCHEDULE_CACHE") {
     event.waitUntil(caches.delete(SCHEDULE_CACHE));
+  } else if (event.data === "CLEAR_FINANCE_CACHE") {
+    event.waitUntil(caches.delete(FINANCE_CACHE));
   } else if (event.data === "CLEAR_MODULE_CACHES") {
     event.waitUntil(
       Promise.all([
         caches.delete(STUDY_CACHE),
         caches.delete(SCHEDULE_CACHE),
+        caches.delete(FINANCE_CACHE),
       ]),
     );
   }

@@ -630,19 +630,30 @@ export async function getBudgetData(
       status: month.status,
       lines: closureLinesToBudgetLines(closureLines),
       budgets: [],
+      previousBudgets: [],
       categories,
       expenseCategories,
+      movements: [],
       hasPreviousMonth: Boolean(previousResult.data),
       closure,
       closureLines,
     };
   }
 
-  const [budgetsResult, movementsResult, previousResult] = await Promise.all([
+  const [
+    budgetsResult,
+    previousBudgetsResult,
+    movementsResult,
+    previousResult,
+  ] = await Promise.all([
     supabase
       .from("finance_month_budgets")
       .select(BUDGET_SELECT)
       .eq("month_start", monthStart),
+    supabase
+      .from("finance_month_budgets")
+      .select(BUDGET_SELECT)
+      .eq("month_start", previousMonthStart),
     supabase
       .from("finance_movements")
       .select(MOVEMENT_SELECT)
@@ -653,12 +664,20 @@ export async function getBudgetData(
       .eq("month_start", previousMonthStart)
       .maybeSingle(),
   ]);
-  if (budgetsResult.error || movementsResult.error || previousResult.error) {
+  if (
+    budgetsResult.error ||
+    previousBudgetsResult.error ||
+    movementsResult.error ||
+    previousResult.error
+  ) {
     throwLoadError();
   }
   const budgets = ((budgetsResult.data ?? []) as FinanceMonthBudgetRow[]).map(
     normalizeBudgetRow,
   );
+  const previousBudgets = (
+    (previousBudgetsResult.data ?? []) as FinanceMonthBudgetRow[]
+  ).map(normalizeBudgetRow);
   const movements = ((movementsResult.data ?? []) as FinanceMovementRow[]).map(
     normalizeMovementRow,
   );
@@ -670,8 +689,10 @@ export async function getBudgetData(
       includeActiveZero: true,
     }),
     budgets,
+    previousBudgets,
     categories,
     expenseCategories,
+    movements,
     hasPreviousMonth: Boolean(previousResult.data),
     closure: null,
     closureLines: [],
@@ -773,6 +794,9 @@ export async function getMovementFormData(
     categories,
     debts: debtViews,
     closedMonths,
+    accountRows: accounts,
+    debtRows: debts,
+    movementRows: movements,
   };
 }
 
@@ -821,6 +845,7 @@ export async function getAccountsData(
     openMonthStart:
       (openMonthResult.data as { month_start: string } | null)?.month_start ?? null,
     accounts: views,
+    movements,
   };
 }
 
@@ -846,7 +871,12 @@ export async function getDebtsData(
         sensitivity: "base",
       });
     });
-  return { debts: views };
+  return {
+    debts: views,
+    debtRows: debts,
+    accountRows: accounts,
+    movementRows: movements,
+  };
 }
 
 /** Datos del cierre: vista previa para mes abierto o resumen congelado cerrado. */

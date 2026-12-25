@@ -1,3 +1,6 @@
+"use client";
+
+import { useMemo } from "react";
 import { Lock, ShieldCheck } from "lucide-react";
 
 import {
@@ -7,12 +10,15 @@ import {
   isReservedCategory,
 } from "@/lib/finance/catalog";
 import { formatMonthLabel } from "@/lib/finance/dates";
+import { applyPendingToCategories } from "@/lib/finance/offline-logic";
 import type { FinanceCategoriesData } from "@/lib/finance/types";
 
 import {
   ArchiveCategoryDialog,
   CategoryFormDialog,
 } from "./category-form-dialog";
+import { useFinanceOffline } from "./finance-offline-provider";
+import { PendingSyncBadge } from "./pending-badge";
 
 function ReservedHint({ systemKey }: { systemKey: string | null }) {
   if (systemKey === "ahorro") {
@@ -41,6 +47,11 @@ export function CategoriesPanel({
   data: FinanceCategoriesData;
   canEdit: boolean;
 }) {
+  const { operations } = useFinanceOffline();
+  const categories = useMemo(
+    () => applyPendingToCategories(data.categories, operations),
+    [data.categories, operations],
+  );
   const inUse = new Set(data.inUseCategoryIds);
   const openMonthLabel = data.openMonthStart
     ? formatMonthLabel(data.openMonthStart)
@@ -82,7 +93,7 @@ export function CategoriesPanel({
       ) : null}
 
       <ul className="flex flex-col gap-3">
-        {data.categories.map((category) => {
+        {categories.map((category) => {
           const reserved = isReservedCategory(category);
           const archived = category.archived_at !== null;
           const lockedByUse = inUse.has(category.id);
@@ -117,6 +128,7 @@ export function CategoriesPanel({
                       <span className="text-label">Archivada</span>
                     </span>
                   ) : null}
+                  {category.pending ? <PendingSyncBadge /> : null}
                   {!reserved && !archived && lockedByUse && canEdit ? (
                     <span className="inline-flex items-center rounded-full bg-finance-pending px-2.5 py-1 text-label text-finance-pending-fg">
                       <span className="text-label">En uso en mes abierto</span>

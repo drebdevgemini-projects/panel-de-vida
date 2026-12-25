@@ -56,7 +56,12 @@ export type FinanceOfflineRequest =
     }
   | {
       operation: "update_account";
-      payload: { accountId: string; name: string; initialBalance: number };
+      payload: {
+        accountId: string;
+        name: string;
+        initialBalance: number;
+        kind?: FinanceAccountKind;
+      };
     }
   | {
       operation: "archive_account";

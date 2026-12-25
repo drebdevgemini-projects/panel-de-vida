@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useMemo, useState } from "react";
 import {
   CircleAlert,
   CircleCheck,
@@ -10,16 +10,16 @@ import {
   Save,
 } from "lucide-react";
 
-import { copyPreviousBudgetAction } from "@/app/actions/finance/copy-previous-budget";
-import { saveBudgetAction } from "@/app/actions/finance/save-budget";
 import { Button } from "@/components/ui/button";
-import { getBudgetAlert } from "@/lib/finance/budget";
+import { buildBudgetLines, getBudgetAlert } from "@/lib/finance/budget";
+import { isExpenseCategory } from "@/lib/finance/catalog";
 import type { BudgetAlertState } from "@/lib/finance/types";
 import {
   INITIAL_FINANCE_ACTION_STATE,
   type FinanceActionState,
 } from "@/lib/finance/errors";
 import { formatCop, parseCopInput } from "@/lib/finance/money";
+import { applyPendingOperations } from "@/lib/finance/offline-logic";
 import type {
   BudgetLineView,
   FinanceBudgetData,
@@ -30,10 +30,8 @@ import {
   financeInputClassName,
   financeLabelClassName,
 } from "./form-styles";
-
-function createClientId(): string {
-  return crypto.randomUUID();
-}
+import { useFinanceOffline } from "./finance-offline-provider";
+import { PendingSyncBadge } from "./pending-badge";
 
 function amountToInput(amount: number): string {
   return amount === 0 ? "0" : String(amount);
@@ -157,16 +155,19 @@ function CopyPreviousBudgetForm({
   data: FinanceBudgetData;
   editable: boolean;
 }) {
+  const { submit } = useFinanceOffline();
   const [state, formAction, isPending] = useActionState<
     FinanceActionState,
     FormData
   >(
-    async (previous, formData) => {
-      formData.set("clientMutationId", createClientId());
-      return copyPreviousBudgetAction(previous, formData);
-    },
+    async (_previous, formData) =>
+      submit("copy_previous_budget", {
+        monthStart: formData.get("monthStart"),
+      }),
     INITIAL_FINANCE_ACTION_STATE,
   );
+  const completed =
+    state.status === "success" || state.status === "queued";
 
   if (!editable) {
     return null;
@@ -205,7 +206,7 @@ function CopyPreviousBudgetForm({
           en $ 0.
         </p>
       )}
-      {state.status === "success" && state.message ? (
+      {completed && state.message ? (
         <div
           role="status"
           className="flex items-start gap-2 rounded-md border border-outline bg-surface px-4 py-3 text-label text-on-surface"
@@ -228,12 +229,48 @@ function CopyPreviousBudgetForm({
 }
 
 export function BudgetForm({
-  data,
+  data: baseData,
   canEdit,
 }: {
   data: FinanceBudgetData;
   canEdit: boolean;
 }) {
+  const { operations, submit } = useFinanceOffline();
+  const data = useMemo<FinanceBudgetData>(() => {
+    if (baseData.status !== "abierto") {
+      return baseData;
+    }
+    const overlaid = applyPendingOperations(
+      {
+        openMonthStart: baseData.monthStart,
+        categories: baseData.categories,
+        budgets: baseData.budgets,
+        accounts: [],
+        debts: [],
+        movements: baseData.movements,
+        previousBudgets: baseData.previousBudgets,
+      },
+      operations,
+    );
+    const categories = overlaid.categories;
+    const expenseCategories = categories.filter(
+      (category) => isExpenseCategory(category) && category.archived_at === null,
+    );
+    return {
+      ...baseData,
+      categories,
+      expenseCategories,
+      budgets: overlaid.budgets,
+      movements: overlaid.movements,
+      lines: buildBudgetLines(
+        categories,
+        overlaid.budgets,
+        overlaid.movements,
+        baseData.monthStart,
+        { includeActiveZero: true },
+      ),
+    };
+  }, [baseData, operations]);
   const editable = canEdit && data.status === "abierto";
   const serverSignature = buildSignature(data);
   const [syncedSignature, setSyncedSignature] = useState(serverSignature);
@@ -244,12 +281,29 @@ export function BudgetForm({
     FinanceActionState,
     FormData
   >(
-    async (previous, formData) => {
-      formData.set("clientMutationId", createClientId());
-      return saveBudgetAction(previous, formData);
+    async (_previous, formData) => {
+      const rawItems = String(formData.get("items") ?? "[]");
+      let rawList: Array<{ categoryId: string; baseAmount: string }> = [];
+      try {
+        rawList = JSON.parse(rawItems) as Array<{
+          categoryId: string;
+          baseAmount: string;
+        }>;
+      } catch {
+        rawList = [];
+      }
+      return submit("set_budget", {
+        monthStart: formData.get("monthStart"),
+        items: rawList.map((item) => ({
+          categoryId: item.categoryId,
+          baseAmount: parseCopInput(item.baseAmount) ?? -1,
+        })),
+      });
     },
     INITIAL_FINANCE_ACTION_STATE,
   );
+  const completed =
+    state.status === "success" || state.status === "queued";
 
   if (serverSignature !== syncedSignature) {
     setSyncedSignature(serverSignature);
@@ -336,7 +390,7 @@ export function BudgetForm({
               <p className="text-pretty">{state.message}</p>
             </div>
           ) : null}
-          {state.status === "success" && state.message ? (
+          {completed && state.message ? (
             <div
               role="status"
               className="flex items-start gap-2 rounded-md border border-outline bg-surface px-4 py-3 text-label text-on-surface"
@@ -412,12 +466,15 @@ export function BudgetForm({
                       className="flex flex-col gap-3 rounded-xl bg-card-neutral p-4"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-2">
-                        <label
-                          htmlFor={inputId}
-                          className="min-w-0 text-body-md break-words text-on-surface"
-                        >
-                          {category.name}
-                        </label>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <label
+                            htmlFor={inputId}
+                            className="min-w-0 text-body-md break-words text-on-surface"
+                          >
+                            {category.name}
+                          </label>
+                          {category.pending ? <PendingSyncBadge /> : null}
+                        </div>
                         {alert ? (
                           <span
                             className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-1 ${getAlertClasses(

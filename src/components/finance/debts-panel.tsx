@@ -1,3 +1,6 @@
+"use client";
+
+import { useMemo } from "react";
 import Link from "next/link";
 import {
   BadgeCheck,
@@ -8,12 +11,19 @@ import {
   NotebookText,
 } from "lucide-react";
 
+import {
+  buildDebtBalanceViews,
+  buildDebtPaymentHistory,
+} from "@/lib/finance/balances";
 import { formatDateLong } from "@/lib/finance/dates";
 import { formatCop } from "@/lib/finance/money";
+import { applyPendingOperations } from "@/lib/finance/offline-logic";
 import type { FinanceDebtsData } from "@/lib/finance/types";
 
 import { DebtFormDialog } from "./debt-form-dialog";
 import { DebtPaymentHistory } from "./debt-payment-history";
+import { useFinanceOffline } from "./finance-offline-provider";
+import { PendingSyncBadge } from "./pending-badge";
 
 export function DebtsPanel({
   data,
@@ -24,12 +34,44 @@ export function DebtsPanel({
   canEdit: boolean;
   openMonthKey: string | null;
 }) {
-  const totalRemaining = data.debts.reduce(
+  const { operations } = useFinanceOffline();
+  const views = useMemo(() => {
+    const overlaid = applyPendingOperations(
+      {
+        openMonthStart: "",
+        categories: [],
+        budgets: [],
+        accounts: data.accountRows,
+        debts: data.debtRows,
+        movements: data.movementRows,
+      },
+      operations,
+    );
+    return buildDebtBalanceViews(overlaid.debts, overlaid.movements)
+      .map((view) => ({
+        ...view,
+        history: buildDebtPaymentHistory(
+          view.debt.id,
+          overlaid.movements,
+          overlaid.accounts,
+        ),
+      }))
+      .sort((a, b) => {
+        if (a.isPaidOff !== b.isPaidOff) {
+          return a.isPaidOff ? 1 : -1;
+        }
+        return a.debt.name.localeCompare(b.debt.name, "es-CO", {
+          sensitivity: "base",
+        });
+      });
+  }, [data, operations]);
+
+  const totalRemaining = views.reduce(
     (total, view) => total + view.remaining,
     0,
   );
-  const activeCount = data.debts.filter((view) => !view.isPaidOff).length;
-  const paidOffCount = data.debts.filter((view) => view.isPaidOff).length;
+  const activeCount = views.filter((view) => !view.isPaidOff).length;
+  const paidOffCount = views.filter((view) => view.isPaidOff).length;
 
   return (
     <section aria-labelledby="deudas-titulo" className="flex flex-col gap-4">
@@ -99,7 +141,7 @@ export function DebtsPanel({
         </div>
       ) : null}
 
-      {data.debts.length === 0 ? (
+      {views.length === 0 ? (
         <div className="rounded-xl bg-card-neutral p-5">
           <p className="text-body-md text-pretty text-on-surface">
             Aún no hay deudas registradas. Crea una deuda para seguir su saldo
@@ -108,7 +150,7 @@ export function DebtsPanel({
         </div>
       ) : (
         <ul className="flex flex-col gap-3">
-          {data.debts.map((view) => {
+          {views.map((view) => {
             const { debt } = view;
             const progress =
               debt.initial_amount > 0
@@ -147,6 +189,7 @@ export function DebtsPanel({
                       <span className="text-label">Activa</span>
                     </span>
                   )}
+                  {debt.pending ? <PendingSyncBadge /> : null}
                 </div>
 
                 <div className="flex flex-col gap-1">

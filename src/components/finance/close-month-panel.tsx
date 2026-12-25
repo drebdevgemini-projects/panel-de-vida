@@ -27,6 +27,7 @@ import {
   financeInputClassName,
   financeLabelClassName,
 } from "./form-styles";
+import { useFinanceOffline } from "./finance-offline-provider";
 
 function createClientId(): string {
   return crypto.randomUUID();
@@ -65,18 +66,31 @@ export function CloseMonthPanel({
     getDefaultCloseDate(monthStart, todayIso),
   );
   const [confirmed, setConfirmed] = useState(false);
+  const { online, pendingCount } = useFinanceOffline();
+  const hasPendingChanges = pendingCount > 0;
+  const closeBlocked = !online || hasPendingChanges;
+  const closeBlockedMessage = !online
+    ? "Sin conexión: el cierre de mes requiere internet y no se encola. Tu confirmación no se envió."
+    : hasPendingChanges
+      ? `Tienes ${pendingCount} ${pendingCount === 1 ? "cambio pendiente" : "cambios pendientes"} de sincronizar. Conéctate y espera a que se sincronicen antes de cerrar el mes; tu confirmación no se envió.`
+      : null;
 
   const [state, formAction, isPending] = useActionState<
     FinanceActionState,
     FormData
   >(
     async (previous, formData) => {
-      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      if (
+        (typeof navigator !== "undefined" && navigator.onLine === false) ||
+        pendingCount > 0
+      ) {
         return {
           ...INITIAL_FINANCE_ACTION_STATE,
           status: "error",
           message:
-            "Necesitas conexión para cerrar el mes. El cierre no se puede hacer sin internet; tu selección no se envió.",
+            pendingCount > 0
+              ? "Espera a sincronizar los cambios pendientes antes de cerrar el mes. Tu confirmación no se envió."
+              : "Necesitas conexión para cerrar el mes. El cierre no se puede hacer sin internet; tu selección no se envió.",
         } satisfies FinanceActionState;
       }
       formData.set("clientMutationId", createClientId());
@@ -288,9 +302,21 @@ export function CloseMonthPanel({
           </span>
         </label>
 
+        {closeBlocked && closeBlockedMessage ? (
+          <div
+            role="alert"
+            className="flex items-start gap-2 rounded-md border border-outline bg-surface-fog px-4 py-3 text-label text-destructive"
+          >
+            <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <p className="text-pretty">{closeBlockedMessage}</p>
+          </div>
+        ) : null}
+
         <Button
           type="submit"
-          disabled={isPending || !confirmed || closeDate === ""}
+          disabled={
+            isPending || !confirmed || closeDate === "" || closeBlocked
+          }
           className="h-12 w-full"
         >
           {isPending ? (

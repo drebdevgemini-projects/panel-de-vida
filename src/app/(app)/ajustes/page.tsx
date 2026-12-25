@@ -162,7 +162,7 @@ async function AjustesContent() {
         <p className="min-w-0 flex-1 text-label text-on-surface-variant">
           Sesión recordada en este celular
         </p>
-        <LogoutForm />
+        <LogoutForm userId={profile.id} />
       </section>
     </div>
   );

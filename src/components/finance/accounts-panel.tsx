@@ -1,13 +1,20 @@
+"use client";
+
+import { useMemo } from "react";
 import { Lock, PiggyBank, TriangleAlert, Wallet } from "lucide-react";
 
+import { buildAccountBalanceViews } from "@/lib/finance/balances";
 import { FINANCE_ACCOUNT_KIND_LABELS } from "@/lib/finance/catalog";
 import { formatCop } from "@/lib/finance/money";
+import { applyPendingOperations } from "@/lib/finance/offline-logic";
 import type { FinanceAccountsData } from "@/lib/finance/types";
 
 import {
   AccountFormDialog,
   ArchiveAccountDialog,
 } from "./account-form-dialog";
+import { useFinanceOffline } from "./finance-offline-provider";
+import { PendingSyncBadge } from "./pending-badge";
 
 export function AccountsPanel({
   data,
@@ -16,11 +23,38 @@ export function AccountsPanel({
   data: FinanceAccountsData;
   canEdit: boolean;
 }) {
-  const totalBalance = data.accounts.reduce(
+  const { operations } = useFinanceOffline();
+  const views = useMemo(() => {
+    const overlaid = applyPendingOperations(
+      {
+        openMonthStart: data.openMonthStart ?? "",
+        categories: [],
+        budgets: [],
+        accounts: data.accounts.map((view) => view.account),
+        debts: [],
+        movements: data.movements,
+      },
+      operations,
+    );
+    return buildAccountBalanceViews(overlaid.accounts, overlaid.movements).sort(
+      (a, b) => {
+        const aArchived = a.account.archived_at !== null ? 1 : 0;
+        const bArchived = b.account.archived_at !== null ? 1 : 0;
+        if (aArchived !== bArchived) {
+          return aArchived - bArchived;
+        }
+        return a.account.name.localeCompare(b.account.name, "es-CO", {
+          sensitivity: "base",
+        });
+      },
+    );
+  }, [data, operations]);
+
+  const totalBalance = views.reduce(
     (total, view) => total + view.balance,
     0,
   );
-  const negativeCount = data.accounts.filter((view) => view.isNegative).length;
+  const negativeCount = views.filter((view) => view.isNegative).length;
 
   return (
     <section aria-labelledby="cuentas-titulo" className="flex flex-col gap-4">
@@ -92,7 +126,7 @@ export function AccountsPanel({
         </div>
       ) : null}
 
-      {data.accounts.length === 0 ? (
+      {views.length === 0 ? (
         <div className="rounded-xl bg-card-neutral p-5">
           <p className="text-body-md text-pretty text-on-surface">
             Aún no hay cuentas ni ahorros registrados. Crea una cuenta para
@@ -101,7 +135,7 @@ export function AccountsPanel({
         </div>
       ) : (
         <ul className="flex flex-col gap-3">
-          {data.accounts.map((view) => {
+          {views.map((view) => {
             const { account } = view;
             const archived = account.archived_at !== null;
             return (
@@ -154,6 +188,7 @@ export function AccountsPanel({
                       <span className="text-label">Archivada</span>
                     </span>
                   ) : null}
+                  {account.pending ? <PendingSyncBadge /> : null}
                 </div>
 
                 {archived ? (

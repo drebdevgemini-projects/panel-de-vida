@@ -11,15 +11,13 @@ import {
   Wallet,
 } from "lucide-react";
 
-import { archiveAccountAction } from "@/app/actions/finance/archive-account";
-import { createAccountAction } from "@/app/actions/finance/create-account";
-import { updateAccountAction } from "@/app/actions/finance/update-account";
 import { Button } from "@/components/ui/button";
 import { FINANCE_ACCOUNT_KIND_LABELS } from "@/lib/finance/catalog";
 import {
   INITIAL_FINANCE_ACTION_STATE,
   type FinanceActionState,
 } from "@/lib/finance/errors";
+import { parseCopInput } from "@/lib/finance/money";
 import type { FinanceAccountKind } from "@/lib/finance/types";
 
 import {
@@ -28,6 +26,7 @@ import {
   financeInputClassName,
   financeLabelClassName,
 } from "./form-styles";
+import { useFinanceOffline } from "./finance-offline-provider";
 
 function createClientId(): string {
   return crypto.randomUUID();
@@ -88,6 +87,7 @@ function AccountFormDialogContent({
   onClose: () => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const { submit } = useFinanceOffline();
   const isCreate = props.mode === "create";
   const [name, setName] = useState(isCreate ? "" : props.initialName);
   const [kind, setKind] = useState<FinanceAccountKind>(
@@ -101,16 +101,28 @@ function AccountFormDialogContent({
     FinanceActionState,
     FormData
   >(
-    async (previous, formData) => {
-      formData.set("clientMutationId", createClientId());
+    async (_previous, formData) => {
+      const payload = {
+        name: String(formData.get("name") ?? ""),
+        kind: (formData.get("kind") as FinanceAccountKind) ?? "cuenta",
+        initialBalance:
+          parseCopInput(String(formData.get("initialBalance") ?? "")) ?? -1,
+      };
       if (isCreate) {
-        formData.set("accountId", createClientId());
-        return createAccountAction(previous, formData);
+        return submit("create_account", {
+          id: createClientId(),
+          ...payload,
+        });
       }
-      return updateAccountAction(previous, formData);
+      return submit("update_account", {
+        accountId: formData.get("accountId"),
+        ...payload,
+      });
     },
     INITIAL_FINANCE_ACTION_STATE,
   );
+  const completed =
+    state.status === "success" || state.status === "queued";
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -131,7 +143,7 @@ function AccountFormDialogContent({
       onClose={onClose}
       className={financeDialogClassName}
     >
-      {state.status === "success" ? (
+      {completed ? (
         <div role="status" aria-live="polite" className="flex flex-col gap-4 p-5">
           <div className="flex items-start gap-3">
             <CircleCheck
@@ -386,16 +398,19 @@ function ArchiveAccountDialogContent({
   onClose: () => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const { submit } = useFinanceOffline();
   const [state, formAction, isPending] = useActionState<
     FinanceActionState,
     FormData
   >(
-    async (previous, formData) => {
-      formData.set("clientMutationId", createClientId());
-      return archiveAccountAction(previous, formData);
-    },
+    async (_previous, formData) =>
+      submit("archive_account", {
+        accountId: formData.get("accountId"),
+      }),
     INITIAL_FINANCE_ACTION_STATE,
   );
+  const completed =
+    state.status === "success" || state.status === "queued";
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -413,7 +428,7 @@ function ArchiveAccountDialogContent({
       onClose={onClose}
       className={financeDialogClassName}
     >
-      {state.status === "success" ? (
+      {completed ? (
         <div role="status" aria-live="polite" className="flex flex-col gap-4 p-5">
           <div className="flex items-start gap-3">
             <CircleCheck
