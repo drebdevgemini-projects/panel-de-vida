@@ -67,11 +67,15 @@ export function MovementForm({
   data,
   todayIso,
   initial,
+  initialKind,
+  initialDebtId,
 }: {
   mode: "create" | "edit";
   data: FinanceMovementFormData;
   todayIso: string;
   initial?: FinanceMovementRow | null;
+  initialKind?: FinanceMovementKind;
+  initialDebtId?: string;
 }) {
   const router = useRouter();
   const monthKey = getMonthKeyFromStart(data.monthStart);
@@ -82,7 +86,7 @@ export function MovementForm({
       .id ?? "";
 
   const [kind, setKind] = useState<FinanceMovementKind>(
-    initial?.kind ?? "gasto",
+    initial?.kind ?? initialKind ?? "gasto",
   );
   const [amount, setAmount] = useState(
     initial ? String(initial.amount) : "",
@@ -101,7 +105,9 @@ export function MovementForm({
     initial?.destination_account_id ?? "",
   );
   const [categoryId, setCategoryId] = useState(initial?.category_id ?? "");
-  const [debtId, setDebtId] = useState(initial?.debt_id ?? "");
+  const [debtId, setDebtId] = useState(
+    initial?.debt_id ?? initialDebtId ?? "",
+  );
   const [principalAmount, setPrincipalAmount] = useState(
     initial?.principal_amount != null ? String(initial.principal_amount) : "",
   );

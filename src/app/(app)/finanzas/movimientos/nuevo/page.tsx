@@ -14,6 +14,7 @@ import {
 } from "@/lib/finance/data";
 import { getBogotaTodayIso, getMonthKeyFromStart } from "@/lib/finance/dates";
 import { requireFinancePage } from "@/lib/finance/page-access";
+import { isValidUuid } from "@/lib/finance/validators";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -21,7 +22,11 @@ export const metadata: Metadata = {
 };
 
 type NuevoMovimientoPageProps = {
-  searchParams: Promise<{ mes?: string | string[] }>;
+  searchParams: Promise<{
+    mes?: string | string[];
+    tipo?: string | string[];
+    deuda?: string | string[];
+  }>;
 };
 
 function firstValue(value: string | string[] | undefined): string | undefined {
@@ -61,6 +66,19 @@ async function NuevoMovimientoContent({
   }
 
   const todayIso = getBogotaTodayIso();
+  const tipo = firstValue(params.tipo);
+  const deuda = firstValue(params.deuda);
+  const initialKind =
+    tipo === "pago_deuda" ||
+    tipo === "ingreso" ||
+    tipo === "transferencia" ||
+    tipo === "gasto"
+      ? tipo
+      : undefined;
+  const initialDebtId =
+    deuda && isValidUuid(deuda) && data.debts.some((view) => view.debt.id === deuda)
+      ? deuda
+      : undefined;
 
   return (
     <>
@@ -75,6 +93,8 @@ async function NuevoMovimientoContent({
         mode="create"
         data={data}
         todayIso={todayIso}
+        initialKind={initialKind}
+        initialDebtId={initialDebtId}
       />
     </>
   );
