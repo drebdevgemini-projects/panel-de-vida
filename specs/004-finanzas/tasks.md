@@ -1,7 +1,7 @@
 # Tareas — Spec 004: Finanzas del hogar (COP)
 
-Basado en `specs/004-finanzas/spec.md` y `plan.md` (pendientes de aprobación explícita).
-Regla: implementar **una tarea a la vez**, verificar y actualizar `MEMORY.md` al cerrar. No iniciar ninguna tarea hasta que el administrador apruebe la spec y el plan.
+Basado en `specs/004-finanzas/spec.md` y `plan.md` (aprobados e implementados).
+Regla: implementar **una tarea a la vez**, verificar y actualizar `MEMORY.md` al cerrar.
 
 - [x] **T1 · Migraciones de Finanzas (esquema, RLS, privilegios y RPCs) y verificación de permisos**
   - **Cubre:** RF-47–RF-59; NFR de persistencia, seguridad e idempotencia.
@@ -53,7 +53,7 @@ Regla: implementar **una tarea a la vez**, verificar y actualizar `MEMORY.md` al
   - **Descripción:** Extender `public/sw.js` con `panel-familiar-finance-v1`, `isFinancePath`, network-first para GET `/finanzas*`, `CLEAR_FINANCE_CACHE` y `CLEAR_MODULE_CACHES` con las tres cachés. Implementar `offline/offline-store.ts` (IndexedDB por usuario, límite 200), `offline/mutation-client.ts` (UUID/`clientMutationId`, encolar en fallo de red, reintentable), `offline/offline-sync.ts` (single-flight, FIFO, pausa por sesión, rechazo con mensaje, `router.refresh()`), `finance-offline-provider.tsx` y `sync-status.tsx`; conectar formularios/vistas a la vista optimista y estados `Pendiente de sincronizar`/`Rechazado`/`Descartar`; deshabilitar cierre sin conexión; actualizar `logout-form.tsx` para avisar y limpiar cola/caché al cerrar sesión con pendientes.
   - **Hecho cuando:** en build de producción, tras abrir vistas de Finanzas en línea y pasar a offline: la consulta cacheada funciona; guardar movimiento/categoría/cuenta/deuda/presupuesto sin red encola, muestra pendiente y overlay; recargar sin red conserva la cola; al reconectar sincroniza en orden y persiste en servidor; reintento con mismo `clientMutationId` no duplica; operación rechazada por mes cerrado/permiso revocado pasa a `Rechazada` con mensaje en español y se revierte de la vista; cierre offline no se encola; cerrar sesión con pendientes avisa y limpia cola y caché; `npx.cmd tsc --noEmit`, `npm.cmd run lint` y `npm.cmd test` pasan.
 
-- [ ] **T11 · Verificación E2E integral, limpieza y cierre de documentación**
+- [x] **T11 · Verificación E2E integral, limpieza y cierre de documentación**
   - **Cubre:** criterios de finalización completos.
   - **Descripción:** Compilar (`npx.cmd tsc --noEmit`, `npm.cmd run lint`, `npm.cmd test`, `npm.cmd run build`) y ejecutar E2E Playwright/Edge en 390×844 sobre `next start -p 3100` con usuarios admin/editor/lector/sin acceso (`t13-*`): categorías variables (crear/renombrar/archivar, reservadas bloqueadas), presupuesto y copiar, 4 tipos de movimiento con validaciones, transferencia a ahorro, pago de deuda capital/interés, alertas, edición/anulación, cuentas/archivo, deuda saldada, ajuste de mes cerrado, cierre admin con sobrantes/excesos, inmutabilidad del cerrado, reportes/exportación, integración Hoy/barra inferior, rechazos de permisos; y el flujo offline completo de T10. Verificar controles ≥ 44 px y sin desborde horizontal. Limpiar datos temporales (`t13-*` y filas de Finanzas de prueba) verificando 0 restos y actualizar `MEMORY.md` y `docs/architecture.md`.
   - **Hecho cuando:** todos los comandos y el E2E pasan en verde, no queden datos de prueba y la documentación refleje el estado real de Finanzas.

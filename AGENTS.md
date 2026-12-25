@@ -6,9 +6,9 @@ Guía breve de trabajo para agentes de código en este repositorio. Para los pri
 PWA familiar para ~5 personas con 3 módulos: **Horario semanal**, **Finanzas (COP)** y **Estudio bíblico**. Permisos por usuario y módulo (`Sin acceso`, `Lector`, `Editor`) más rol `Administrador`. Uso principal en celular.
 
 ## Estado real (verificar antes de asumir)
-- Proyecto Next.js 16.5.3 (App Router, `cacheComponents`) + React 19 + TypeScript + Tailwind v4 + shadcn/ui + Zod 4 + Supabase. Fases `specs/001-acceso-permisos/` (T1–T10), `specs/003-estudio-biblico/` (T1–T7) y `specs/002-horario-mapa-calor/` (T1–T9) cerradas y verificadas.
-- Estructura actual: `src/app/` con `(auth)`, `(app)` (Hoy, Horario, Estudio, Admin, Ajustes), `actions/` (auth, admin, schedule, study), `src/components/` (app, auth, admin, schedule, study, pwa, ui), `src/lib/` (app, auth, admin, schedule, study, supabase, validators), `src/styles/tokens.css`, `src/proxy.ts` (Next 16 renombró `middleware.ts` a `proxy.ts`) y `public/` (iconos, `sw.js`).
-- `specs/001-acceso-permisos/`, `specs/002-horario-mapa-calor/` y `specs/003-estudio-biblico/` tienen `spec.md`, `plan.md` y `tasks.md` aprobados e implementados. `specs/004-finanzas/` está vacía: no implementar sin spec aprobada.
+- Proyecto Next.js 16.5.3 (App Router, `cacheComponents`) + React 19 + TypeScript + Tailwind v4 + shadcn/ui + Zod 4 + Supabase. Fases `specs/001-acceso-permisos/` (T1–T10), `specs/003-estudio-biblico/` (T1–T7), `specs/002-horario-mapa-calor/` (T1–T9) y `specs/004-finanzas/` (T1–T11) cerradas y verificadas.
+- Estructura actual: `src/app/` con `(auth)`, `(app)` (Hoy, Horario, Estudio, Finanzas, Admin, Ajustes), `actions/` (auth, admin, schedule, study, finance), `src/components/` (app, auth, admin, schedule, study, finance, pwa, ui), `src/lib/` (app, auth, admin, schedule, study, finance, supabase, validators), `src/styles/tokens.css`, `src/proxy.ts` (Next 16 renombró `middleware.ts` a `proxy.ts`) y `public/` (iconos, `sw.js`).
+- `specs/001-acceso-permisos/`, `specs/002-horario-mapa-calor/`, `specs/003-estudio-biblico/` y `specs/004-finanzas/` tienen `spec.md`, `plan.md` y `tasks.md` aprobados e implementados. No iniciar módulos ni mejoras de Fase 4 sin uso real familiar previo y una nueva spec aprobada.
 - `docs/architecture.md` describe la arquitectura verificada. `estructura.txt` es el árbol objetivo, no el estado actual.
 - `.env.local` no se versiona y debe existir en cada máquina con `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` y `SUPABASE_SECRET_KEY` (solo servidor).
 - `MEMORY.md` es un resumen entre sesiones y puede estar desfasado; si contradice un archivo o una spec, gana el archivo verificado.
@@ -24,7 +24,8 @@ PWA familiar para ~5 personas con 3 módulos: **Horario semanal**, **Finanzas (C
 - `specs/001-acceso-permisos/plan.md` — Cómo técnico.
 - `specs/001-acceso-permisos/tasks.md` — Orden de tareas; una a la vez.
 - `specs/002-horario-mapa-calor/` — Horario semanal y mapa de calor (implementada, T1–T9).
-- `specs/003-estudio-biblico/` — Estudio bíblico (Fase 2, implementada).
+- `specs/003-estudio-biblico/` — Estudio bíblico (Fase 2, implementada, T1–T7).
+- `specs/004-finanzas/` — Finanzas del hogar en COP con modo offline y sincronización (Fase 3, implementada, T1–T11).
 - `docs/architecture.md` — Arquitectura, datos, seguridad y PWA verificados.
 - `MEMORY.md` — Estado actual, decisiones recientes y próximos pasos (máx. ~50 líneas).
 

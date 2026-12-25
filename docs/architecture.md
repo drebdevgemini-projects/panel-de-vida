@@ -1,6 +1,6 @@
 # Arquitectura — Panel de vida familiar
 
-Estado verificado contra el repositorio el 24 de diciembre de 2026. Describe lo implementado y verificado en Acceso y permisos (`001`), Horario semanal y mapa de calor (`002`) y Estudio bíblico (`003`). `estructura.txt` es el árbol objetivo, no el estado actual; `MEMORY.md` es el resumen entre sesiones.
+Estado verificado contra el repositorio el 25 de diciembre de 2026. Describe lo implementado y verificado en Acceso y permisos (`001`), Horario semanal y mapa de calor (`002`), Estudio bíblico (`003`) y Finanzas del hogar en COP (`004`). `estructura.txt` es el árbol objetivo inicial, no el estado actual; `MEMORY.md` es el resumen entre sesiones.
 
 ## 1. Visión general
 
@@ -11,7 +11,7 @@ PWA mobile-first para un solo hogar (~5 personas) con tres módulos:
 | Acceso, usuarios y permisos | `specs/001-acceso-permisos/` | Fase 1 cerrada (T1–T10, migraciones `0001`–`0002`) |
 | Estudio bíblico | `specs/003-estudio-biblico/` | Fase 2 cerrada (T1–T7, migraciones `0003`–`0005`) |
 | Horario semanal y mapa de calor | `specs/002-horario-mapa-calor/` | Cerrada y verificada (T1–T9, migraciones `0006`–`0007`) |
-| Finanzas (COP) | `specs/004-finanzas/` | Sin spec; no iniciar |
+| Finanzas (COP) | `specs/004-finanzas/` | Fase 3 cerrada y verificada (T1–T11, migraciones `0008`–`0009`) |
 
 - Frontend y backend en un solo proyecto **Next.js 16.5.3 (App Router)** con React 19.3.1, TypeScript, Tailwind CSS v4, shadcn/ui y Zod 4.6.7.
 - Persistencia y autenticación en **Supabase** (Postgres con RLS + Supabase Auth).
@@ -37,18 +37,20 @@ src/
 │   ├── cambiar-clave/      Primer ingreso (clave temporal)
 │   ├── (app)/              Shell autenticado con BottomNav
 │   │   ├── layout.tsx
-│   │   ├── hoy/            Inicio, Actividades de hoy y tarjetas de módulos
+│   │   ├── hoy/            Inicio, Saldo disponible, Actividades de hoy y tarjetas de módulos
 │   │   ├── horario/        Semana, pendientes, mapa semestral, detalle y formularios
 │   │   ├── estudio/        Programa, biblioteca e historial
+│   │   ├── finanzas/       Resumen, presupuesto, categorías, movimientos, cuentas, deudas, cierre y reportes
 │   │   ├── admin/usuarios/ Gestión de usuarios (solo Admin)
 │   │   └── ajustes/        Perfil, clave, instalación PWA, cerrar sesión
-│   └── actions/            Server Actions: auth, admin, schedule y study
+│   └── actions/            Server Actions: auth, admin, schedule, study y finance
 ├── components/
 │   ├── app/                BottomNav, LogoutForm, ErrorState
 │   ├── auth/               Formularios de acceso y clave
 │   ├── admin/              Usuarios y permisos
 │   ├── schedule/           UI de Horario semanal y mapa de calor
 │   ├── study/              UI de Estudio bíblico
+│   ├── finance/            UI de Finanzas del hogar y proveedor/estado offline
 │   ├── pwa/                Registro del Service Worker
 │   └── ui/                 Button, PasswordField
 ├── lib/
@@ -57,18 +59,19 @@ src/
 │   ├── admin/              Guarda, reglas y errores de administración
 │   ├── schedule/           Dominio, vistas, datos y guardas de Horario
 │   ├── study/              Dominio, datos y guardas de Estudio
+│   ├── finance/            Dominio puro, datos, guardas y cola offline IndexedDB de Finanzas
 │   ├── supabase/           Clientes server/browser/admin/middleware
 │   ├── validators/         Esquemas Zod de autenticación
 │   └── utils.ts
 └── styles/tokens.css       Tokens en 3 capas (primitivos → semánticos → componente)
-supabase/migrations/        Migraciones 0001–0007
+supabase/migrations/        Migraciones 0001–0009
 ```
 
 ## 3. Flujo de una petición
 
 1. **`src/proxy.ts`** ejecuta `updateSession()` (`src/lib/supabase/middleware.ts`): refresca la sesión con `@supabase/ssr`, obtiene `userId` con `getClaims()` y lee el perfil (`is_active`, `is_admin`, `must_change_password`).
 2. **`decideRoute()`** (`src/lib/auth/route-guard.ts`, función pura con pruebas) decide:
-   - sin sesión y ruta protegida (`/hoy`, `/ajustes`, `/cambiar-clave`, `/admin`, `/estudio`, `/horario`) → `/acceso`;
+   - sin sesión y ruta protegida (`/hoy`, `/ajustes`, `/cambiar-clave`, `/admin`, `/estudio`, `/horario`, `/finanzas`) → `/acceso`;
    - sesión sin perfil o perfil inactivo → cierre de sesión local y `/acceso`;
    - `must_change_password` → `/cambiar-clave`;
    - `/admin/*` sin rol admin → `/hoy?aviso=sin-permiso`.
@@ -99,7 +102,7 @@ El Service Worker nunca llama a Supabase ni a `/api`.
 
 ## 5. Base de datos y seguridad
 
-Proyecto remoto `panel-de-vida` (`wblgdcmobiyovfuptjer`), migraciones aplicadas del `0001` al `0007`:
+Proyecto remoto `panel-de-vida` (`wblgdcmobiyovfuptjer`), migraciones aplicadas del `0001` al `0009`:
 
 | Migración | Contenido |
 | --- | --- |
@@ -110,6 +113,8 @@ Proyecto remoto `panel-de-vida` (`wblgdcmobiyovfuptjer`), migraciones aplicadas 
 | `0005_estudio_enlaces_oficiales.sql` | Función `study_links_are_official` y checks en `study_topics.links` y `study_session_sections.links`: solo URLs `http(s)` de `jw.org`/subdominios, máx. 8. |
 | `0006_horario_semanal.sql` | Enum `schedule_activity_kind` (`fija`, `variable`); tablas `schedule_activities`, `schedule_activity_patterns`, `schedule_activity_assignees` y `schedule_occurrences`; checks, triggers y RLS de solo lectura para `Lector`+. |
 | `0007_horario_rpc.sql` | 9 RPCs `security definer` invocadas con cliente de sesión (`schedule_list_assignable_profiles`, `schedule_ensure_occurrences`, `schedule_create_activity`, `schedule_update_activity`, `schedule_archive_activity`, `schedule_set_occurrence_completed`, `schedule_set_occurrence_skipped`, `schedule_move_occurrence`, `schedule_assign_variable`) y trigger `schedule_guard_occurrence_update`. |
+| `0008_finanzas.sql` | Enums `finance_month_status`, `finance_account_kind` y `finance_movement_kind`; tablas `finance_categories` (con reservadas `Imprevistos` y `Ahorro`), `finance_months`, `finance_month_closures`, `finance_month_closure_lines`, `finance_month_budgets`, `finance_accounts`, `finance_debts`, `finance_movements` y `finance_operation_log`; triggers de inmutabilidad, RLS de solo lectura (`Lector`+) y DML directo revocado. |
+| `0009_finanzas_rpc.sql` | 15 RPCs `security definer` con soporte de UUID cliente e idempotencia `(user_id, client_mutation_id)`: `finance_ensure_current_month` (`Lector`+), CRUD de categorías variables, presupuesto y copiar mes anterior, cuentas, deudas, movimientos (crear/editar/anular) y `finance_close_month` (solo `is_admin()`). |
 
 Patrones de seguridad:
 
@@ -118,13 +123,14 @@ Patrones de seguridad:
 - **Escrituras de Estudio:** temas por `INSERT`/`UPDATE` con cliente de sesión y grants por columna; plan, sesiones y archivado vía RPC `service_role` tras `requireAdmin()`. `requireStudyAccess()` (`src/lib/study/study-guard.ts`) repite la validación en cada Server Action.
 - **Privacidad:** `profiles` no es legible entre usuarios; los nombres de responsables en Estudio se guardan como snapshot.
 - **Horario:** tablas con RLS de solo lectura para `Lector`+ y DML directo revocado; escrituras únicamente por RPCs `security definer` concedidas a `authenticated` que validan `auth.uid()`, `has_module_access('horario', …)` y las reglas de estado/ventana en base de datos, respaldadas por `requireScheduleAccess`/`requireSchedulePage`. La excepción del `Lector` responsable se valida dentro de `schedule_set_occurrence_completed`.
+- **Finanzas:** tablas con RLS de solo lectura (`has_module_access('finanzas','lector')`) y DML directo revocado; escrituras únicamente por RPCs `security definer` invocadas con cliente de sesión y validadas además con `requireFinanceAccess`/`requireFinancePage`. `finance_operation_log` (sin acceso cliente) garantiza idempotencia por `(user_id, client_mutation_id)`; el cierre de mes exige `is_admin()` y bloquea de forma irreversible toda escritura sobre el mes cerrado.
 
 ## 6. Permisos
 
 - Niveles por módulo: `Sin acceso`, `Lector`, `Editor` (etiquetas exactas en UI). El **Administrador** es un rol global (`profiles.is_admin`) que equivale a acceso total y se muestra como `Administrador`; en `has_module_access` un admin activo siempre pasa.
 - Usuarios inactivos: `has_module_access` devuelve `false`, el proxy cierra su sesión y no pueden operar.
-- La UI refleja los permisos (`getVisibleModules`, botones ocultos), pero la decisión real vive en RLS/RPC y en las guardas de servidor (`requireAdmin`, `requireStudyAccess`; en el plan de Horario, `requireScheduleAccess`/`requireSchedulePage`).
-- Excepciones explícitas: en Horario, un responsable puede marcar como hecha su ocurrencia aunque sea `Lector`; no puede saltar, reprogramar ni editar. En Estudio, solo el Admin arma plan/sesiones y archiva; los Editores gestionan temas. En Finanzas, el cierre de mes será solo del Admin (fase futura).
+- La UI refleja los permisos (`getVisibleModules`, botones ocultos), pero la decisión real vive en RLS/RPC y en las guardas de servidor (`requireAdmin`, `requireStudyAccess`, `requireScheduleAccess`/`requireSchedulePage`, `requireFinanceAccess`/`requireFinancePage`).
+- Excepciones explícitas: en Horario, un responsable puede marcar como hecha su ocurrencia aunque sea `Lector`; no puede saltar, reprogramar ni editar. En Estudio, solo el Admin arma plan/sesiones y archiva; los Editores gestionan temas. En Finanzas, el cierre de mes es 100 % manual, requiere conexión y solo el Admin puede ejecutarlo.
 
 ## 7. Rutas y módulos implementados
 
@@ -133,9 +139,9 @@ Patrones de seguridad:
 | `/` | Público | Portada estática. |
 | `/acceso` | Público | Login; sesión recordada opcional y aviso para pedir clave al admin. |
 | `/cambiar-clave` | Sesión con clave temporal | Cambio obligatorio de contraseña en primer ingreso. |
-| `/hoy` | Sesión activa | Fecha local larga, sección `Actividades de hoy` (con marcado autorizado si tiene acceso a Horario), tarjetas de módulos visibles con enlaces a Horario y Estudio, y acceso admin a usuarios. Finanzas figura como `Próximamente`. |
+| `/hoy` | Sesión activa | Fecha local larga, tarjeta de `Saldo disponible del mes` (si tiene acceso a Finanzas), sección `Actividades de hoy` (si tiene acceso a Horario), tarjetas de módulos visibles con enlaces a Horario, Estudio y Finanzas, y acceso admin a usuarios. |
 | `/admin/usuarios` | Admin (proxy + `requireAdmin`) | Crear cuentas con clave temporal, editar matriz usuario × módulo, desactivar/reactivar y restablecer claves (diálogo con `PasswordField`). |
-| `/ajustes` | Sesión activa | Perfil, resumen de módulos, guía de instalación PWA, cambio de clave propia y cierre de sesión con limpieza de cachés de Horario y Estudio. |
+| `/ajustes` | Sesión activa | Perfil, resumen de módulos, guía de instalación PWA, cambio de clave propia y cierre de sesión con advertencia de cambios offline pendientes y limpieza de cola IndexedDB + las 3 cachés de módulos. |
 | `/horario` | `Lector`+ | Vista Semana/Día (`?semana=YYYY-MM-DD&vista=semana\|dia&dia=YYYY-MM-DD&persona=<uuid>`), filtro por persona, leyenda y aviso de cruces. |
 | `/horario/pendientes` | `Lector`+ | Resumen de semana anterior, grupos `Sin cumplir` (en ventana de 7 días) y `Sin fecha`, y botón `Pasar` a día destino (`Editor`+). |
 | `/horario/mapa` | `Lector`+ | Mapa semestral (`?semestre=YYYY-1\|2&modo=general\|actividad&actividad=<uuid>`), resumen global, vista general y vista por actividad con fórmula exacta. |
@@ -144,6 +150,11 @@ Patrones de seguridad:
 | `/estudio` | `Lector`+ | Pestañas Programa / Biblioteca / Historial (`?mes=YYYY-MM&tab=programa\|biblioteca\|historial`), plan mensual, temas y sesiones. |
 | `/estudio/temas/nuevo`, `/estudio/temas/[id]` | `Editor`+ | Alta y edición de temas y enlaces oficiales. |
 | `/estudio/sesion/nueva`, `/estudio/sesion/[id]`, `/estudio/sesion/[id]/editar` | Admin | Armar, consultar y editar sesiones; marcar abordado archiva sesión y tema. |
+| `/finanzas` | `Lector`+ | Resumen del mes (`?mes=YYYY-MM`), tarjetas de disponible/ingresos/gastos/patrimonio/ahorro acumulado, presupuesto por categoría con alertas 80 %/100 % y banner de sincronización offline. |
+| `/finanzas/categorias`, `/finanzas/presupuesto` | `Lector`+ (edita `Editor`+) | Catálogo variable con `Imprevistos` y `Ahorro` reservadas (archivo bloqueado por uso en mes abierto); presupuesto base en COP, ajuste automático y `Copiar mes anterior`. |
+| `/finanzas/movimientos`, `/finanzas/movimientos/nuevo`, `/finanzas/movimientos/[id]/editar` | `Lector`+ lista; `Editor`+ formularios | Lista con búsqueda/filtros y anulación; formularios controlados para `Ingreso`, `Gasto` (incluido ajuste de mes cerrado), `Transferencia` y `Pago de deuda` (capital e interés). |
+| `/finanzas/cuentas`, `/finanzas/deudas` | `Lector`+ (edita `Editor`+) | Cuentas y ahorros con tipo inmutable, advertencia de saldo negativo y archivo; deudas con capital pendiente, estado `Saldada` e historial de abonos. |
+| `/finanzas/cierre`, `/finanzas/reportes` | `Lector`+ (cierra solo Admin) | Resumen y confirmación manual de cierre solo Admin con conexión (sobrantes → `Ahorro` sin ingreso, excesos → ajuste negativo al mes siguiente, nombres congelados); reportes, historial y exportación `.txt`. |
 
 Los avisos de redirección viajan como `?aviso=solo-admin|solo-editor|sin-permiso` y se muestran en español.
 
@@ -151,10 +162,11 @@ Los avisos de redirección viajan como `?aviso=solo-admin|solo-editor|sin-permis
 
 - Zona horaria `America/Bogota` en todas las fechas y en la regla de 7 días. Semanas de lunes a domingo; una semana pertenece al mes/semestre de su lunes.
 - Fechas de calendario como `YYYY-MM-DD` manipuladas en UTC para evitar corrimientos (`src/lib/study/dates.ts`). Horas de Postgres (`HH:MM:SS`) se normalizan a `HH:MM` para `input[type=time]`.
-- Montos futuros de Finanzas en pesos colombianos (`COP`) sin decimales.
+- Montos de Finanzas en pesos colombianos (`COP`) enteros sin decimales (`$ 1.250.000`).
 - Terminología fija: `actividad`, `movimiento`, `ahorro`, `sesión`, `tema`.
 - Estudio bíblico: 8 categorías fijas; plan mensual con JW Broadcasting en semana 1 o 2 y rotación por categoría menos reciente; sesiones con 3 secciones fijas (`discurso_video`, `preguntas`, `interactivo`), secciones vacías ocultas; temas abordados se archivan, nunca se borran; enlaces solo oficiales de `jw.org` (Zod + checks DB).
-- Horario (planificado): actividades fijas recurrentes o variables de fecha única/sin fecha; estados derivados sin cron (`futura`, `cumplida`, `saltada`, `pendiente`, `no cumplida`); cumplimiento `cumplidas ÷ (programadas − saltadas)`; edición de serie solo hacia adelante conservando historial; cruces por solapamiento horario con responsable compartido.
+- Horario: actividades fijas recurrentes o variables de fecha única/sin fecha; estados derivados sin cron (`futura`, `cumplida`, `saltada`, `pendiente`, `no cumplida`); cumplimiento `cumplidas ÷ (programadas − saltadas)`; edición de serie solo hacia adelante conservando historial; cruces por solapamiento horario con responsable compartido.
+- Finanzas: catálogo variable de gasto + reservadas `Imprevistos` y `Ahorro` (no presupuestable ni gastable); transferencia a cuenta `Ahorro` no es gasto; pago de deuda separa capital e interés; al cerrar el mes los sobrantes pasan a `Ahorro` acumulado sin contarse como ingreso y los excesos abren el mes siguiente como ajuste negativo de la misma categoría; mes cerrado inmutable (gastos olvidados entran como ajuste en el mes abierto con `source_month`).
 
 ## 9. Interfaz y diseño
 
@@ -170,10 +182,10 @@ Los avisos de redirección viajan como `?aviso=solo-admin|solo-editor|sin-permis
 - `public/sw.js` es propio y sin dependencias; se registra solo en producción (`NODE_ENV === "production"`).
 - Cachés actuales:
   - `panel-familiar-static-v1`: `/_next/static/`, `/icons/` (cache-first con respaldo de red).
-  - `panel-familiar-study-v1` y `panel-familiar-schedule-v1`: GET de `/estudio*` y `/horario*` (documento y payload RSC por URL+query) con estrategia network-first y respaldo en caché; nunca cachean POST, API ni Supabase.
-- `LogoutForm` elimina `panel-familiar-study-v1` y `panel-familiar-schedule-v1` y avisa al SW con `CLEAR_STUDY_CACHE` y `CLEAR_SCHEDULE_CACHE`.
-- Las escrituras de Horario envueltas con `wrapOfflineSafeAction` muestran error claro en español cuando no hay red sin desmontar la vista cacheada de solo lectura. El registro offline con cola de sincronización queda para la Fase 4.
-- El README aún dice que el SW «nunca cachea navegación»; el comportamiento vigente desde la fase 2 es el descrito aquí.
+  - `panel-familiar-study-v1`, `panel-familiar-schedule-v1` y `panel-familiar-finance-v1`: GET de `/estudio*`, `/horario*` y `/finanzas*` (documento y payload RSC por URL+query) con estrategia network-first y respaldo en caché; nunca cachean POST, API ni Supabase.
+- **Cola offline de Finanzas:** IndexedDB `panel-familiar-finance-offline` (store `pending_ops`, aislada por `userId`, tope de 200 operaciones) + overlay optimista puro (`src/lib/finance/offline-logic.ts`) + sincronización FIFO single-flight (`src/lib/finance/offline/offline-sync.ts`) con `clientMutationId` y UUID de entidad generados en cliente. Las operaciones rechazadas al reconectar muestran el motivo en español, revierten el overlay y permiten `Descartar`. El cierre de mes nunca se encola y se bloquea sin conexión o con cambios pendientes.
+- `LogoutForm` advierte si existen operaciones pendientes/rechazadas de Finanzas antes de salir y, al confirmar, limpia la cola IndexedDB del usuario y elimina las tres cachés de módulos (`CLEAR_MODULE_CACHES`).
+- Las escrituras de Horario envueltas con `wrapOfflineSafeAction` muestran error claro en español cuando no hay red sin desmontar la vista cacheada de solo lectura.
 
 ## 11. Server Actions y estado de formularios
 
@@ -193,5 +205,5 @@ Los avisos de redirección viajan como `?aviso=solo-admin|solo-editor|sin-permis
 
 ## 13. Pendientes conocidos
 
-- Abrir `specs/004-finanzas/` solo cuando la familia esté usando las fases actuales en sus celulares y con `spec.md`, `plan.md` y `tasks.md` aprobados.
-- Notificaciones push, registro/edición offline con sincronización y exportación de datos pertenecen a fases futuras; no adelantarlos.
+- Los tres módulos principales de la v1 (`001` Acceso/permisos, `002` Horario semanal, `003` Estudio bíblico y `004` Finanzas COP con offline y sincronización) están cerrados y verificados.
+- Conforme a `docs/constitution.md`, el siguiente paso es desplegar en Vercel y completar el uso real familiar en celulares (incluyendo el primer ciclo mensual cerrado por el Administrador) antes de abrir cualquier especificación de Fase 4 (notificaciones push, tema oscuro o mejoras futuras).

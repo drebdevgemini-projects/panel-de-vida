@@ -29,6 +29,7 @@ import {
   INITIAL_FINANCE_ACTION_STATE,
   type FinanceActionState,
 } from "@/lib/finance/errors";
+import { buildMovementSubmitPayload } from "@/lib/finance/form-payloads";
 import { formatCop, parseCopInput } from "@/lib/finance/money";
 import { applyPendingOperations } from "@/lib/finance/offline-logic";
 import type {
@@ -177,64 +178,7 @@ export function MovementForm({
     FormData
   >(
     async (_previous, formData) => {
-      const submittedKind = String(
-        formData.get("kind") ?? "gasto",
-      ) as FinanceMovementKind;
-      const submittedIsPago = submittedKind === "pago_deuda";
-      const submittedIsGasto = submittedKind === "gasto";
-      const parsedAmount = parseCopInput(
-        String(formData.get("amount") ?? ""),
-      );
-      const rawPrincipal = String(
-        formData.get("principalAmount") ?? "",
-      ).trim();
-      const rawInterest = String(formData.get("interestAmount") ?? "").trim();
-      const principalAmount = submittedIsPago
-        ? rawPrincipal === ""
-          ? -1
-          : (parseCopInput(rawPrincipal) ?? -1)
-        : null;
-      const interestAmount = submittedIsPago
-        ? rawInterest === ""
-          ? 0
-          : (parseCopInput(rawInterest) ?? -1)
-        : null;
-      const rawDestination = String(
-        formData.get("destinationAccountId") ?? "",
-      );
-      const rawCategory = String(formData.get("categoryId") ?? "");
-      const rawDebt = String(formData.get("debtId") ?? "");
-      const rawSourceMonth = String(formData.get("sourceMonth") ?? "");
-      const adjustmentRequested =
-        String(formData.get("isAdjustment") ?? "") === "true";
-      const payload = {
-        monthStart: String(formData.get("monthStart") ?? data.monthStart),
-        kind: submittedKind,
-        amount: parsedAmount ?? -1,
-        occurredOn: String(formData.get("occurredOn") ?? ""),
-        description: String(formData.get("description") ?? ""),
-        accountId: String(formData.get("accountId") ?? ""),
-        destinationAccountId:
-          submittedKind === "transferencia" && rawDestination
-            ? rawDestination
-            : null,
-        categoryId:
-          (submittedIsGasto ||
-            (submittedIsPago &&
-              interestAmount !== null &&
-              interestAmount > 0)) &&
-          rawCategory
-            ? rawCategory
-            : null,
-        debtId: submittedIsPago && rawDebt ? rawDebt : null,
-        principalAmount,
-        interestAmount,
-        isAdjustment: submittedIsGasto && adjustmentRequested,
-        sourceMonth:
-          submittedIsGasto && adjustmentRequested && rawSourceMonth
-            ? rawSourceMonth
-            : null,
-      };
+      const payload = buildMovementSubmitPayload(formData, data.monthStart);
       if (mode === "create") {
         return submit("create_movement", {
           id: createClientId(),
@@ -327,6 +271,7 @@ export function MovementForm({
       ) : null}
 
       <input type="hidden" name="monthStart" value={data.monthStart} />
+      <input type="hidden" name="kind" value={kind} />
       {initial ? (
         <input type="hidden" name="movementId" value={initial.id} />
       ) : null}

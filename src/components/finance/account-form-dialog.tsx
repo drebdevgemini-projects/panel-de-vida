@@ -17,7 +17,7 @@ import {
   INITIAL_FINANCE_ACTION_STATE,
   type FinanceActionState,
 } from "@/lib/finance/errors";
-import { parseCopInput } from "@/lib/finance/money";
+import { buildAccountSubmitPayload } from "@/lib/finance/form-payloads";
 import type { FinanceAccountKind } from "@/lib/finance/types";
 
 import {
@@ -102,12 +102,7 @@ function AccountFormDialogContent({
     FormData
   >(
     async (_previous, formData) => {
-      const payload = {
-        name: String(formData.get("name") ?? ""),
-        kind: (formData.get("kind") as FinanceAccountKind) ?? "cuenta",
-        initialBalance:
-          parseCopInput(String(formData.get("initialBalance") ?? "")) ?? -1,
-      };
+      const payload = buildAccountSubmitPayload(formData);
       if (isCreate) {
         return submit("create_account", {
           id: createClientId(),
@@ -236,6 +231,7 @@ function AccountFormDialogContent({
 
           {isCreate ? (
             <div className="flex flex-col gap-2">
+              <input type="hidden" name="kind" value={kind} />
               <span className={financeLabelClassName} id={`${balanceId}-tipo`}>
                 Tipo
               </span>

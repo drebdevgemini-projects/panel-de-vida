@@ -1,6 +1,6 @@
 # Spec 004 — Finanzas del hogar (COP)
 
-Estado: propuesta para aprobación (Fase 3, pendiente de implementar)
+Estado: aprobada e implementada (Fase 3 cerrada, T1–T11)
 Basado en: `docs/prd.md` §3.2, §3.3, §4, §7 y §8; `docs/constitution.md`; `docs/design/panel_de_vida_familiar_design_system.md`; prototipos `docs/design/pantallas/finanzas_presupuesto_del_hogar/`, `registrar_movimiento_finanzas/` y `cierre_de_mes_finanzas/`.
 
 La numeración de requisitos continúa la secuencia usada por las specs 001, 002 y 003 (`RF-1`–`RF-46`); no se renumeran specs ya implementadas. Esta spec **no autoriza escribir código**: debe aprobarse explícitamente junto con `plan.md` y `tasks.md`.

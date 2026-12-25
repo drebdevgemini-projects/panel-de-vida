@@ -1,7 +1,7 @@
 # Plan Técnico — Spec 004: Finanzas del hogar (COP)
 
-Estado: propuesta para aprobación · Basado en: `specs/004-finanzas/spec.md`
-Implementación: **no iniciada**. Requiere aprobación explícita de `spec.md`, `plan.md` y `tasks.md`.
+Estado: aprobado e implementado · Basado en: `specs/004-finanzas/spec.md`
+Implementación: **completada y verificada (T1–T11)**.
 
 Incluye las decisiones confirmadas el 24-dic-2026: catálogo variable de categorías de gasto con `Imprevistos`/`Ahorro` reservadas y funcionamiento offline de Finanzas para consulta y registro con sincronización.
 
