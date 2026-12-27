@@ -1,14 +1,63 @@
-import Link from "next/link";
-import { ArrowRight, Wallet } from "lucide-react";
+"use client";
 
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import {
+  ArrowRight,
+  BellRing,
+  CircleAlert,
+  CloudOff,
+  Wallet,
+} from "lucide-react";
+import { cn } from "cn";
+
+import { buttonVariants } from "@/components/ui/button";
 import { formatCop } from "@/lib/finance/money";
+import { listPendingFinanceOperations } from "@/lib/finance/offline/offline-store";
+import { countPendingOperations } from "@/lib/finance/offline-types";
 import type { TodayFinanceSummary } from "@/lib/finance/types";
 
 export function TodayFinanceSummaryCard({
   summary,
+  canEdit = false,
+  userId,
 }: {
   summary: TodayFinanceSummary;
+  canEdit?: boolean;
+  userId?: string;
 }) {
+  const [pendingCount, setPendingCount] = useState(0);
+
+  useEffect(() => {
+    if (!userId) {
+      return;
+    }
+    let active = true;
+    const refresh = () => {
+      void listPendingFinanceOperations(userId).then((operations) => {
+        if (active) {
+          setPendingCount(countPendingOperations(operations).pending);
+        }
+      });
+    };
+
+    refresh();
+    window.addEventListener("finance-offline-queue-changed", refresh);
+    window.addEventListener("online", refresh);
+    window.addEventListener("focus", refresh);
+    return () => {
+      active = false;
+      window.removeEventListener("finance-offline-queue-changed", refresh);
+      window.removeEventListener("online", refresh);
+      window.removeEventListener("focus", refresh);
+    };
+  }, [userId]);
+
+  const visiblePendingCount = userId ? pendingCount : 0;
+  const hasBudgetAlerts = summary.budgetAlertCount > 0;
+  const hasCriticalAlerts = summary.budgetCriticalCount > 0;
+  const hasExtraStatus = hasBudgetAlerts || visiblePendingCount > 0;
+
   return (
     <section aria-labelledby="hoy-finanzas-titulo">
       <article className="flex flex-col gap-3 rounded-xl bg-card-neutral p-5">
@@ -35,14 +84,70 @@ export function TodayFinanceSummaryCard({
           </span>
         </div>
 
-        <Link
-          href="/finanzas"
-          prefetch={false}
-          className="inline-flex min-h-11 w-fit items-center gap-1.5 rounded-full bg-surface px-4 text-label text-on-surface transition-colors hover:bg-surface-fog focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-        >
-          <span className="text-label">Abrir Finanzas</span>
-          <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
-        </Link>
+        {hasExtraStatus ? (
+          <div className="flex flex-wrap items-center gap-2">
+            {hasBudgetAlerts ? (
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-label",
+                  hasCriticalAlerts
+                    ? "border-alert-border bg-alert text-alert-fg"
+                    : "border-status-border bg-status text-status-fg",
+                )}
+              >
+                {hasCriticalAlerts ? (
+                  <CircleAlert
+                    className="size-3.5 shrink-0"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <BellRing
+                    className="size-3.5 shrink-0"
+                    aria-hidden="true"
+                  />
+                )}
+                <span>
+                  {summary.budgetAlertCount}{" "}
+                  {summary.budgetAlertCount === 1
+                    ? "categoría en alerta"
+                    : "categorías en alerta"}
+                </span>
+              </span>
+            ) : null}
+            {visiblePendingCount > 0 ? (
+              <span className="inline-flex items-center gap-1 rounded-full border border-status-border bg-status px-2.5 py-1 text-label text-status-fg">
+                <CloudOff className="size-3.5 shrink-0" aria-hidden="true" />
+                <span>
+                  {visiblePendingCount}{" "}
+                  {visiblePendingCount === 1
+                    ? "cambio pendiente"
+                    : "cambios pendientes"}{" "}
+                  de sincronizar
+                </span>
+              </span>
+            ) : null}
+          </div>
+        ) : null}
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/finanzas"
+            prefetch={false}
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            <span>Abrir Finanzas</span>
+            <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+          </Link>
+          {canEdit ? (
+            <Link
+              href="/finanzas/movimientos/nuevo"
+              prefetch={false}
+              className={buttonVariants({ variant: "default", size: "sm" })}
+            >
+              <span>+ Movimiento</span>
+            </Link>
+          ) : null}
+        </div>
       </article>
     </section>
   );

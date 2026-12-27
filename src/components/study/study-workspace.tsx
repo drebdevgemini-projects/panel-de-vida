@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { cn } from "cn";
 import {
   ArrowRight,
+  BellRing,
   ChevronLeft,
   ChevronRight,
   CircleAlert,
@@ -12,6 +14,7 @@ import {
   Search,
 } from "lucide-react";
 
+import { buttonVariants } from "@/components/ui/button";
 import {
   getStudyCategoryLabel,
   STUDY_CATEGORIES,
@@ -51,14 +54,20 @@ const STATUS_FILTERS: ReadonlyArray<{ value: StatusFilter; label: string }> = [
   { value: "abordado", label: "Abordado" },
 ];
 
-const PRIMARY_LINK_CLASS =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-4 text-label text-on-primary transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
+const PRIMARY_LINK_CLASS = cn(
+  buttonVariants({ variant: "default", size: "sm" }),
+  "gap-2 px-4 text-label",
+);
 
-const OUTLINE_LINK_CLASS =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-primary bg-surface px-4 text-label text-on-surface transition-colors hover:bg-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
+const OUTLINE_LINK_CLASS = cn(
+  buttonVariants({ variant: "outline", size: "sm" }),
+  "gap-2 border-primary bg-surface px-4 text-label text-on-surface hover:bg-surface-variant hover:text-on-surface",
+);
 
-const ICON_BUTTON_CLASS =
-  "inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-outline bg-surface text-on-surface transition-colors hover:bg-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
+const ICON_BUTTON_CLASS = cn(
+  buttonVariants({ variant: "outline", size: "icon" }),
+  "shrink-0 border-outline bg-surface text-on-surface hover:bg-surface-variant hover:text-on-surface",
+);
 
 const CARD_LINK_CLASS =
   "flex flex-col gap-2 rounded-xl bg-card-neutral p-4 transition-colors hover:bg-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
@@ -88,18 +97,34 @@ export function StudyWorkspace({
 }: StudyWorkspaceProps) {
   const [activeTab, setActiveTab] = useState<StudyTab>(initialTab);
 
+  function handleTabChange(tab: StudyTab) {
+    setActiveTab(tab);
+    const url = new URL(window.location.href);
+    url.searchParams.set("tab", tab);
+    window.history.replaceState(
+      window.history.state,
+      "",
+      `${url.pathname}${url.search}${url.hash}`,
+    );
+  }
+
   return (
     <div className="flex flex-col gap-5">
       {aviso ? (
         <div
           role="status"
           aria-live="polite"
-          className="flex items-start gap-2 rounded-md border border-outline bg-surface px-4 py-3 text-label text-on-surface"
+          className={cn(
+            "flex items-start gap-2 rounded-md border px-4 py-3 text-label",
+            avisoTone === "success"
+              ? "border-outline bg-surface text-on-surface"
+              : "border-status-border bg-status text-status-fg",
+          )}
         >
           {avisoTone === "success" ? (
             <CircleCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           ) : (
-            <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <BellRing className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           )}
           <p className="text-pretty">{aviso}</p>
         </div>
@@ -120,7 +145,7 @@ export function StudyWorkspace({
               role="tab"
               aria-selected={active}
               aria-controls={`study-panel-${tab.id}`}
-              onClick={() => setActiveTab(tab.id)}
+              onClick={() => handleTabChange(tab.id)}
               className={`min-h-11 rounded-full px-2 text-label transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                 active
                   ? "bg-primary text-on-primary"
@@ -352,7 +377,7 @@ function NextStudyCard({
         <Link
           href={`/estudio/sesion/${nextSession.id}`}
           prefetch={false}
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 text-label text-on-primary transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className={PRIMARY_LINK_CLASS}
         >
           <span className="text-label">Abrir programa</span>
           <ArrowRight className="size-4" aria-hidden="true" />

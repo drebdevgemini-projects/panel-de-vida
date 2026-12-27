@@ -61,7 +61,7 @@ function TodayOccurrenceRow({
   const surfaceClass =
     item.kind === "fija"
       ? "bg-occurrence-fixed border border-occurrence-fixed-border"
-      : "bg-occurrence-variable border border-occurrence-variable-border";
+      : "bg-occurrence-variable border border-occurrence-variable-border border-l-2 border-l-occurrence-variable-accent";
 
   return (
     <li className="flex flex-col gap-1.5">

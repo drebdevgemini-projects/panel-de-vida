@@ -78,10 +78,10 @@ function parseInputAmount(raw: string | undefined): number | null {
 
 function getAlertClasses(state: BudgetAlertState): string {
   if (state === "excedido" || state === "alerta_100") {
-    return "bg-finance-alert-100 text-finance-alert-100-fg";
+    return "bg-alert-emphasis text-alert-emphasis-fg";
   }
   if (state === "alerta_80") {
-    return "bg-finance-alert-80 text-finance-alert-80-fg";
+    return "border border-status-border bg-status text-status-fg";
   }
   return "bg-surface text-on-surface-variant";
 }
@@ -218,7 +218,7 @@ function CopyPreviousBudgetForm({
       {state.status === "error" && state.message ? (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-md border border-outline bg-surface-fog px-4 py-3 text-label text-destructive"
+          className="flex items-start gap-2 rounded-md border border-alert-border bg-alert px-4 py-3 text-label text-alert-fg"
         >
           <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           <p className="text-pretty">{state.message}</p>
@@ -381,7 +381,7 @@ export function BudgetForm({
           {state.status === "error" && state.message ? (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-md border border-outline bg-surface-fog px-4 py-3 text-label text-destructive"
+              className="flex items-start gap-2 rounded-md border border-alert-border bg-alert px-4 py-3 text-label text-alert-fg"
             >
               <CircleAlert
                 className="mt-0.5 size-4 shrink-0"

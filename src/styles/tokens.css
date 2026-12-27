@@ -37,6 +37,16 @@
   --disabled-ink: var(--ash-gray);
   --hint-ink: var(--smoke-gray);
 
+  /* Avisos preventivos/informativos vs errores reales y acciones destructivas */
+  --status-bg: var(--accent);
+  --status-fg: var(--on-accent);
+  --status-border: var(--on-accent);
+  --alert-bg: var(--surface-fog);
+  --alert-fg: var(--primary);
+  --alert-border: var(--primary);
+  --alert-emphasis-bg: var(--primary);
+  --alert-emphasis-fg: var(--on-primary);
+
   /* Alias que consumen los componentes de shadcn/ui */
   --background: var(--surface);
   --foreground: var(--on-surface);
@@ -49,7 +59,7 @@
   --muted: var(--surface-variant);
   --muted-foreground: var(--on-surface-variant);
   --accent-foreground: var(--on-accent);
-  --destructive: var(--on-accent);
+  --destructive: var(--alert-fg);
   --border: var(--outline);
   --input: var(--outline);
   --ring: var(--primary);
@@ -94,7 +104,8 @@
   --occurrence-fixed-bg: var(--surface-variant);
   --occurrence-fixed-border: var(--outline);
   --occurrence-variable-bg: var(--surface);
-  --occurrence-variable-border: var(--primary);
+  --occurrence-variable-border: var(--outline);
+  --occurrence-variable-accent: var(--primary);
   --heatmap-none-bg: var(--surface-fog);
   --heatmap-zero-bg: var(--surface);
   --heatmap-low-bg: var(--smoke-gray);
@@ -105,11 +116,14 @@
   --finance-status-open-fg: var(--on-surface-variant);
   --finance-status-closed-bg: var(--primary);
   --finance-status-closed-fg: var(--on-primary);
-  --finance-alert-normal-bg: var(--primary);
+  --finance-alert-normal-bg: var(--slate-gray);
   --finance-alert-80-bg: var(--accent);
   --finance-alert-80-fg: var(--on-accent);
+  --finance-alert-80-bar: var(--sienna-brown);
   --finance-alert-100-bg: var(--primary);
   --finance-alert-100-fg: var(--on-primary);
+  --finance-alert-100-bar: var(--primary);
+  --finance-budget-track: var(--surface);
   --finance-negative-bg: var(--accent);
   --finance-negative-fg: var(--on-accent);
   --finance-voided-bg: var(--surface-fog);
@@ -148,6 +162,16 @@
   --color-muted-ink: var(--muted-ink);
   --color-disabled-ink: var(--disabled-ink);
   --color-hint-ink: var(--hint-ink);
+
+  /* Estados: aviso preventivo/informativo vs error/destructivo */
+  --color-status: var(--status-bg);
+  --color-status-fg: var(--status-fg);
+  --color-status-border: var(--status-border);
+  --color-alert: var(--alert-bg);
+  --color-alert-fg: var(--alert-fg);
+  --color-alert-border: var(--alert-border);
+  --color-alert-emphasis: var(--alert-emphasis-bg);
+  --color-alert-emphasis-fg: var(--alert-emphasis-fg);
 
   /* Alias shadcn/ui */
   --color-background: var(--background);
@@ -200,6 +224,7 @@
   --color-occurrence-fixed-border: var(--occurrence-fixed-border);
   --color-occurrence-variable: var(--occurrence-variable-bg);
   --color-occurrence-variable-border: var(--occurrence-variable-border);
+  --color-occurrence-variable-accent: var(--occurrence-variable-accent);
   --color-heatmap-none: var(--heatmap-none-bg);
   --color-heatmap-zero: var(--heatmap-zero-bg);
   --color-heatmap-low: var(--heatmap-low-bg);
@@ -213,8 +238,11 @@
   --color-finance-alert-normal: var(--finance-alert-normal-bg);
   --color-finance-alert-80: var(--finance-alert-80-bg);
   --color-finance-alert-80-fg: var(--finance-alert-80-fg);
+  --color-finance-alert-80-bar: var(--finance-alert-80-bar);
   --color-finance-alert-100: var(--finance-alert-100-bg);
   --color-finance-alert-100-fg: var(--finance-alert-100-fg);
+  --color-finance-alert-100-bar: var(--finance-alert-100-bar);
+  --color-finance-budget-track: var(--finance-budget-track);
   --color-finance-negative: var(--finance-negative-bg);
   --color-finance-negative-fg: var(--finance-negative-fg);
   --color-finance-voided: var(--finance-voided-bg);
@@ -244,7 +272,7 @@
   --text-heading-sm: 26px;
   --text-heading-sm--line-height: 1.18;
   --text-heading-sm--letter-spacing: -0.23px;
-  --text-heading-sm--font-weight: 450;
+  --text-heading-sm--font-weight: 400;
   --text-subheading: 22px;
   --text-subheading--line-height: 1.5;
   --text-subheading--font-weight: 400;

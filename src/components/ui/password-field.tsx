@@ -3,8 +3,7 @@
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 
-const inputClassName =
-  "h-12 w-full rounded-md border border-input-border bg-input-bg px-4 text-body-md text-input-fg placeholder:text-input-placeholder transition-colors outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring/30 aria-invalid:border-destructive";
+import { fieldErrorClassName, inputClassName } from "./form-styles";
 
 type PasswordFieldProps = {
   id: string;
@@ -78,7 +77,7 @@ export function PasswordField({
         </p>
       ) : null}
       {error ? (
-        <p id={`${id}-error`} role="alert" className="text-label text-destructive">
+        <p id={`${id}-error`} role="alert" className={fieldErrorClassName}>
           {error}
         </p>
       ) : null}

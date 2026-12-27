@@ -65,7 +65,7 @@ async function AvisoEstadoCuenta({
   return (
     <div
       role="alert"
-      className="flex items-start gap-2 rounded-md border border-outline bg-surface-fog px-4 py-3 text-label text-destructive"
+      className="flex items-start gap-2 rounded-md border border-alert-border bg-alert px-4 py-3 text-label text-alert-fg"
     >
       <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
       <p className="text-pretty">{MENSAJE_CUENTA_DESACTIVADA}</p>

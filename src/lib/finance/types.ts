@@ -368,4 +368,6 @@ export interface TodayFinanceSummary {
   expenseTotal: number;
   availableTotal: number;
   availableBalance: number;
+  budgetAlertCount: number;
+  budgetCriticalCount: number;
 }

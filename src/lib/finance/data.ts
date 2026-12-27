@@ -1109,9 +1109,17 @@ export async function getTodayFinanceSummary(
       expenseTotal: 0,
       availableTotal: 0,
       availableBalance: 0,
+      budgetAlertCount: 0,
+      budgetCriticalCount: 0,
     };
   }
   const summary = await getFinanceSummary(supabase, monthStart);
+  const alertLines = summary.budgetLines.filter(
+    (line) =>
+      line.alertState === "alerta_80" ||
+      line.alertState === "alerta_100" ||
+      line.alertState === "excedido",
+  );
   return {
     monthStart,
     monthLabel: formatMonthLabel(monthStart),
@@ -1120,5 +1128,9 @@ export async function getTodayFinanceSummary(
     expenseTotal: summary.expenseTotal,
     availableTotal: summary.availableTotal,
     availableBalance: summary.availableBalance,
+    budgetAlertCount: alertLines.length,
+    budgetCriticalCount: alertLines.filter(
+      (line) => line.alertState !== "alerta_80",
+    ).length,
   };
 }

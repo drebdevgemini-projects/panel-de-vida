@@ -78,12 +78,12 @@ export function ReportSummary({ data }: { data: FinanceReportsData }) {
         <ReportExportButton text={exportText} filename={exportFilename} />
       </div>
 
-      <article className="flex flex-col gap-4 rounded-lg border border-outline bg-card p-5 shadow-[var(--overlay-shadow-lg)]">
+      <article className="flex flex-col gap-4 rounded-lg border border-outline bg-surface p-5">
         <div className="flex flex-col gap-1">
           <span className="text-label text-on-surface-variant">
             Saldo disponible del mes
           </span>
-          <span className="font-heading text-display-mobile break-words text-on-surface tabular-nums">
+          <span className="font-heading text-display break-words text-on-surface tabular-nums">
             {formatCop(summary.availableBalance)}
           </span>
         </div>
@@ -143,7 +143,7 @@ export function ReportSummary({ data }: { data: FinanceReportsData }) {
                     {category.name}
                   </span>
                   {category.excess !== undefined && category.excess > 0 ? (
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-finance-alert-100 px-2.5 py-1 text-label text-finance-alert-100-fg">
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-alert-emphasis px-2.5 py-1 text-label text-alert-emphasis-fg">
                       <CircleAlert
                         className="size-3.5 shrink-0"
                         aria-hidden="true"

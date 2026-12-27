@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from "react";
+import Link from "next/link";
 
 import { BottomNav, type BottomNavItem } from "@/components/app/bottom-nav";
 import { getPanelContext } from "@/lib/app/panel-context";
@@ -64,15 +65,15 @@ async function AuthenticatedShell({ children }: { children: ReactNode }) {
         <span className="text-label text-on-surface-variant">
           Panel familiar
         </span>
-        <span
-          role="img"
-          aria-label={`Usuario ${profile.display_name}`}
-          className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-variant text-label font-medium text-on-surface"
+        <Link
+          href="/ajustes"
+          aria-label={`Ir a Ajustes de ${profile.display_name}`}
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-variant text-label font-medium text-on-surface transition-colors hover:bg-outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <span aria-hidden="true">
             {getDisplayInitial(profile.display_name)}
           </span>
-        </span>
+        </Link>
       </header>
 
       <div

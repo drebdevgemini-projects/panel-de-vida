@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { io } from "next/cache";
-import { ArrowRight, CircleAlert, House, ShieldCheck } from "lucide-react";
+import { ArrowRight, BellRing, House, ShieldCheck } from "lucide-react";
 
 import { formatFechaLarga } from "@/lib/app/fecha";
 import { getPanelContext } from "@/lib/app/panel-context";
@@ -65,9 +65,9 @@ async function AvisoPermisos({
   return (
     <div
       role="status"
-      className="flex items-start gap-2 rounded-md border border-outline bg-surface-fog px-4 py-3 text-label text-on-surface"
+      className="flex items-start gap-2 rounded-md border border-status-border bg-status px-4 py-3 text-label text-status-fg"
     >
-      <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+      <BellRing className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
       <p className="text-pretty">Tus permisos fueron actualizados.</p>
     </div>
   );
@@ -76,8 +76,6 @@ async function AvisoPermisos({
 async function ContenidoHoy() {
   const { profile, modules } = await getPanelContext();
   const horarioModule = modules.find((item) => item.key === "horario");
-  const canViewStudy =
-    profile.is_admin || modules.some((item) => item.key === "estudio");
 
   let todayActivities = null;
   if (horarioModule) {
@@ -93,6 +91,9 @@ async function ContenidoHoy() {
   }
 
   const finanzasModule = modules.find((item) => item.key === "finanzas");
+  const canEditFinance = Boolean(
+    finanzasModule && (profile.is_admin || finanzasModule.access === "editor"),
+  );
 
   let todayFinance = null;
   if (finanzasModule) {
@@ -104,13 +105,19 @@ async function ContenidoHoy() {
   return (
     <div className="flex flex-1 flex-col gap-6">
       {todayFinance !== null ? (
-        <TodayFinanceSummaryCard summary={todayFinance} />
+        <TodayFinanceSummaryCard
+          summary={todayFinance}
+          canEdit={canEditFinance}
+          userId={profile.id}
+        />
       ) : null}
 
       {todayActivities !== null ? (
         <TodayActivitiesSection
           items={todayActivities}
-          canViewStudy={canViewStudy}
+          canViewStudy={Boolean(
+            modules.find((item) => item.key === "estudio"),
+          )}
         />
       ) : null}
 

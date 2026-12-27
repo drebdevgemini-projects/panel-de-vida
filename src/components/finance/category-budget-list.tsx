@@ -1,10 +1,5 @@
 import Link from "next/link";
-import {
-  BellRing,
-  CircleAlert,
-  Plus,
-  TriangleAlert,
-} from "lucide-react";
+import { BellRing, CircleAlert, Plus } from "lucide-react";
 
 import { formatCop } from "@/lib/finance/money";
 import type { BudgetLineView } from "@/lib/finance/types";
@@ -24,20 +19,20 @@ function getAlertPriority(line: BudgetLineView): number {
 
 function getLineBadgeClass(line: BudgetLineView): string {
   if (line.alertState === "excedido" || line.alertState === "alerta_100") {
-    return "bg-finance-alert-100 text-finance-alert-100-fg";
+    return "bg-alert-emphasis text-alert-emphasis-fg";
   }
   if (line.alertState === "alerta_80") {
-    return "bg-finance-alert-80 text-finance-alert-80-fg";
+    return "border border-status-border bg-status text-status-fg";
   }
   return "bg-surface text-on-surface-variant";
 }
 
 function getBarClass(line: BudgetLineView): string {
   if (line.alertState === "excedido" || line.alertState === "alerta_100") {
-    return "bg-finance-alert-100";
+    return "bg-finance-alert-100-bar";
   }
   if (line.alertState === "alerta_80") {
-    return "bg-finance-alert-80-fg";
+    return "bg-finance-alert-80-bar";
   }
   return "bg-finance-alert-normal";
 }
@@ -53,9 +48,10 @@ function BudgetLineCard({ line }: { line: BudgetLineView }) {
   const usedPercent =
     line.usagePercent ?? (line.spent > 0 ? 100 : 0);
   const progressValue = Math.min(100, Math.max(0, usedPercent));
-  const isAlert = line.alertState === "alerta_80" || line.alertState === "alerta_100";
   const isExceeded = line.alertState === "excedido";
-  const AlertIcon = isExceeded ? CircleAlert : BellRing;
+  const isCritical = isExceeded || line.alertState === "alerta_100";
+  const isAlert = isCritical || line.alertState === "alerta_80";
+  const AlertIcon = isCritical ? CircleAlert : BellRing;
 
   return (
     <article className="flex flex-col gap-2.5 rounded-xl bg-card-neutral p-4">
@@ -74,7 +70,7 @@ function BudgetLineCard({ line }: { line: BudgetLineView }) {
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={progressValue}
-        className="h-2 w-full overflow-hidden rounded-full bg-surface"
+        className="h-2 w-full overflow-hidden rounded-full bg-finance-budget-track"
       >
         <div
           className={`h-full rounded-full ${getBarClass(line)}`}
@@ -90,11 +86,15 @@ function BudgetLineCard({ line }: { line: BudgetLineView }) {
               : "text-label text-on-surface-variant"
           }`}
         >
-          {isAlert || isExceeded ? (
+          {isAlert ? (
             <AlertIcon className="size-3.5 shrink-0" aria-hidden="true" />
           ) : null}
-          <span className="text-label">
-            {isExceeded || isAlert
+          <span
+            className={`text-label ${
+              isCritical ? "font-medium" : ""
+            }`}
+          >
+            {isAlert
               ? `${line.alertLabel} · ${usedPercent} %`
               : `${usedPercent} % usado`}
           </span>
@@ -117,6 +117,7 @@ function BudgetLineCard({ line }: { line: BudgetLineView }) {
 
 function BudgetAlertBanner({ line }: { line: BudgetLineView }) {
   const isExceeded = line.alertState === "excedido";
+  const isCritical = isExceeded || line.alertState === "alerta_100";
   const percent = line.usagePercent ?? (line.spent > 0 ? 100 : 0);
   const title = isExceeded
     ? `Presupuesto excedido · ${line.categoryName}`
@@ -124,15 +125,20 @@ function BudgetAlertBanner({ line }: { line: BudgetLineView }) {
   const detail = isExceeded
     ? `Lleva ${percent} % del presupuesto (${formatCop(line.spent)} de ${formatCop(line.available)}). Supera el disponible por ${formatCop(Math.max(0, line.spent - line.available))}.`
     : `Lleva ${percent} % del presupuesto (${formatCop(line.spent)} de ${formatCop(line.available)}). Quedan ${formatCop(Math.max(0, line.remaining))}.`;
+  const BannerIcon = isCritical ? CircleAlert : BellRing;
 
   return (
     <article
-      role="status"
-      className="flex items-start gap-3 rounded-xl bg-card-accent p-5 text-card-accent-fg"
+      role={isCritical ? "alert" : "status"}
+      className={`flex items-start gap-3 rounded-xl border p-5 ${
+        isCritical
+          ? "border-alert-border bg-alert text-alert-fg"
+          : "border-status-border bg-status text-status-fg"
+      }`}
     >
-      <TriangleAlert className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+      <BannerIcon className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
       <div className="flex min-w-0 flex-col gap-1">
-        <span className="text-label">{title}</span>
+        <span className="text-label font-medium">{title}</span>
         <p className="text-body-md text-pretty tabular-nums">{detail}</p>
       </div>
     </article>

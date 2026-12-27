@@ -1,12 +1,9 @@
 import Link from "next/link";
 import {
-  BookOpen,
-  Calendar,
   CheckCircle2,
   Circle,
   Clock,
   MinusCircle,
-  Repeat,
   XCircle,
 } from "lucide-react";
 
@@ -48,16 +45,11 @@ export function OccurrenceCard({
   const assigneeNames =
     occurrence.assignees.map((item) => item.displayName).join(", ") ||
     "Sin responsable";
-  const KindIcon = isStudy
-    ? BookOpen
-    : occurrence.kind === "fija"
-      ? Repeat
-      : Calendar;
 
   const surfaceClass =
     occurrence.kind === "fija"
       ? "bg-occurrence-fixed border border-occurrence-fixed-border"
-      : "bg-occurrence-variable border border-occurrence-variable-border";
+      : "bg-occurrence-variable border border-occurrence-variable-border border-l-2 border-l-occurrence-variable-accent";
 
   return (
     <Link
@@ -79,19 +71,10 @@ export function OccurrenceCard({
         </span>
       </div>
 
-      <div className="flex shrink-0 flex-col items-end gap-1">
-        <span className="inline-flex items-center gap-1 rounded-full bg-surface px-2.5 py-0.5 text-label text-on-surface">
-          <StatusIcon className="size-3.5 shrink-0" aria-hidden="true" />
-          <span className="text-label">{statusLabel}</span>
-        </span>
-        <span
-          className="inline-flex items-center gap-1 text-label text-on-surface-variant"
-          aria-label={isStudy ? "Sesión de Estudio bíblico" : `Actividad ${kindLabel.toLowerCase()}`}
-        >
-          <KindIcon className="size-3.5 shrink-0" aria-hidden="true" />
-          <span className="sr-only">{kindLabel}</span>
-        </span>
-      </div>
+      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-surface px-2.5 py-0.5 text-label text-on-surface">
+        <StatusIcon className="size-3.5 shrink-0" aria-hidden="true" />
+        <span className="text-label">{statusLabel}</span>
+      </span>
     </Link>
   );
 }

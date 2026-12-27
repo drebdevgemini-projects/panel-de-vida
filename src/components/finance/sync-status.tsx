@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import {
   CircleAlert,
   CloudOff,
@@ -28,6 +29,12 @@ const OPERATION_LABELS: Record<FinanceOfflineOperationName, string> = {
   void_movement: "Anular movimiento",
 };
 
+const STATUS_NOTICE_CLASS =
+  "flex items-start gap-2 rounded-md border border-status-border bg-status px-4 py-3 text-label text-status-fg";
+
+const ALERT_NOTICE_CLASS =
+  "flex items-start gap-2 rounded-md border border-alert-border bg-alert px-4 py-3 text-label text-alert-fg";
+
 export function SyncStatus() {
   const {
     online,
@@ -39,6 +46,7 @@ export function SyncStatus() {
     syncMessage,
     discardRejected,
   } = useFinanceOffline();
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
 
   const rejected = operations.filter(
     (operation) => operation.status === "rechazado",
@@ -56,17 +64,18 @@ export function SyncStatus() {
     return null;
   }
 
+  function handleDiscard(clientMutationId: string) {
+    setConfirmingId(null);
+    void discardRejected(clientMutationId);
+  }
+
   return (
     <section
       aria-label="Estado de sincronización de Finanzas"
       className="mx-auto flex w-full max-w-md flex-col gap-2 px-5 pt-2"
     >
       {!online ? (
-        <div
-          role="status"
-          aria-live="polite"
-          className="flex items-start gap-2 rounded-md bg-finance-pending px-4 py-3 text-label text-finance-pending-fg"
-        >
+        <div role="status" aria-live="polite" className={STATUS_NOTICE_CLASS}>
           <WifiOff className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           <p className="text-pretty">
             Sin conexión. Puedes consultar las vistas abiertas y registrar
@@ -77,11 +86,7 @@ export function SyncStatus() {
       ) : null}
 
       {pendingCount > 0 ? (
-        <div
-          role="status"
-          aria-live="polite"
-          className="flex items-start gap-2 rounded-md bg-finance-pending px-4 py-3 text-label text-finance-pending-fg"
-        >
+        <div role="status" aria-live="polite" className={STATUS_NOTICE_CLASS}>
           {syncing ? (
             <RefreshCw
               className="mt-0.5 size-4 shrink-0 animate-spin"
@@ -102,17 +107,14 @@ export function SyncStatus() {
         <p
           role="status"
           aria-live="polite"
-          className="rounded-md bg-surface-fog px-4 py-2 text-label text-pretty text-on-surface"
+          className="rounded-md border border-outline bg-surface-fog px-4 py-2 text-label text-pretty text-on-surface"
         >
           {syncMessage}
         </p>
       ) : null}
 
       {sessionPausedMessage ? (
-        <div
-          role="alert"
-          className="flex items-start gap-2 rounded-md border border-outline bg-surface-fog px-4 py-3 text-label text-destructive"
-        >
+        <div role="alert" className={ALERT_NOTICE_CLASS}>
           <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           <p className="text-pretty">
             {sessionPausedMessage} Tus cambios pendientes se conservan en este
@@ -124,9 +126,9 @@ export function SyncStatus() {
       {rejected.length > 0 ? (
         <div
           role="alert"
-          className="flex flex-col gap-3 rounded-md border border-outline bg-surface-fog p-4"
+          className="flex flex-col gap-3 rounded-md border border-alert-border bg-alert p-4"
         >
-          <div className="flex items-start gap-2 text-label text-destructive">
+          <div className="flex items-start gap-2 text-label text-alert-fg">
             <CircleAlert
               className="mt-0.5 size-4 shrink-0"
               aria-hidden="true"
@@ -141,25 +143,57 @@ export function SyncStatus() {
             {rejected.map((operation) => (
               <li
                 key={operation.clientMutationId}
-                className="flex flex-col gap-2 rounded-md bg-surface p-3"
+                className="flex flex-col gap-2 rounded-md border border-outline bg-surface p-3"
               >
                 <div className="flex flex-col gap-0.5">
                   <span className="text-body-md text-on-surface">
                     {OPERATION_LABELS[operation.operation]}
                   </span>
-                  <span className="text-label text-pretty text-destructive">
+                  <span className="text-label text-pretty text-alert-fg">
                     Rechazado:{" "}
                     {operation.errorMessage ?? "El servidor rechazó el cambio."}
                   </span>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => void discardRejected(operation.clientMutationId)}
-                  className="inline-flex min-h-11 w-fit items-center justify-center gap-1.5 rounded-full bg-finance-rejected px-4 text-label text-finance-rejected-fg transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                >
-                  <Trash2 className="size-4 shrink-0" aria-hidden="true" />
-                  <span className="text-label">Descartar</span>
-                </button>
+                {confirmingId === operation.clientMutationId ? (
+                  <div className="flex flex-col gap-2 rounded-md border border-alert-border bg-alert p-3">
+                    <p className="text-label font-medium text-pretty text-alert-fg">
+                      ¿Descartar este cambio?
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleDiscard(operation.clientMutationId)
+                        }
+                        className="inline-flex min-h-11 w-fit items-center justify-center gap-1.5 rounded-full bg-alert-emphasis px-4 text-label text-alert-emphasis-fg transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                      >
+                        <Trash2
+                          className="size-4 shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span className="text-label">Sí, descartar</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmingId(null)}
+                        className="inline-flex min-h-11 w-fit items-center justify-center rounded-full border border-outline bg-surface px-4 text-label text-on-surface transition-colors hover:bg-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                      >
+                        <span className="text-label">Cancelar</span>
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setConfirmingId(operation.clientMutationId)
+                    }
+                    className="inline-flex min-h-11 w-fit items-center justify-center gap-1.5 rounded-full bg-alert-emphasis px-4 text-label text-alert-emphasis-fg transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  >
+                    <Trash2 className="size-4 shrink-0" aria-hidden="true" />
+                    <span className="text-label">Descartar</span>
+                  </button>
+                )}
               </li>
             ))}
           </ul>

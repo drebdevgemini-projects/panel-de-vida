@@ -54,7 +54,7 @@ function LineBadge({
 }) {
   if (excess > 0) {
     return (
-      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-finance-alert-100 px-2.5 py-1 text-label text-finance-alert-100-fg">
+      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-alert-emphasis px-2.5 py-1 text-label text-alert-emphasis-fg">
         <TriangleAlert className="size-3.5 shrink-0" aria-hidden="true" />
         <span className="text-label">Exceso</span>
       </span>
@@ -127,7 +127,7 @@ function ClosureLines({
               </div>
             ) : null}
             {line.excess > 0 ? (
-              <div className="flex items-start gap-2 rounded-md bg-finance-alert-100 px-3 py-2 text-label text-finance-alert-100-fg">
+              <div className="flex items-start gap-2 rounded-md border border-alert-border bg-alert px-3 py-2 text-label text-alert-fg">
                 <TriangleAlert
                   className="mt-0.5 size-4 shrink-0"
                   aria-hidden="true"

@@ -55,14 +55,17 @@ async function AjustesContent() {
   return (
     <div className="flex flex-1 flex-col gap-6">
       <section aria-labelledby="perfil-titulo" className="flex flex-col gap-3">
-        <h2 id="perfil-titulo" className="text-heading-sm text-on-surface">
+        <h2
+          id="perfil-titulo"
+          className="text-body-lg font-medium text-on-surface"
+        >
           Perfil
         </h2>
         <article className="flex flex-col gap-4 rounded-xl border border-outline bg-surface p-5">
           <div className="flex items-center gap-3">
             <span
               aria-hidden="true"
-              className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-body-lg font-medium text-on-primary"
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-variant text-label font-medium text-on-surface"
             >
               {getInitial(profile.display_name)}
             </span>
@@ -96,7 +99,10 @@ async function AjustesContent() {
       <PwaInstallCard />
 
       <section aria-labelledby="clave-titulo" className="flex flex-col gap-3">
-        <h2 id="clave-titulo" className="text-heading-sm text-on-surface">
+        <h2
+          id="clave-titulo"
+          className="text-body-lg font-medium text-on-surface"
+        >
           Contraseña
         </h2>
         <div className="flex flex-col gap-4 rounded-xl bg-card-neutral p-5">

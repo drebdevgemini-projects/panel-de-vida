@@ -175,15 +175,19 @@ export function RecentMovements({
               ...(categoryName ? [categoryName] : []),
             ];
 
-            return (
-              <li
-                key={movement.id}
-                className={`flex items-center gap-3 rounded-xl p-4 ${
-                  isVoided
-                    ? "bg-finance-voided text-finance-voided-fg"
-                    : "bg-card-neutral"
-                }`}
-              >
+            const canOpenMovement =
+              canEdit && isOpen && !isVoided && !movement.pending;
+            const rowClassName = `flex min-h-11 items-center gap-3 rounded-xl p-4 ${
+              isVoided
+                ? "bg-finance-voided text-finance-voided-fg"
+                : "bg-card-neutral"
+            } ${
+              canOpenMovement
+                ? "transition-colors hover:bg-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                : ""
+            }`;
+            const rowContent = (
+              <>
                 <span
                   aria-hidden="true"
                   className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-surface text-on-surface"
@@ -224,6 +228,22 @@ export function RecentMovements({
                     </span>
                   ) : null}
                 </div>
+              </>
+            );
+
+            return (
+              <li key={movement.id}>
+                {canOpenMovement ? (
+                  <Link
+                    href={`/finanzas/movimientos/${movement.id}/editar?mes=${encodeURIComponent(monthKey)}`}
+                    prefetch={false}
+                    className={rowClassName}
+                  >
+                    {rowContent}
+                  </Link>
+                ) : (
+                  <div className={rowClassName}>{rowContent}</div>
+                )}
               </li>
             );
           })}

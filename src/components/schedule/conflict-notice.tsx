@@ -3,8 +3,8 @@ import { TriangleAlert } from "lucide-react";
 import type { ScheduleConflict } from "@/lib/schedule/conflicts";
 
 /**
- * Única tarjeta de acento durazno (`bg-card-accent`) de la vista para
- * informar cruces de horario sin bloquear la edición (RF-31).
+ * Aviso preventivo (`status`) de la vista para informar cruces de horario
+ * sin bloquear la edición (RF-31).
  */
 export function ConflictNotice({
   conflicts,
@@ -25,7 +25,7 @@ export function ConflictNotice({
 
   return (
     <section aria-label="Aviso de cruces de horario">
-      <article className="flex items-start gap-3 rounded-xl bg-card-accent p-4 text-card-accent-fg">
+      <article className="flex items-start gap-3 rounded-xl border border-status-border bg-status p-4 text-status-fg">
         <TriangleAlert
           className="mt-0.5 size-5 shrink-0"
           aria-hidden="true"
