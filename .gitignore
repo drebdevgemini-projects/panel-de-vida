@@ -36,6 +36,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# installed agent skills (restored via skills-lock.json)
+.agents/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

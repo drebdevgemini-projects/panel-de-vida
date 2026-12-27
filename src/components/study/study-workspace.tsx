@@ -7,6 +7,7 @@ import {
   ChevronLeft,
   ChevronRight,
   CircleAlert,
+  CircleCheck,
   Plus,
   Search,
 } from "lucide-react";
@@ -71,6 +72,7 @@ type StudyWorkspaceProps = {
   currentMonthKey: string;
   initialTab: StudyTab;
   aviso: string | null;
+  avisoTone?: "info" | "success";
 };
 
 export function StudyWorkspace({
@@ -82,6 +84,7 @@ export function StudyWorkspace({
   currentMonthKey,
   initialTab,
   aviso,
+  avisoTone = "info",
 }: StudyWorkspaceProps) {
   const [activeTab, setActiveTab] = useState<StudyTab>(initialTab);
 
@@ -90,9 +93,14 @@ export function StudyWorkspace({
       {aviso ? (
         <div
           role="status"
+          aria-live="polite"
           className="flex items-start gap-2 rounded-md border border-outline bg-surface px-4 py-3 text-label text-on-surface"
         >
-          <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          {avisoTone === "success" ? (
+            <CircleCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          ) : (
+            <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          )}
           <p className="text-pretty">{aviso}</p>
         </div>
       ) : null}
@@ -325,6 +333,7 @@ function NextStudyCard({
         {formatStudyDateTime(
           nextSession.scheduledDate,
           nextSession.scheduledTime,
+          nextSession.scheduledEndTime,
         )}
       </span>
       <h2
@@ -364,7 +373,11 @@ function SessionSummaryLink({ session }: { session: StudySessionSummary }) {
       className={CARD_LINK_CLASS}
     >
       <span className="text-label tabular-nums text-on-surface-variant">
-        {formatStudyDateTime(session.scheduledDate, session.scheduledTime)}
+        {formatStudyDateTime(
+          session.scheduledDate,
+          session.scheduledTime,
+          session.scheduledEndTime,
+        )}
       </span>
       <span className="text-body-lg text-pretty text-on-surface">
         {session.topicTitle}
@@ -437,7 +450,11 @@ function PlanWeekCard({
       {session ? (
         <div className="flex flex-col gap-2 border-t border-outline pt-3">
           <p className="text-label tabular-nums text-on-surface-variant">
-            {formatStudyDateTime(session.scheduledDate, session.scheduledTime)}
+            {formatStudyDateTime(
+              session.scheduledDate,
+              session.scheduledTime,
+              session.scheduledEndTime,
+            )}
           </p>
           <p className="text-body-md text-pretty text-on-surface">
             {session.topicTitle}
@@ -672,6 +689,7 @@ function TopicCard({ topic }: { topic: StudyTopicCard }) {
     detail = formatStudyDateTime(
       topic.session.scheduledDate,
       topic.session.scheduledTime,
+      topic.session.scheduledEndTime,
     );
   } else if (topic.status === "abordado" && topic.archivedAt) {
     detail = `Archivado el ${formatBogotaDateFromTimestamp(topic.archivedAt)}`;
@@ -755,6 +773,7 @@ function HistorialPanel({ dashboard }: { dashboard: StudyDashboard }) {
                       {formatStudyDateTime(
                         session.scheduledDate,
                         session.scheduledTime,
+                        session.scheduledEndTime,
                       )}
                     </span>
                     <span className="shrink-0 rounded-full border border-outline bg-surface px-2.5 py-1 text-label text-on-surface-variant">

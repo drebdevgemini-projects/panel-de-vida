@@ -85,11 +85,27 @@ describe("formulario de actividad (RF-32 y RF-33)", () => {
       assert.equal(minimal.data.scheduledDate, null);
     }
 
-    const numeric = parseForm({ weekdays: [2], durationMinutes: 60, notes: "   " });
+    const numeric = parseForm({
+      weekdays: [2],
+      time: "09:00",
+      durationMinutes: 150,
+      notes: "   ",
+    });
     assert.equal(numeric.success, true);
     if (numeric.success) {
-      assert.equal(numeric.data.durationMinutes, 60);
+      assert.equal(numeric.data.durationMinutes, 150);
       assert.equal(numeric.data.notes, null);
+    }
+
+    const withEndTime = parseForm({
+      weekdays: [4],
+      time: "08:30",
+      endTime: "11:15",
+    });
+    assert.equal(withEndTime.success, true);
+    if (withEndTime.success) {
+      assert.equal(withEndTime.data.time, "08:30:00");
+      assert.equal(withEndTime.data.durationMinutes, 165);
     }
   });
 
@@ -212,7 +228,7 @@ describe("formulario de actividad (RF-32 y RF-33)", () => {
     assert.equal(leapDate.success, true);
   });
 
-  it("rechaza hora, duración y notas inválidas", () => {
+  it("rechaza hora de inicio, hora de fin, duración y notas inválidas", () => {
     for (const time of ["25:00", "8:30", "08:60", "abc"]) {
       const result = parseForm({ time });
       assert.equal(result.success, false, `hora ${time}`);
@@ -224,20 +240,48 @@ describe("formulario de actividad (RF-32 y RF-33)", () => {
       }
     }
 
-    for (const duration of ["45", 10, "abc"]) {
-      const result = parseForm({ durationMinutes: duration });
-      assert.equal(result.success, false, `duración ${duration}`);
+    for (const endTime of ["25:00", "9:00", "08:60", "abc"]) {
+      const result = parseForm({ time: "08:00", endTime });
+      assert.equal(result.success, false, `hora fin ${endTime}`);
       if (!result.success) {
         assert.equal(
-          getScheduleFieldErrors(result.error).durationMinutes,
-          "La duración debe ser 15, 20, 30 o 60 minutos.",
+          getScheduleFieldErrors(result.error).endTime,
+          "La hora de fin debe tener el formato HH:MM.",
         );
       }
     }
 
-    for (const duration of [15, 20, 30, 60, "15", "20", "30", "60"]) {
-      assert.equal(parseForm({ durationMinutes: duration }).success, true);
+    const endWithoutStart = parseForm({ time: "", endTime: "10:00" });
+    assert.equal(endWithoutStart.success, false);
+    if (!endWithoutStart.success) {
+      assert.equal(
+        getScheduleFieldErrors(endWithoutStart.error).endTime,
+        "Indica primero la hora de inicio.",
+      );
     }
+
+    for (const endTime of ["08:00", "07:59"]) {
+      const result = parseForm({ time: "08:00", endTime });
+      assert.equal(result.success, false, `rango inválido ${endTime}`);
+      if (!result.success) {
+        assert.equal(
+          getScheduleFieldErrors(result.error).endTime,
+          "La hora de fin debe ser posterior a la hora de inicio.",
+        );
+      }
+    }
+
+    for (const duration of [15, 45, 90, 180, "120"]) {
+      assert.equal(
+        parseForm({ time: "08:00", durationMinutes: duration }).success,
+        true,
+      );
+    }
+
+    assert.equal(
+      parseForm({ time: "23:00", durationMinutes: 90 }).success,
+      false,
+    );
 
     const longNotes = parseForm({ notes: "n".repeat(2001) });
     assert.equal(longNotes.success, false);

@@ -262,11 +262,18 @@ export function formatBogotaDateFromTimestamp(timestamp: string): string {
 export function formatStudyDateTime(
   dateIso: string,
   time?: string | null,
+  endTime?: string | null,
 ): string {
   const dateLabel = formatDateShort(dateIso);
-  const timeLabel = formatTimeLabel(time);
+  const startLabel = formatTimeLabel(time);
+  const endLabel = startLabel ? formatTimeLabel(endTime) : "";
   if (!dateLabel) {
     return "";
   }
-  return timeLabel ? `${dateLabel} · ${timeLabel}` : dateLabel;
+  if (!startLabel) {
+    return dateLabel;
+  }
+  return endLabel
+    ? `${dateLabel} · ${startLabel} – ${endLabel}`
+    : `${dateLabel} · ${startLabel}`;
 }

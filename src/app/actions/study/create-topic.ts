@@ -78,16 +78,6 @@ export async function createTopicAction(
         code: mapped.code,
       };
     }
-
-    revalidatePath("/estudio");
-    revalidatePath("/hoy");
-
-    return {
-      status: "success",
-      message: "Tema guardado en la biblioteca.",
-      fieldErrors: {},
-      topicId: data.id as string,
-    };
   } catch {
     return {
       status: "error",
@@ -96,4 +86,14 @@ export async function createTopicAction(
       code: "server",
     };
   }
+
+  try {
+    revalidatePath("/estudio");
+    revalidatePath("/estudio/temas/nuevo");
+    revalidatePath("/hoy");
+  } catch {
+    // La siguiente navegación obtendrá los datos frescos.
+  }
+
+  redirect("/estudio?tab=biblioteca&aviso=tema-creado");
 }

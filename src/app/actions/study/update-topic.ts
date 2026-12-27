@@ -170,6 +170,9 @@ export async function updateTopicAction(
 
   revalidatePath("/estudio");
   revalidatePath(`/estudio/temas/${topicId}`);
+  revalidatePath("/horario");
+  revalidatePath("/horario/pendientes");
+  revalidatePath("/hoy");
 
   return {
     status: "success",

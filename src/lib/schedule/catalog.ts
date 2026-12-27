@@ -64,10 +64,18 @@ export const DURATION_OPTIONS: ReadonlyArray<{
 ];
 
 export function getDurationLabel(minutes: number | null): string {
-  if (minutes === null) {
-    return "Sin duración";
+  if (minutes === null || minutes <= 0) {
+    return "Sin hora de fin";
   }
-  return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  const remaining = minutes % 60;
+  if (hours === 0) {
+    return `${remaining} min`;
+  }
+  if (remaining === 0) {
+    return `${hours} h`;
+  }
+  return `${hours} h ${remaining} min`;
 }
 
 export const OCCURRENCE_STATUSES = [

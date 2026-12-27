@@ -383,6 +383,77 @@ export function toTimeInputValue(time: string | null | undefined): string {
   return match ? `${match[1]}:${match[2]}` : "";
 }
 
+/** Convierte minutos del día (`0`–`1439`) a `HH:MM`. */
+export function minutesToTimeInputValue(totalMinutes: number): string {
+  if (
+    !Number.isInteger(totalMinutes) ||
+    totalMinutes < 0 ||
+    totalMinutes > 1439
+  ) {
+    return "";
+  }
+  const hours = String(Math.floor(totalMinutes / 60)).padStart(2, "0");
+  const minutes = String(totalMinutes % 60).padStart(2, "0");
+  return `${hours}:${minutes}`;
+}
+
+/** Deriva la hora de fin `HH:MM` desde hora de inicio y duración en minutos. */
+export function deriveEndTimeInputValue(
+  startTime: string | null | undefined,
+  durationMinutes: number | null | undefined,
+): string {
+  const normalizedStart = toTimeInputValue(startTime);
+  if (!normalizedStart || !durationMinutes || durationMinutes <= 0) {
+    return "";
+  }
+  const [h, m] = normalizedStart.split(":").map(Number);
+  if (h === undefined || m === undefined) {
+    return "";
+  }
+  return minutesToTimeInputValue(h * 60 + m + durationMinutes);
+}
+
+/** Calcula la duración en minutos entre `startTime` y `endTime` (`HH:MM`). */
+export function computeDurationMinutesFromRange(
+  startTime: string | null | undefined,
+  endTime: string | null | undefined,
+): number | null {
+  const start = toTimeInputValue(startTime);
+  const end = toTimeInputValue(endTime);
+  if (!start || !end) {
+    return null;
+  }
+  const [sh, sm] = start.split(":").map(Number);
+  const [eh, em] = end.split(":").map(Number);
+  if (
+    sh === undefined ||
+    sm === undefined ||
+    eh === undefined ||
+    em === undefined
+  ) {
+    return null;
+  }
+  const diff = eh * 60 + em - (sh * 60 + sm);
+  return diff > 0 ? diff : null;
+}
+
 export function getTimeInputLabel(time: string | null | undefined): string {
   return time ? formatTimeLabel(time) : "Sin hora";
+}
+
+/** Etiqueta de hora o rango (`8:00 a. m. – 10:30 a. m.`, `8:00 a. m.` o `Sin hora`). */
+export function formatTimeRangeLabel(
+  startTime: string | null | undefined,
+  durationMinutes?: number | null,
+): string {
+  const startLabel = formatTimeLabel(startTime);
+  if (!startLabel) {
+    return "Sin hora";
+  }
+  if (!durationMinutes || durationMinutes <= 0) {
+    return startLabel;
+  }
+  const endInput = deriveEndTimeInputValue(startTime, durationMinutes);
+  const endLabel = formatTimeLabel(endInput);
+  return endLabel ? `${startLabel} – ${endLabel}` : startLabel;
 }

@@ -6,14 +6,18 @@ import { CircleAlert, LoaderCircle } from "lucide-react";
 
 import { createScheduleActivityAction } from "@/app/actions/schedule/create-activity";
 import { updateScheduleActivityAction } from "@/app/actions/schedule/update-activity";
+import { useCreateFormResetKey } from "@/lib/app/use-reset-on-revisit";
 import {
-  DURATION_OPTIONS,
   SCHEDULE_WEEKDAYS,
+  getDurationLabel,
   getWeekdayShortLabel,
   type ScheduleActivityKind,
 } from "@/lib/schedule/catalog";
 import type { ActivityFormContext } from "@/lib/schedule/data";
-import { formatDateShort } from "@/lib/schedule/dates";
+import {
+  computeDurationMinutesFromRange,
+  formatDateShort,
+} from "@/lib/schedule/dates";
 import { withOfflineActivityFormAction } from "@/lib/schedule/offline-action";
 import { INITIAL_ACTIVITY_FORM_STATE } from "@/lib/schedule/state";
 import { previewDraftConflicts } from "@/lib/schedule/views";
@@ -23,11 +27,24 @@ import {
   scheduleFieldErrorClassName,
   scheduleInputClassName,
   scheduleLabelClassName,
-  scheduleSelectClassName,
   scheduleTextareaClassName,
 } from "./form-styles";
 
-export function ActivityForm({
+export function ActivityForm(props: {
+  mode: "create" | "edit";
+  context: ActivityFormContext;
+  cancelHref: string;
+}) {
+  const { formKey } = useCreateFormResetKey(props.mode === "create");
+  return (
+    <ActivityFormInner
+      key={`${props.mode}:${props.context.initialValues?.activityId ?? "new"}:${formKey}`}
+      {...props}
+    />
+  );
+}
+
+function ActivityFormInner({
   mode,
   context,
   cancelHref,
@@ -62,9 +79,7 @@ export function ActivityForm({
   );
   const [noDate, setNoDate] = useState<boolean>(initial?.noDate ?? false);
   const [time, setTime] = useState(initial?.time ?? "");
-  const [durationValue, setDurationValue] = useState<string>(
-    initial?.durationMinutes != null ? String(initial.durationMinutes) : "",
-  );
+  const [endTime, setEndTime] = useState(initial?.endTime ?? "");
   const [assigneeIds, setAssigneeIds] = useState<string[]>(
     initial?.assigneeIds ??
       (context.assignableProfiles.length === 1
@@ -128,6 +143,24 @@ export function ActivityForm({
       );
   }, [assigneeIds, context.assignableProfiles]);
 
+  const computedDurationMinutes = useMemo(
+    () => computeDurationMinutesFromRange(time, endTime),
+    [time, endTime],
+  );
+
+  const timeRangeClientHint = useMemo(() => {
+    if (!endTime) {
+      return null;
+    }
+    if (!time) {
+      return "Indica también la hora de inicio.";
+    }
+    if (computedDurationMinutes === null) {
+      return "La hora de fin debe ser posterior a la hora de inicio.";
+    }
+    return `Duración: ${getDurationLabel(computedDurationMinutes)}`;
+  }, [time, endTime, computedDurationMinutes]);
+
   const draftConflicts = useMemo(
     () =>
       previewDraftConflicts({
@@ -138,7 +171,7 @@ export function ActivityForm({
           scheduledDate,
           noDate,
           time,
-          durationMinutes: durationValue ? Number(durationValue) : null,
+          durationMinutes: computedDurationMinutes,
           assignees: selectedAssigneesForPreview,
         },
         weekMondayIso: context.currentWeekMondayIso,
@@ -154,7 +187,7 @@ export function ActivityForm({
       scheduledDate,
       noDate,
       time,
-      durationValue,
+      computedDurationMinutes,
       selectedAssigneesForPreview,
       context.currentWeekMondayIso,
       context.effectiveFixedEditDate,
@@ -393,60 +426,91 @@ export function ActivityForm({
         </section>
       )}
 
-      <div className="grid grid-cols-2 gap-3">
-        <div className="flex flex-col gap-2">
-          <label htmlFor="schedule-time" className={scheduleLabelClassName}>
-            Hora opcional
-          </label>
-          <input
-            id="schedule-time"
-            name="time"
-            type="time"
-            value={time}
-            onChange={(event) => setTime(event.target.value)}
-            disabled={isPending}
-            aria-invalid={Boolean(state.fieldErrors.time)}
-            className={`${scheduleInputClassName} tabular-nums`}
-          />
-          {state.fieldErrors.time ? (
-            <p className={scheduleFieldErrorClassName}>
-              {state.fieldErrors.time}
-            </p>
-          ) : null}
-        </div>
+      <div className="flex flex-col gap-2">
+        <div className="grid grid-cols-2 gap-3">
+          <div className="flex flex-col gap-2">
+            <label htmlFor="schedule-time" className={scheduleLabelClassName}>
+              Hora de inicio (opcional)
+            </label>
+            <input
+              id="schedule-time"
+              name="time"
+              type="time"
+              value={time}
+              onChange={(event) => {
+                const nextTime = event.target.value;
+                setTime(nextTime);
+                if (!nextTime) {
+                  setEndTime("");
+                }
+              }}
+              disabled={isPending}
+              aria-invalid={Boolean(state.fieldErrors.time)}
+              aria-describedby={
+                state.fieldErrors.time ? "schedule-time-error" : undefined
+              }
+              className={`${scheduleInputClassName} tabular-nums`}
+            />
+            {state.fieldErrors.time ? (
+              <p
+                id="schedule-time-error"
+                role="alert"
+                className={scheduleFieldErrorClassName}
+              >
+                {state.fieldErrors.time}
+              </p>
+            ) : null}
+          </div>
 
-        <div className="flex flex-col gap-2">
-          <label
-            htmlFor="schedule-duration"
-            className={scheduleLabelClassName}
-          >
-            Duración
-          </label>
-          <select
-            id="schedule-duration"
-            name="durationMinutes"
-            value={durationValue}
-            onChange={(event) => setDurationValue(event.target.value)}
-            disabled={isPending}
-            aria-invalid={Boolean(state.fieldErrors.durationMinutes)}
-            className={`${scheduleSelectClassName} tabular-nums`}
-          >
-            {DURATION_OPTIONS.map((option) => {
-              const optionVal =
-                option.value === null ? "" : String(option.value);
-              return (
-                <option key={option.label} value={optionVal}>
-                  {option.label}
-                </option>
-              );
-            })}
-          </select>
-          {state.fieldErrors.durationMinutes ? (
-            <p className={scheduleFieldErrorClassName}>
-              {state.fieldErrors.durationMinutes}
-            </p>
-          ) : null}
+          <div className="flex flex-col gap-2">
+            <label
+              htmlFor="schedule-end-time"
+              className={scheduleLabelClassName}
+            >
+              Hora de fin (opcional)
+            </label>
+            <input
+              id="schedule-end-time"
+              name="endTime"
+              type="time"
+              min={time || undefined}
+              value={endTime}
+              onChange={(event) => setEndTime(event.target.value)}
+              disabled={isPending || !time}
+              aria-invalid={Boolean(
+                state.fieldErrors.endTime ?? state.fieldErrors.durationMinutes,
+              )}
+              aria-describedby={
+                state.fieldErrors.endTime || state.fieldErrors.durationMinutes
+                  ? "schedule-end-time-error"
+                  : undefined
+              }
+              className={`${scheduleInputClassName} tabular-nums disabled:opacity-60`}
+            />
+            {state.fieldErrors.endTime || state.fieldErrors.durationMinutes ? (
+              <p
+                id="schedule-end-time-error"
+                role="alert"
+                className={scheduleFieldErrorClassName}
+              >
+                {state.fieldErrors.endTime ?? state.fieldErrors.durationMinutes}
+              </p>
+            ) : null}
+          </div>
         </div>
+        {timeRangeClientHint &&
+        !state.fieldErrors.endTime &&
+        !state.fieldErrors.durationMinutes ? (
+          <p
+            className={`text-label tabular-nums ${
+              computedDurationMinutes === null
+                ? "text-destructive"
+                : "text-on-surface-variant"
+            }`}
+          >
+            {timeRangeClientHint}
+          </p>
+        ) : null}
       </div>
 
       <fieldset className="flex flex-col gap-2">

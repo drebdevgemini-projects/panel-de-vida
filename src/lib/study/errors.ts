@@ -60,3 +60,9 @@ export const MENSAJE_SEMANA_YA_ARMADA =
 
 export const MENSAJE_SESION_SEMANA_DISTINTA =
   "La sesión no pertenece a esa semana del plan.";
+
+export const MENSAJE_HORA_FIN_SIN_INICIO =
+  "Indica primero la hora de inicio.";
+
+export const MENSAJE_HORA_FIN_ANTERIOR =
+  "La hora de fin debe ser posterior a la hora de inicio.";

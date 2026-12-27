@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
+  BookOpen,
   Calendar,
   CheckCircle2,
   Circle,
@@ -19,7 +20,7 @@ import {
   getActivityKindLabel,
 } from "@/lib/schedule/catalog";
 import type { TodayOccurrenceItem } from "@/lib/schedule/data";
-import { getTimeInputLabel } from "@/lib/schedule/dates";
+import { formatTimeRangeLabel } from "@/lib/schedule/dates";
 import { withOfflineOccurrenceAction } from "@/lib/schedule/offline-action";
 import { INITIAL_OCCURRENCE_ACTION_STATE } from "@/lib/schedule/state";
 
@@ -27,19 +28,32 @@ const safeSetCompletedAction = withOfflineOccurrenceAction(
   setOccurrenceCompletedAction,
 );
 
-function TodayOccurrenceRow({ item }: { item: TodayOccurrenceItem }) {
+function TodayOccurrenceRow({
+  item,
+  canViewStudy,
+}: {
+  item: TodayOccurrenceItem;
+  canViewStudy: boolean;
+}) {
   const [state, formAction, isPending] = useActionState(
     safeSetCompletedAction,
     INITIAL_OCCURRENCE_ACTION_STATE,
   );
 
-  const kindLabel = getActivityKindLabel(item.kind);
-  const timeLabel = getTimeInputLabel(item.time);
+  const isStudy = item.studySessionId !== null;
+  const kindLabel = isStudy
+    ? "Estudio bíblico"
+    : getActivityKindLabel(item.kind);
+  const timeLabel = formatTimeRangeLabel(item.time, item.durationMinutes);
   const assigneesLabel =
     item.assignees.map((assignee) => assignee.displayName).join(", ") ||
     "Sin responsable";
   const statusLabel = OCCURRENCE_STATUS_LABELS[item.status];
-  const KindIcon = item.kind === "fija" ? Repeat : Calendar;
+  const KindIcon = isStudy
+    ? BookOpen
+    : item.kind === "fija"
+      ? Repeat
+      : Calendar;
 
   const canToggle = item.canMarkDone || item.canUnmarkDone;
   const nextCompleted = item.canMarkDone ? "true" : "false";
@@ -78,7 +92,20 @@ function TodayOccurrenceRow({ item }: { item: TodayOccurrenceItem }) {
           </span>
         </Link>
 
-        {canToggle ? (
+        {isStudy && item.studySessionId && canViewStudy ? (
+          <Link
+            href={`/estudio/sesion/${item.studySessionId}`}
+            prefetch={false}
+            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1 rounded-full border border-primary bg-surface px-3.5 text-label text-on-surface transition-colors hover:bg-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            {item.status === "cumplida" ? (
+              <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
+            ) : null}
+            <span className="text-label">
+              {item.status === "cumplida" ? "Abordada" : "Programa →"}
+            </span>
+          </Link>
+        ) : canToggle ? (
           <form action={formAction} aria-busy={isPending} className="shrink-0">
             <input type="hidden" name="occurrenceId" value={item.id} />
             <input type="hidden" name="activityId" value={item.activityId} />
@@ -139,8 +166,10 @@ function TodayOccurrenceRow({ item }: { item: TodayOccurrenceItem }) {
 
 export function TodayActivitiesSection({
   items,
+  canViewStudy = false,
 }: {
   items: readonly TodayOccurrenceItem[];
+  canViewStudy?: boolean;
 }) {
   return (
     <section
@@ -180,7 +209,11 @@ export function TodayActivitiesSection({
       ) : (
         <ul className="flex flex-col gap-2.5">
           {items.map((item) => (
-            <TodayOccurrenceRow key={item.id} item={item} />
+            <TodayOccurrenceRow
+              key={item.id}
+              item={item}
+              canViewStudy={canViewStudy}
+            />
           ))}
         </ul>
       )}

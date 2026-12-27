@@ -2,11 +2,11 @@ import { z } from "zod";
 
 import {
   SCHEDULE_ACTIVITY_KINDS,
-  SCHEDULE_DURATION_VALUES,
   type ScheduleActivityKind,
 } from "./catalog.ts";
 import { isValidIsoDate } from "./dates.ts";
 import { weekdaysToMask } from "./masks.ts";
+import { timeToMinutes } from "./occurrences.ts";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -101,6 +101,21 @@ const timeSchema = z.preprocess(
     .transform((value) => (value === "" ? null : normalizeTimeForDb(value))),
 );
 
+const endTimeSchema = z.preprocess(
+  (value) => {
+    if (value == null) {
+      return "";
+    }
+    return typeof value === "string" ? value.trim() : value;
+  },
+  z
+    .string({ error: "La hora de fin no es válida." })
+    .refine((value) => value === "" || TIME_INPUT_PATTERN.test(value), {
+      error: "La hora de fin debe tener el formato HH:MM.",
+    })
+    .transform((value) => (value === "" ? null : normalizeTimeForDb(value))),
+);
+
 const durationSchema = z.preprocess(
   (value) => {
     if (value == null || value === "") {
@@ -110,13 +125,18 @@ const durationSchema = z.preprocess(
   },
   z.union(
     [
-      z.literal(SCHEDULE_DURATION_VALUES[0]),
-      z.literal(SCHEDULE_DURATION_VALUES[1]),
-      z.literal(SCHEDULE_DURATION_VALUES[2]),
-      z.literal(SCHEDULE_DURATION_VALUES[3]),
+      z
+        .number({ error: "La duración no es válida." })
+        .int({ error: "La duración debe ser un número entero de minutos." })
+        .min(1, {
+          error: "La hora de fin debe ser posterior a la hora de inicio.",
+        })
+        .max(1439, {
+          error: "La actividad debe terminar dentro del mismo día.",
+        }),
       z.null(),
     ],
-    { error: "La duración debe ser 15, 20, 30 o 60 minutos." },
+    { error: "La duración no es válida." },
   ),
 );
 
@@ -190,7 +210,8 @@ export const scheduleActivityFormSchema = z
       weekdays: weekdaysSchema,
       scheduledDate: scheduledDateSchema,
       time: timeSchema,
-      durationMinutes: durationSchema,
+      endTime: endTimeSchema.optional().default(null),
+      durationMinutes: durationSchema.optional().default(null),
       notes: notesSchema,
       assigneeIds: assigneeIdsSchema,
     },
@@ -219,9 +240,49 @@ export const scheduleActivityFormSchema = z
         message: "Una actividad variable no repite días de la semana.",
       });
     }
+
+    const startMinutes = timeToMinutes(data.time);
+    const endMinutes = timeToMinutes(data.endTime);
+
+    if (data.endTime !== null) {
+      if (startMinutes === null) {
+        context.addIssue({
+          code: "custom",
+          path: ["endTime"],
+          message: "Indica primero la hora de inicio.",
+        });
+      } else if (endMinutes === null || endMinutes <= startMinutes) {
+        context.addIssue({
+          code: "custom",
+          path: ["endTime"],
+          message: "La hora de fin debe ser posterior a la hora de inicio.",
+        });
+      }
+    } else if (data.durationMinutes !== null) {
+      if (startMinutes === null) {
+        context.addIssue({
+          code: "custom",
+          path: ["endTime"],
+          message: "Indica primero la hora de inicio.",
+        });
+      } else if (startMinutes + data.durationMinutes > 1439) {
+        context.addIssue({
+          code: "custom",
+          path: ["endTime"],
+          message: "La actividad debe terminar dentro del mismo día.",
+        });
+      }
+    }
   })
   .transform((data): ScheduleActivityPayload => {
     const kind = data.kind as ScheduleActivityKind;
+    const startMinutes = timeToMinutes(data.time);
+    const endMinutes = timeToMinutes(data.endTime);
+    const computedDuration =
+      data.endTime !== null && startMinutes !== null && endMinutes !== null
+        ? endMinutes - startMinutes
+        : data.durationMinutes;
+
     return {
       kind,
       title: data.title,
@@ -231,7 +292,7 @@ export const scheduleActivityFormSchema = z
           ? data.scheduledDate
           : null,
       time: data.time,
-      durationMinutes: data.durationMinutes,
+      durationMinutes: computedDuration,
       notes: data.notes,
       assigneeIds: data.assigneeIds,
     };

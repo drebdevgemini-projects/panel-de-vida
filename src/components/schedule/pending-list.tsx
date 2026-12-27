@@ -12,7 +12,7 @@ import type {
   PendingScheduleData,
   PendingUnscheduledItem,
 } from "@/lib/schedule/data";
-import { getTimeInputLabel } from "@/lib/schedule/dates";
+import { formatTimeRangeLabel } from "@/lib/schedule/dates";
 import { withOfflineOccurrenceAction } from "@/lib/schedule/offline-action";
 import { INITIAL_OCCURRENCE_ACTION_STATE } from "@/lib/schedule/state";
 import { formatPreviousWeekSummaryText } from "@/lib/schedule/views";
@@ -45,7 +45,10 @@ function OverdueItemCard({
   const assigneesText =
     item.assignees.map((assignee) => assignee.displayName).join(", ") ||
     "Sin responsable";
-  const kindLabel = getActivityKindLabel(item.kind);
+  const isStudy = item.studySessionId !== null;
+  const kindLabel = isStudy
+    ? "Estudio bíblico"
+    : getActivityKindLabel(item.kind);
   const alreadyOnDay = item.occupiedTargetDates.includes(selectedTargetIso);
 
   return (
@@ -61,7 +64,15 @@ function OverdueItemCard({
           </span>
         </Link>
 
-        {canEditSchedule ? (
+        {isStudy && item.studySessionId ? (
+          <Link
+            href={`/estudio/sesion/${item.studySessionId}`}
+            prefetch={false}
+            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border border-primary bg-surface px-4 text-label text-on-surface transition-colors hover:bg-surface-fog focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            <span className="text-label">Ver estudio</span>
+          </Link>
+        ) : canEditSchedule ? (
           <form action={formAction} aria-busy={isPending} className="shrink-0">
             <input
               type="hidden"
@@ -123,7 +134,7 @@ function UnscheduledItemCard({
   const assigneesText =
     item.assignees.map((assignee) => assignee.displayName).join(", ") ||
     "Sin responsable";
-  const timeLabel = getTimeInputLabel(item.time);
+  const timeLabel = formatTimeRangeLabel(item.time, item.durationMinutes);
 
   return (
     <li className="flex flex-col gap-1.5">

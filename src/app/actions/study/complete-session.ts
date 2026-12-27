@@ -58,6 +58,7 @@ export async function completeSessionAction(
   try {
     const { data, error } = await admin.rpc("study_complete_session", {
       p_session_id: sessionId,
+      p_completed_by: guard.userId,
     });
 
     if (error || typeof data !== "string") {
@@ -85,6 +86,9 @@ export async function completeSessionAction(
     if (topicId) {
       revalidatePath(`/estudio/temas/${topicId}`);
     }
+    revalidatePath("/horario");
+    revalidatePath("/horario/pendientes");
+    revalidatePath("/hoy");
   } catch {
     // La vista se refresca en la siguiente navegación.
   }

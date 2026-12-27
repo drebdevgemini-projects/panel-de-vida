@@ -12,12 +12,23 @@
 
   html {
     @apply bg-background font-sans text-foreground antialiased;
+    color-scheme: light;
+    caret-color: var(--primary);
     -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
   }
 
   body {
     @apply bg-background font-sans text-foreground;
+  }
+
+  ::selection {
+    background-color: var(--accent);
+    color: var(--on-accent);
+  }
+
+  a {
+    text-underline-offset: 0.2em;
   }
 }
 

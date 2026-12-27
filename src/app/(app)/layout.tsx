@@ -48,7 +48,19 @@ async function AuthenticatedShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-surface">
-      <header className="flex items-center justify-between gap-3 px-5 pt-5 pb-3">
+      <a
+        href="#contenido-principal"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-full focus:bg-primary focus:px-4 focus:text-label focus:text-on-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary"
+      >
+        Saltar al contenido principal
+      </a>
+
+      <header
+        className="flex items-center justify-between gap-3 px-5 pb-3"
+        style={{
+          paddingTop: "max(1.25rem, calc(env(safe-area-inset-top) + 0.5rem))",
+        }}
+      >
         <span className="text-label text-on-surface-variant">
           Panel familiar
         </span>
@@ -63,7 +75,15 @@ async function AuthenticatedShell({ children }: { children: ReactNode }) {
         </span>
       </header>
 
-      <div className="flex flex-1 flex-col pb-24">{children}</div>
+      <div
+        id="contenido-principal"
+        className="flex flex-1 flex-col"
+        style={{
+          paddingBottom: "calc(6rem + env(safe-area-inset-bottom))",
+        }}
+      >
+        {children}
+      </div>
 
       <BottomNav items={navItems} />
     </div>

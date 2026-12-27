@@ -204,6 +204,7 @@ async function TemaDetalleContent({
               {formatStudyDateTime(
                 session.scheduledDate,
                 session.scheduledTime,
+                session.scheduledEndTime,
               )}
             </p>
             <p className="text-label text-pretty">

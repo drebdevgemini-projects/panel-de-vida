@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
-import { ArrowRight, Smartphone } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 import { LogoutForm } from "@/components/app/logout-form";
 import { SettingsPasswordForm } from "@/components/app/settings-password-form";
+import { PwaInstallCard } from "@/components/pwa/pwa-install-card";
 import { getPanelContext } from "@/lib/app/panel-context";
 import { getAccessLabel } from "@/lib/auth/module-access";
 
@@ -92,55 +93,7 @@ async function AjustesContent() {
         </article>
       </section>
 
-      <section aria-labelledby="pwa-titulo">
-        <article className="flex flex-col gap-4 rounded-xl bg-card-accent p-5 text-card-accent-fg">
-          <header className="flex items-start justify-between gap-3">
-            <div className="flex flex-col gap-1">
-              <span className="text-label">Aplicación móvil (PWA)</span>
-              <h2
-                id="pwa-titulo"
-                className="text-heading-sm text-balance text-card-accent-fg"
-              >
-                Instalar en el celular
-              </h2>
-            </div>
-            <Smartphone className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
-          </header>
-
-          <p className="text-body-md text-pretty">
-            Ábrela desde la pantalla de inicio, sin la barra del navegador y con
-            acceso rápido aunque no tengas conexión.
-          </p>
-
-          <div className="flex flex-col gap-3">
-            <div className="rounded-lg bg-surface/70 p-4">
-              <h3 className="text-label font-medium">En Android (Chrome)</h3>
-              <ol className="mt-1 flex list-decimal flex-col gap-1 pl-4 text-label text-pretty">
-                <li>Abre el panel en Chrome.</li>
-                <li>
-                  Toca el menú de tres puntos y elige «Instalar app» o «Añadir a
-                  pantalla de inicio».
-                </li>
-                <li>Confirma para añadir el ícono a tu pantalla de inicio.</li>
-              </ol>
-            </div>
-
-            <div className="rounded-lg bg-surface/70 p-4">
-              <h3 className="text-label font-medium">En iPhone (Safari)</h3>
-              <ol className="mt-1 flex list-decimal flex-col gap-1 pl-4 text-label text-pretty">
-                <li>Abre el panel en Safari.</li>
-                <li>
-                  Toca el botón Compartir (el cuadro con la flecha hacia
-                  arriba).
-                </li>
-                <li>
-                  Elige «Añadir a pantalla de inicio» y confirma en «Añadir».
-                </li>
-              </ol>
-            </div>
-          </div>
-        </article>
-      </section>
+      <PwaInstallCard />
 
       <section aria-labelledby="clave-titulo" className="flex flex-col gap-3">
         <h2 id="clave-titulo" className="text-heading-sm text-on-surface">

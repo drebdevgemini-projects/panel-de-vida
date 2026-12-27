@@ -57,6 +57,7 @@ export async function saveSessionAction(
     topicId: formData.get("topicId"),
     scheduledDate: formData.get("scheduledDate"),
     scheduledTime: formData.get("scheduledTime") ?? "",
+    scheduledEndTime: formData.get("scheduledEndTime") ?? "",
     sections: sectionsRaw,
   });
 
@@ -169,6 +170,7 @@ export async function saveSessionAction(
       p_topic_id: input.topicId,
       p_scheduled_date: input.scheduledDate,
       p_scheduled_time: input.scheduledTime,
+      p_scheduled_end_time: input.scheduledEndTime,
       p_sections: rows,
       p_created_by: guard.userId,
     });
@@ -196,7 +198,11 @@ export async function saveSessionAction(
 
   try {
     revalidatePath("/estudio");
+    revalidatePath("/estudio/sesion/nueva");
     revalidatePath(`/estudio/sesion/${sessionId}`);
+    revalidatePath("/horario");
+    revalidatePath("/horario/pendientes");
+    revalidatePath("/hoy");
   } catch {
     // La vista se refresca en la siguiente navegación.
   }

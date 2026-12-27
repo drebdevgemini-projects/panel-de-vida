@@ -8,6 +8,7 @@ import { CircleAlert, CircleCheck, LoaderCircle } from "lucide-react";
 import { createTopicAction } from "@/app/actions/study/create-topic";
 import { updateTopicAction } from "@/app/actions/study/update-topic";
 import { Button } from "@/components/ui/button";
+import { useCreateFormResetKey } from "@/lib/app/use-reset-on-revisit";
 import {
   STUDY_CATEGORIES,
   STUDY_CATEGORY_LABELS,
@@ -42,14 +43,28 @@ type TopicFormProps = {
   lockCategory?: boolean;
 };
 
-export function TopicForm({
+export function TopicForm(props: TopicFormProps) {
+  const { formKey, bumpFormKey } = useCreateFormResetKey(
+    props.mode === "create",
+  );
+  return (
+    <TopicFormInner
+      key={`${props.mode}:${props.topicId ?? props.defaultCategory ?? "new"}:${formKey}`}
+      onReset={bumpFormKey}
+      {...props}
+    />
+  );
+}
+
+function TopicFormInner({
   mode,
   topicId,
   initial,
   defaultCategory = "cualidades",
   cancelHref,
   lockCategory = false,
-}: TopicFormProps) {
+  onReset,
+}: TopicFormProps & { onReset: () => void }) {
   const router = useRouter();
   const action = mode === "create" ? createTopicAction : updateTopicAction;
   const [state, formAction, isPending] = useActionState<
@@ -73,9 +88,10 @@ export function TopicForm({
 
   useEffect(() => {
     if (mode === "create" && state.status === "success" && state.topicId) {
-      router.push(`/estudio/temas/${state.topicId}?creado=1`);
+      onReset();
+      router.push("/estudio?tab=biblioteca&aviso=tema-creado");
     }
-  }, [mode, state, router]);
+  }, [mode, state, router, onReset]);
 
   const fieldErrors = state.fieldErrors;
 
@@ -96,11 +112,10 @@ export function TopicForm({
         </div>
       ) : null}
 
-      {mode === "edit" &&
-      state.status === "success" &&
-      state.message ? (
+      {state.status === "success" && state.message ? (
         <div
           role="status"
+          aria-live="polite"
           className="flex items-start gap-2 rounded-md border border-outline bg-surface px-4 py-3 text-label text-on-surface"
         >
           <CircleCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />

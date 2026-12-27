@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {
+  BookOpen,
   Calendar,
   CheckCircle2,
   Circle,
@@ -14,7 +15,7 @@ import {
   getActivityKindLabel,
   type OccurrenceStatus,
 } from "@/lib/schedule/catalog";
-import { getTimeInputLabel } from "@/lib/schedule/dates";
+import { formatTimeRangeLabel } from "@/lib/schedule/dates";
 import { getOccurrenceStatus } from "@/lib/schedule/occurrences";
 import type { ScheduleOccurrenceView } from "@/lib/schedule/types";
 
@@ -36,12 +37,22 @@ export function OccurrenceCard({
   const status = getOccurrenceStatus(occurrence, todayIso);
   const statusLabel = OCCURRENCE_STATUS_LABELS[status];
   const StatusIcon = STATUS_ICONS[status];
-  const kindLabel = getActivityKindLabel(occurrence.kind);
-  const timeLabel = getTimeInputLabel(occurrence.time);
+  const isStudy = occurrence.studySessionId !== null;
+  const kindLabel = isStudy
+    ? "Estudio bíblico"
+    : getActivityKindLabel(occurrence.kind);
+  const timeLabel = formatTimeRangeLabel(
+    occurrence.time,
+    occurrence.durationMinutes,
+  );
   const assigneeNames =
     occurrence.assignees.map((item) => item.displayName).join(", ") ||
     "Sin responsable";
-  const KindIcon = occurrence.kind === "fija" ? Repeat : Calendar;
+  const KindIcon = isStudy
+    ? BookOpen
+    : occurrence.kind === "fija"
+      ? Repeat
+      : Calendar;
 
   const surfaceClass =
     occurrence.kind === "fija"
@@ -75,7 +86,7 @@ export function OccurrenceCard({
         </span>
         <span
           className="inline-flex items-center gap-1 text-label text-on-surface-variant"
-          aria-label={`Actividad ${kindLabel.toLowerCase()}`}
+          aria-label={isStudy ? "Sesión de Estudio bíblico" : `Actividad ${kindLabel.toLowerCase()}`}
         >
           <KindIcon className="size-3.5 shrink-0" aria-hidden="true" />
           <span className="sr-only">{kindLabel}</span>

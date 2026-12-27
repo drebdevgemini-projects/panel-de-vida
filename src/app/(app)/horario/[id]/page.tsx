@@ -2,7 +2,15 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { io } from "next/cache";
-import { ArrowLeft, CircleAlert, Pencil } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  CircleAlert,
+  Pencil,
+} from "lucide-react";
+
+import { getPanelContext } from "@/lib/app/panel-context";
 
 import {
   DetailComplianceAndNotes,
@@ -62,6 +70,9 @@ async function DetalleActividadContent({
   searchParams,
 }: DetalleActividadProps) {
   const access = await requireSchedulePage("lector");
+  const { modules, profile } = await getPanelContext();
+  const canViewStudy =
+    profile.is_admin || modules.some((item) => item.key === "estudio");
   await io();
 
   const { id } = await params;
@@ -155,8 +166,51 @@ async function DetalleActividadContent({
           todayIso={detail.todayIso}
           canEditActivity={detail.canEditActivity}
           occurrence={detail.occurrence}
+          isStudyManaged={detail.studySessionId !== null}
         />
       )}
+
+      {detail.studySessionId ? (
+        <section aria-label="Vínculo con Estudio bíblico">
+          <article className="flex flex-col gap-3 rounded-xl bg-card-accent p-5 text-card-accent-fg">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex flex-col gap-1">
+                <span className="text-label">Estudio bíblico familiar</span>
+                <h2 className="font-heading text-heading-sm text-balance">
+                  Sesión sincronizada con el programa
+                </h2>
+              </div>
+              <BookOpen className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+            </div>
+            <p className="text-body-md text-pretty">
+              {canViewStudy
+                ? "Esta actividad refleja la sesión armada en Estudio bíblico. Ábrela para leer las secciones, enlaces oficiales y responsables."
+                : "Esta actividad refleja la sesión armada por el administrador en Estudio bíblico."}
+            </p>
+            {canViewStudy ? (
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <Link
+                  href={`/estudio/sesion/${detail.studySessionId}`}
+                  prefetch={false}
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 text-label text-on-primary transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  <span className="text-label">Abrir programa</span>
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+                {profile.is_admin && detail.occurrence?.status !== "cumplida" ? (
+                  <Link
+                    href={`/estudio/sesion/${detail.studySessionId}/editar`}
+                    prefetch={false}
+                    className="inline-flex min-h-11 items-center justify-center rounded-full border border-primary bg-surface px-4 text-label text-on-surface transition-colors hover:bg-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  >
+                    <span className="text-label">Editar sesión</span>
+                  </Link>
+                ) : null}
+              </div>
+            ) : null}
+          </article>
+        </section>
+      ) : null}
 
       <DetailComplianceAndNotes detail={detail} />
 

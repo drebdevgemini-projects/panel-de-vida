@@ -54,6 +54,17 @@ async function EditarActividadContent({ params }: EditarActividadProps) {
     );
   }
 
+  if (context.studySessionId) {
+    return (
+      <ScheduleNotice
+        title="Sesión de Estudio bíblico"
+        message="Esta actividad se sincroniza automáticamente con Estudio bíblico. Edita su fecha, horario o secciones desde el programa de estudio."
+        href={`/estudio/sesion/${context.studySessionId}`}
+        linkLabel="Abrir programa de estudio"
+      />
+    );
+  }
+
   if (context.isArchived) {
     return (
       <ScheduleNotice

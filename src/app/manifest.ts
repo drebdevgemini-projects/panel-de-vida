@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
+    id: "/hoy",
     name: "Panel de vida familiar",
     short_name: "Vida familiar",
     description:
@@ -31,6 +32,32 @@ export default function manifest(): MetadataRoute.Manifest {
         sizes: "512x512",
         type: "image/png",
         purpose: "maskable",
+      },
+    ],
+    shortcuts: [
+      {
+        name: "Horario semanal",
+        short_name: "Horario",
+        url: "/horario",
+        icons: [
+          { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+        ],
+      },
+      {
+        name: "Estudio bíblico",
+        short_name: "Estudio",
+        url: "/estudio",
+        icons: [
+          { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+        ],
+      },
+      {
+        name: "Finanzas del hogar",
+        short_name: "Finanzas",
+        url: "/finanzas",
+        icons: [
+          { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+        ],
       },
     ],
   };

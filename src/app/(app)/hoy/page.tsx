@@ -76,6 +76,8 @@ async function AvisoPermisos({
 async function ContenidoHoy() {
   const { profile, modules } = await getPanelContext();
   const horarioModule = modules.find((item) => item.key === "horario");
+  const canViewStudy =
+    profile.is_admin || modules.some((item) => item.key === "estudio");
 
   let todayActivities = null;
   if (horarioModule) {
@@ -106,7 +108,10 @@ async function ContenidoHoy() {
       ) : null}
 
       {todayActivities !== null ? (
-        <TodayActivitiesSection items={todayActivities} />
+        <TodayActivitiesSection
+          items={todayActivities}
+          canViewStudy={canViewStudy}
+        />
       ) : null}
 
       {modules.length === 0 ? <EstadoVacio /> : null}

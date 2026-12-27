@@ -230,16 +230,45 @@ const scheduledTimeSchema = z
   })
   .transform((value) => (value === "" ? null : value));
 
-export const studySessionInputSchema = z.object({
-  sessionId: sessionIdSchema,
-  planWeekId: z.uuid({ error: "La semana no es válida." }),
-  topicId: z.uuid({ error: "Elige un tema de la categoría." }),
-  scheduledDate: z
-    .string({ error: "La fecha no es válida." })
-    .refine(isValidIsoDate, { error: "La fecha no es válida." }),
-  scheduledTime: scheduledTimeSchema,
-  sections: sectionsInputSchema,
-});
+const scheduledEndTimeSchema = z
+  .preprocess(
+    (value) => (value == null ? "" : value),
+    z.string({ error: "La hora de fin no es válida." }),
+  )
+  .refine((value) => value === "" || /^([01]\d|2[0-3]):[0-5]\d$/.test(value), {
+    error: "La hora de fin no es válida.",
+  })
+  .transform((value) => (value === "" ? null : value));
+
+export const studySessionInputSchema = z
+  .object({
+    sessionId: sessionIdSchema,
+    planWeekId: z.uuid({ error: "La semana no es válida." }),
+    topicId: z.uuid({ error: "Elige un tema de la categoría." }),
+    scheduledDate: z
+      .string({ error: "La fecha no es válida." })
+      .refine(isValidIsoDate, { error: "La fecha no es válida." }),
+    scheduledTime: scheduledTimeSchema,
+    scheduledEndTime: scheduledEndTimeSchema.optional().default(null),
+    sections: sectionsInputSchema,
+  })
+  .superRefine((data, context) => {
+    if (data.scheduledEndTime !== null) {
+      if (data.scheduledTime === null) {
+        context.addIssue({
+          code: "custom",
+          path: ["scheduledEndTime"],
+          message: "Indica primero la hora de inicio.",
+        });
+      } else if (data.scheduledEndTime <= data.scheduledTime) {
+        context.addIssue({
+          code: "custom",
+          path: ["scheduledEndTime"],
+          message: "La hora de fin debe ser posterior a la hora de inicio.",
+        });
+      }
+    }
+  });
 
 export const completeStudySessionSchema = z.object({
   sessionId: z.uuid({ error: "La sesión no es válida." }),

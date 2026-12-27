@@ -87,6 +87,10 @@ describe("fechas de Estudio bíblico", () => {
       "jue 24 dic · 7:30 p. m.",
     );
     assert.equal(
+      formatStudyDateTime("2026-12-24", "19:30", "21:00"),
+      "jue 24 dic · 7:30 p. m. – 9:00 p. m.",
+    );
+    assert.equal(
       formatBogotaDateFromTimestamp("2026-12-24T02:30:00.000Z"),
       "mié 23 dic",
     );

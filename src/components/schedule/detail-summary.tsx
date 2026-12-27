@@ -7,7 +7,10 @@ import {
   type HeatmapBand,
 } from "@/lib/schedule/catalog";
 import type { ActivityDetailView } from "@/lib/schedule/data";
-import { formatDateShort, getTimeInputLabel } from "@/lib/schedule/dates";
+import {
+  formatDateShort,
+  formatTimeRangeLabel,
+} from "@/lib/schedule/dates";
 import type { RecentWeekStripCell } from "@/lib/schedule/views";
 
 function getStripCellClass(cell: RecentWeekStripCell): string {
@@ -41,7 +44,10 @@ export function DetailMetadataSection({
 }: {
   detail: ActivityDetailView;
 }) {
-  const kindLabel = getActivityKindLabel(detail.kind);
+  const isStudy = detail.studySessionId !== null;
+  const kindLabel = isStudy
+    ? "Estudio bíblico"
+    : getActivityKindLabel(detail.kind);
   const scheduleBadge =
     detail.kind === "fija"
       ? `${kindLabel}${detail.weekdaysLabel ? ` · ${detail.weekdaysLabel}` : ""}`
@@ -50,9 +56,9 @@ export function DetailMetadataSection({
         : `${kindLabel} · ${NO_DATE_LABEL}`;
 
   const timeBadge = detail.time
-    ? `${getTimeInputLabel(detail.time)}${
+    ? `${formatTimeRangeLabel(detail.time, detail.durationMinutes)}${
         detail.durationMinutes
-          ? ` · ${getDurationLabel(detail.durationMinutes)}`
+          ? ` (${getDurationLabel(detail.durationMinutes)})`
           : ""
       }`
     : "Sin hora";
@@ -92,9 +98,11 @@ export function DetailMetadataSection({
           {firstInitial}
         </span>
         <p className="text-label text-pretty text-on-surface-variant">
-          {detail.assignees.length > 1 ? "Responsables" : "Responsable"}:{" "}
-          <span className="text-on-surface">{assigneesText}</span> · Puede
-          marcarla hecha aunque sea lector
+          {detail.assignees.length > 1 ? "Participantes" : "Responsable"}:{" "}
+          <span className="text-on-surface">{assigneesText}</span>
+          {isStudy
+            ? " · Sincronizada con Estudio bíblico"
+            : " · Puede marcarla hecha aunque sea lector"}
         </p>
       </div>
     </section>

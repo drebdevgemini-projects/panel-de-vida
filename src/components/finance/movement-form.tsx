@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { useCreateFormResetKey } from "@/lib/app/use-reset-on-revisit";
 import {
   buildAccountBalanceViews,
   buildDebtBalanceViews,
@@ -67,13 +68,34 @@ function FieldError({
   );
 }
 
-export function MovementForm({
+export function MovementForm(props: {
+  mode: "create" | "edit";
+  data: FinanceMovementFormData;
+  todayIso: string;
+  initial?: FinanceMovementRow | null;
+  initialKind?: FinanceMovementKind;
+  initialDebtId?: string;
+}) {
+  const { formKey, bumpFormKey } = useCreateFormResetKey(
+    props.mode === "create",
+  );
+  return (
+    <MovementFormInner
+      key={`${props.mode}:${props.initial?.id ?? "new"}:${props.initialKind ?? ""}:${props.initialDebtId ?? ""}:${formKey}`}
+      onReset={bumpFormKey}
+      {...props}
+    />
+  );
+}
+
+function MovementFormInner({
   mode,
   data: baseData,
   todayIso,
   initial,
   initialKind,
   initialDebtId,
+  onReset,
 }: {
   mode: "create" | "edit";
   data: FinanceMovementFormData;
@@ -81,6 +103,7 @@ export function MovementForm({
   initial?: FinanceMovementRow | null;
   initialKind?: FinanceMovementKind;
   initialDebtId?: string;
+  onReset: () => void;
 }) {
   const router = useRouter();
   const { operations, submit } = useFinanceOffline();
@@ -201,9 +224,10 @@ export function MovementForm({
       (state.status === "success" || state.status === "queued") &&
       state.entityId
     ) {
+      onReset();
       router.push(backHref);
     }
-  }, [mode, state, router, backHref]);
+  }, [mode, state, router, backHref, onReset]);
 
   const fieldErrors = state.fieldErrors;
   const isPagoDeuda = kind === "pago_deuda";

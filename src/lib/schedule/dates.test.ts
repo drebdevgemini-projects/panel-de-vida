@@ -3,12 +3,15 @@ import { describe, it } from "node:test";
 
 import {
   addDaysIso,
+  computeDurationMinutesFromRange,
   daysBetweenIso,
+  deriveEndTimeInputValue,
   eachDateIso,
   formatDateLong,
   formatDateShort,
   formatDayMonth,
   formatTimeLabel,
+  formatTimeRangeLabel,
   formatWeekNumberLabel,
   formatWeekRange,
   getBogotaTodayIso,
@@ -30,6 +33,7 @@ import {
   isMondayIso,
   isValidIsoDate,
   isValidSemesterKey,
+  minutesToTimeInputValue,
   normalizeSemesterParam,
   normalizeWeekParam,
   parseIsoDate,
@@ -200,5 +204,17 @@ describe("formato en español", () => {
     assert.equal(toTimeInputValue(null), "");
     assert.equal(getTimeInputLabel("08:00:00"), "8:00 a. m.");
     assert.equal(getTimeInputLabel(null), "Sin hora");
+    assert.equal(minutesToTimeInputValue(510), "08:30");
+    assert.equal(minutesToTimeInputValue(1440), "");
+    assert.equal(deriveEndTimeInputValue("08:30:00", 150), "11:00");
+    assert.equal(deriveEndTimeInputValue("23:30:00", 60), "");
+    assert.equal(computeDurationMinutesFromRange("08:30", "11:00"), 150);
+    assert.equal(computeDurationMinutesFromRange("11:00", "08:30"), null);
+    assert.equal(
+      formatTimeRangeLabel("08:30:00", 150),
+      "8:30 a. m. – 11:00 a. m.",
+    );
+    assert.equal(formatTimeRangeLabel("08:30:00", null), "8:30 a. m.");
+    assert.equal(formatTimeRangeLabel(null, 60), "Sin hora");
   });
 });

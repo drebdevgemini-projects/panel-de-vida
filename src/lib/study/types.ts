@@ -24,6 +24,7 @@ export type StudySessionSummary = {
   topicId: string;
   scheduledDate: string;
   scheduledTime: string | null;
+  scheduledEndTime: string | null;
   completedAt: string | null;
   topicTitle: string;
   topicCategory: StudyCategory;
@@ -60,6 +61,7 @@ export type StudyTopicCard = {
     id: string;
     scheduledDate: string;
     scheduledTime: string | null;
+    scheduledEndTime: string | null;
     completedAt: string | null;
   } | null;
   linksCount: number;
@@ -74,6 +76,7 @@ export type StudyHistorySession = {
   topicReference: string | null;
   scheduledDate: string;
   scheduledTime: string | null;
+  scheduledEndTime: string | null;
   completedAt: string;
 };
 
@@ -93,6 +96,7 @@ export type StudySessionView = {
   topicId: string;
   scheduledDate: string;
   scheduledTime: string | null;
+  scheduledEndTime: string | null;
   completedAt: string | null;
   weekIndex: number;
   weekStart: string;

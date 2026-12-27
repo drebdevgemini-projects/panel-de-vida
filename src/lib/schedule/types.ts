@@ -9,6 +9,7 @@ export type ScheduleActivityRow = {
   duration_minutes: number | null;
   notes: string | null;
   archived_at: string | null;
+  study_session_id?: string | null;
   created_by: string | null;
   created_at: string;
   updated_at: string;
@@ -82,6 +83,7 @@ export type ScheduleOccurrenceView = OccurrenceStateFields & {
   durationMinutes: number | null;
   notes: string | null;
   archivedAt: string | null;
+  studySessionId: string | null;
   originalDate: string;
   completedByName: string | null;
   skippedByName: string | null;

@@ -56,6 +56,7 @@ export async function updateScheduleActivityAction(
     weekdays: formData.getAll("weekdays"),
     scheduledDate: isNoDate ? "" : formData.get("scheduledDate"),
     time: formData.get("time"),
+    endTime: formData.get("endTime"),
     durationMinutes: formData.get("durationMinutes"),
     notes: formData.get("notes"),
     assigneeIds: formData.getAll("assigneeIds"),

@@ -13,6 +13,7 @@ import {
 import {
   addDaysIso,
   daysBetweenIso,
+  deriveEndTimeInputValue,
   formatDateShort,
   getCurrentSemesterKey,
   getIsoWeekday,
@@ -142,6 +143,7 @@ function toOccurrenceView(
     durationMinutes: activity.duration_minutes,
     notes: activity.notes,
     archivedAt: activity.archived_at,
+    studySessionId: activity.study_session_id ?? null,
     originalDate: occ.original_date,
     scheduled_date: occ.scheduled_date,
     completed_at: occ.completed_at,
@@ -186,7 +188,7 @@ export async function loadWeekSchedule({
     supabase
       .from("schedule_activities")
       .select(
-        "id, kind, title, time, duration_minutes, notes, archived_at, created_by, created_at, updated_at",
+        "id, kind, title, time, duration_minutes, notes, archived_at, study_session_id, created_by, created_at, updated_at",
       )
       .is("archived_at", null),
     supabase
@@ -320,7 +322,7 @@ export async function loadTodaySchedule({
     supabase
       .from("schedule_activities")
       .select(
-        "id, kind, title, time, duration_minutes, notes, archived_at, created_by, created_at, updated_at",
+        "id, kind, title, time, duration_minutes, notes, archived_at, study_session_id, created_by, created_at, updated_at",
       )
       .in("id", activityIds)
       .is("archived_at", null),
@@ -352,6 +354,7 @@ export async function loadTodaySchedule({
     }
     const assignees = assigneesMap.get(activity.id) ?? [];
     const view = toOccurrenceView(occ, activity, assignees);
+    const isStudyManaged = Boolean(activity.study_session_id);
     const isResponsible = assignees.some((item) => item.profileId === profileId);
     const actionCtx = {
       occurrence: view,
@@ -364,8 +367,8 @@ export async function loadTodaySchedule({
       ...view,
       status: getOccurrenceStatus(view, todayIso),
       isResponsible,
-      canMarkDone: canMarkDone(actionCtx),
-      canUnmarkDone: canUnmarkDone(actionCtx),
+      canMarkDone: !isStudyManaged && canMarkDone(actionCtx),
+      canUnmarkDone: !isStudyManaged && canUnmarkDone(actionCtx),
     });
   }
 
@@ -396,6 +399,7 @@ export type ActivityDetailView = {
   durationMinutes: number | null;
   notes: string | null;
   archivedAt: string | null;
+  studySessionId: string | null;
   createdAt: string;
   weekdays: number[];
   weekdaysLabel: string;
@@ -437,7 +441,7 @@ export async function loadActivityDetail({
   const { data: activityData, error: activityError } = await supabase
     .from("schedule_activities")
     .select(
-      "id, kind, title, time, duration_minutes, notes, archived_at, created_by, created_at, updated_at",
+      "id, kind, title, time, duration_minutes, notes, archived_at, study_session_id, created_by, created_at, updated_at",
     )
     .eq("id", activityId)
     .maybeSingle();
@@ -512,6 +516,8 @@ export async function loadActivityDetail({
   const occurrences = (occurrencesRes.data ?? []) as ScheduleOccurrenceRow[];
   const isResponsible = assignees.some((item) => item.profileId === profileId);
   const isArchived = activity.archived_at !== null;
+  const studySessionId = activity.study_session_id ?? null;
+  const isStudyManaged = studySessionId !== null;
 
   const { occurrence: targetRow, dateNotice } = selectDetailOccurrence(
     occurrences,
@@ -537,11 +543,11 @@ export async function loadActivityDetail({
       skippedAt: targetRow.skipped_at,
       skippedByName: targetRow.skipped_by_name,
       status: getOccurrenceStatus(targetRow, todayIso),
-      canMarkDone: canMarkDone(actionCtx),
-      canUnmarkDone: canUnmarkDone(actionCtx),
-      canSkip: canSkipOccurrence(actionCtx),
-      canUnskip: canUnskipOccurrence(actionCtx),
-      canMove: canMoveOccurrence(actionCtx),
+      canMarkDone: !isStudyManaged && canMarkDone(actionCtx),
+      canUnmarkDone: !isStudyManaged && canUnmarkDone(actionCtx),
+      canSkip: !isStudyManaged && canSkipOccurrence(actionCtx),
+      canUnskip: !isStudyManaged && canUnskipOccurrence(actionCtx),
+      canMove: !isStudyManaged && canMoveOccurrence(actionCtx),
     };
   }
 
@@ -569,13 +575,15 @@ export async function loadActivityDetail({
     durationMinutes: activity.duration_minutes,
     notes: activity.notes,
     archivedAt: activity.archived_at,
+    studySessionId,
     createdAt: activity.created_at,
     weekdays,
     weekdaysLabel,
     assignees,
     isResponsible,
-    canEditActivity: canEditSchedule && !isArchived && !variableLocked,
-    canArchiveActivity: canEditSchedule && !isArchived,
+    canEditActivity:
+      canEditSchedule && !isArchived && !variableLocked && !isStudyManaged,
+    canArchiveActivity: canEditSchedule && !isArchived && !isStudyManaged,
     todayIso,
     weekMondayIso: getMondayOfWeekIso(referenceDate),
     requestedDate: trimmedDate,
@@ -609,6 +617,7 @@ export type ActivityFormInitialValues = {
   scheduledDate: string;
   noDate: boolean;
   time: string;
+  endTime: string;
   durationMinutes: number | null;
   assigneeIds: string[];
   notes: string;
@@ -626,6 +635,7 @@ export type ActivityFormContext = {
   effectiveFixedEditDate: string;
   isArchived: boolean;
   isVariableLocked: boolean;
+  studySessionId: string | null;
 };
 
 export async function loadActivityFormContext({
@@ -726,6 +736,7 @@ export async function loadActivityFormContext({
       effectiveFixedEditDate: todayIso,
       isArchived: false,
       isVariableLocked: false,
+      studySessionId: null,
     };
   }
 
@@ -738,7 +749,7 @@ export async function loadActivityFormContext({
       supabase
         .from("schedule_activities")
         .select(
-          "id, kind, title, time, duration_minutes, notes, archived_at, created_by, created_at, updated_at",
+          "id, kind, title, time, duration_minutes, notes, archived_at, study_session_id, created_by, created_at, updated_at",
         )
         .eq("id", activityId)
         .maybeSingle(),
@@ -803,6 +814,7 @@ export async function loadActivityFormContext({
       scheduledDate: variableOccurrence?.scheduled_date ?? "",
       noDate: activity.kind === "variable" && !variableOccurrence,
       time: toTimeInputValue(activity.time),
+      endTime: deriveEndTimeInputValue(activity.time, activity.duration_minutes),
       durationMinutes: activity.duration_minutes,
       assigneeIds: activityAssignees.map((row) => row.profile_id),
       notes: activity.notes ?? "",
@@ -816,6 +828,7 @@ export async function loadActivityFormContext({
     isVariableLocked:
       activity.kind === "variable" &&
       isVariableActivityLocked(variableOccurrence, todayIso),
+    studySessionId: activity.study_session_id ?? null,
   };
 }
 
@@ -834,6 +847,8 @@ export type PendingOverdueItem = {
   scheduledDate: string;
   dueLabel: string;
   time: string | null;
+  durationMinutes: number | null;
+  studySessionId: string | null;
   assignees: ScheduleAssignee[];
   occupiedTargetDates: string[];
 };
@@ -842,6 +857,7 @@ export type PendingUnscheduledItem = {
   activityId: string;
   title: string;
   time: string | null;
+  durationMinutes: number | null;
   assignees: ScheduleAssignee[];
 };
 
@@ -872,7 +888,7 @@ export async function loadPendingData({
     supabase
       .from("schedule_activities")
       .select(
-        "id, kind, title, time, duration_minutes, notes, archived_at, created_by, created_at, updated_at",
+        "id, kind, title, time, duration_minutes, notes, archived_at, study_session_id, created_by, created_at, updated_at",
       ),
     supabase
       .from("schedule_activity_assignees")
@@ -950,6 +966,8 @@ export async function loadPendingData({
         scheduledDate: occ.scheduled_date,
         dueLabel: formatDateShort(occ.scheduled_date),
         time: activity.time,
+        durationMinutes: activity.duration_minutes,
+        studySessionId: activity.study_session_id ?? null,
         assignees: assigneesMap.get(activity.id) ?? [],
         occupiedTargetDates: [
           ...(occupiedByActivity.get(activity.id) ?? new Set()),
@@ -968,13 +986,16 @@ export async function loadPendingData({
   const unscheduledItems: PendingUnscheduledItem[] = activeActivities
     .filter(
       (act) =>
-        act.kind === "variable" && !variableIdsWithOccurrence.has(act.id),
+        act.kind === "variable" &&
+        !act.study_session_id &&
+        !variableIdsWithOccurrence.has(act.id),
     )
     .sort((a, b) => a.title.localeCompare(b.title, "es"))
     .map((act) => ({
       activityId: act.id,
       title: act.title,
       time: act.time,
+      durationMinutes: act.duration_minutes,
       assignees: assigneesMap.get(act.id) ?? [],
     }));
 

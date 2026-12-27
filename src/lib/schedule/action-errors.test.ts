@@ -58,6 +58,26 @@ describe("mapScheduleRpcError", () => {
       weekdayErr.fieldErrors.weekdays,
       SCHEDULE_ERROR_MESSAGES.schedule_weekday_invalid,
     );
+
+    const endRangeErr = mapScheduleRpcError({
+      code: "P0001",
+      message: "schedule_end_time_range",
+    });
+    assert.equal(endRangeErr.code, "validation");
+    assert.equal(
+      endRangeErr.fieldErrors.endTime,
+      SCHEDULE_ERROR_MESSAGES.schedule_end_time_range,
+    );
+
+    const studyManagedErr = mapScheduleRpcError({
+      code: "P0001",
+      message: "schedule_study_managed",
+    });
+    assert.equal(studyManagedErr.code, "conflict");
+    assert.equal(
+      studyManagedErr.message,
+      SCHEDULE_ERROR_MESSAGES.schedule_study_managed,
+    );
   });
 
   it("mapea bloqueo de cambio de tipo y colisión de fecha como conflicto con campo", () => {

@@ -73,12 +73,14 @@ export function OccurrenceActionsCard({
   todayIso,
   canEditActivity,
   occurrence,
+  isStudyManaged = false,
 }: {
   activityId: string;
   kind: "fija" | "variable";
   todayIso: string;
   canEditActivity: boolean;
   occurrence: ActivityDetailOccurrence | null;
+  isStudyManaged?: boolean;
 }) {
   const [completeState, completeAction, isCompleting] = useActionState(
     safeSetCompletedAction,
@@ -384,11 +386,15 @@ export function OccurrenceActionsCard({
           </div>
         ) : (
           <p className="text-label text-on-surface-variant">
-            {occurrence.status === "no_cumplida"
-              ? "El plazo de 7 días venció y esta ocurrencia quedó cerrada."
-              : occurrence.status === "futura"
-                ? "Podrás marcarla como hecha cuando llegue su fecha programada."
-                : "No tienes acciones disponibles para esta ocurrencia."}
+            {isStudyManaged
+              ? occurrence.status === "cumplida"
+                ? "Sesión marcada como abordada desde el Estudio bíblico."
+                : "La fecha, el horario y el estado de esta sesión se gestionan desde su programa de Estudio bíblico."
+              : occurrence.status === "no_cumplida"
+                ? "El plazo de 7 días venció y esta ocurrencia quedó cerrada."
+                : occurrence.status === "futura"
+                  ? "Podrás marcarla como hecha cuando llegue su fecha programada."
+                  : "No tienes acciones disponibles para esta ocurrencia."}
           </p>
         )}
       </article>

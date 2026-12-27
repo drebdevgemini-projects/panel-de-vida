@@ -148,17 +148,41 @@ describe("validadores de sesiones", () => {
       topicId: TOPIC_ID,
       scheduledDate: "2026-12-24",
       scheduledTime: "19:30",
+      scheduledEndTime: "21:00",
       sections,
     });
     assert.equal(parsed.success, true);
     if (parsed.success) {
       assert.equal(parsed.data.sessionId, null);
       assert.equal(parsed.data.scheduledTime, "19:30");
+      assert.equal(parsed.data.scheduledEndTime, "21:00");
       assert.equal(
         parsed.data.sections.discurso_video.responsibleId,
         RESPONSIBLE_ID,
       );
     }
+
+    const invertedRange = studySessionInputSchema.safeParse({
+      sessionId: "",
+      planWeekId: WEEK_ID,
+      topicId: TOPIC_ID,
+      scheduledDate: "2026-12-24",
+      scheduledTime: "19:30",
+      scheduledEndTime: "19:00",
+      sections,
+    });
+    assert.equal(invertedRange.success, false);
+
+    const endWithoutStart = studySessionInputSchema.safeParse({
+      sessionId: "",
+      planWeekId: WEEK_ID,
+      topicId: TOPIC_ID,
+      scheduledDate: "2026-12-24",
+      scheduledTime: "",
+      scheduledEndTime: "21:00",
+      sections,
+    });
+    assert.equal(endWithoutStart.success, false);
   });
 
   it("acepta sección interactiva solo con enlaces", () => {

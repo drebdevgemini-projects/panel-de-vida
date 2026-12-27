@@ -27,12 +27,23 @@ type EstudioPageProps = {
   }>;
 };
 
-const AVISOS: Record<string, string> = {
-  "solo-admin":
-    "Solo el administrador puede gestionar el plan y las sesiones.",
-  "solo-editor":
-    "Solo un editor o el administrador puede crear o editar temas.",
-  "sin-permiso": "No tienes acceso a esa sección del Estudio bíblico.",
+const AVISOS: Record<string, { message: string; tone: "info" | "success" }> = {
+  "solo-admin": {
+    message: "Solo el administrador puede gestionar el plan y las sesiones.",
+    tone: "info",
+  },
+  "solo-editor": {
+    message: "Solo un editor o el administrador puede crear o editar temas.",
+    tone: "info",
+  },
+  "sin-permiso": {
+    message: "No tienes acceso a esa sección del Estudio bíblico.",
+    tone: "info",
+  },
+  "tema-creado": {
+    message: "Tema guardado en la biblioteca.",
+    tone: "success",
+  },
 };
 
 export default function EstudioPage({ searchParams }: EstudioPageProps) {
@@ -75,7 +86,7 @@ async function EstudioContent({ searchParams }: EstudioPageProps) {
       ? requestedTab
       : "programa";
   const avisoKey = firstValue(params.aviso);
-  const aviso = avisoKey ? (AVISOS[avisoKey] ?? null) : null;
+  const avisoEntry = avisoKey ? (AVISOS[avisoKey] ?? null) : null;
 
   const supabase = await createClient();
   const dashboard = await loadEstudioDashboard({
@@ -87,7 +98,7 @@ async function EstudioContent({ searchParams }: EstudioPageProps) {
 
   return (
     <StudyWorkspace
-      key={monthKey}
+      key={`${monthKey}:${initialTab}`}
       dashboard={dashboard}
       monthLabel={formatMonthLabel(monthStart)}
       monthKey={monthKey}
@@ -95,7 +106,8 @@ async function EstudioContent({ searchParams }: EstudioPageProps) {
       nextMonthKey={getMonthKeyFromStart(addMonthsToStart(monthStart, 1))}
       currentMonthKey={currentMonthKey}
       initialTab={initialTab}
-      aviso={aviso}
+      aviso={avisoEntry?.message ?? null}
+      avisoTone={avisoEntry?.tone ?? "info"}
     />
   );
 }

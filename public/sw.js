@@ -1,18 +1,24 @@
 // Service Worker del Panel de vida familiar.
-// Cachea activos estáticos propios y las vistas ya abiertas de Horario semanal,
-// Estudio bíblico y Finanzas para consultarlas sin conexión. Nunca cachea API,
-// POST ni Supabase.
+// Cachea activos estáticos propios y las vistas ya abiertas de Hoy, Horario
+// semanal, Estudio bíblico y Finanzas para consultarlas sin conexión.
+// Separa documentos HTML de cargas RSC de Next.js y nunca cachea API, POST ni Supabase.
 const STATIC_CACHE = "panel-familiar-static-v1";
+const TODAY_CACHE = "panel-familiar-today-v1";
 const STUDY_CACHE = "panel-familiar-study-v1";
 const SCHEDULE_CACHE = "panel-familiar-schedule-v1";
 const FINANCE_CACHE = "panel-familiar-finance-v1";
 const STATIC_PREFIXES = ["/_next/static/", "/icons/"];
+const STATIC_EXACT_PATHS = ["/manifest.webmanifest"];
 const PRECACHE_URLS = [
   "/icons/icon-192.png",
   "/icons/icon-512.png",
   "/icons/icon-maskable-512.png",
   "/icons/apple-touch-icon.png",
 ];
+
+function isTodayPath(pathname) {
+  return pathname === "/hoy" || pathname.startsWith("/hoy/");
+}
 
 function isStudyPath(pathname) {
   return pathname === "/estudio" || pathname.startsWith("/estudio/");
@@ -26,7 +32,22 @@ function isFinancePath(pathname) {
   return pathname === "/finanzas" || pathname.startsWith("/finanzas/");
 }
 
+function isStaticAssetPath(pathname) {
+  return (
+    STATIC_EXACT_PATHS.includes(pathname) ||
+    STATIC_PREFIXES.some((prefix) => pathname.startsWith(prefix))
+  );
+}
+
 function getModuleCacheConfig(pathname) {
+  if (isTodayPath(pathname)) {
+    return {
+      cacheName: TODAY_CACHE,
+      matchesPath: isTodayPath,
+      offlineHint:
+        "Abre el panel una vez con internet para consultar el resumen de Hoy sin conexión.",
+    };
+  }
   if (isStudyPath(pathname)) {
     return {
       cacheName: STUDY_CACHE,
@@ -54,6 +75,37 @@ function getModuleCacheConfig(pathname) {
   return null;
 }
 
+// Cache Storage ignora la cabecera Vary/RSC: separamos la clave de cargas
+// Flight RSC respecto al documento HTML para que no se sobrescriban entre sí.
+function getModuleCacheKey(request, url) {
+  const isRsc =
+    request.headers.get("RSC") === "1" || url.searchParams.has("_rsc");
+  if (!isRsc) {
+    return request;
+  }
+  const rscUrl = new URL(url.href);
+  rscUrl.searchParams.set("__sw_rsc", "1");
+  return rscUrl.toString();
+}
+
+function isDocumentNavigation(request) {
+  if (request.mode === "navigate") {
+    return true;
+  }
+  const accept = request.headers.get("Accept") || "";
+  return accept.includes("text/html") && request.headers.get("RSC") !== "1";
+}
+
+function buildOfflineHtmlResponse(offlineHint) {
+  return new Response(
+    `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffffff"><title>Sin conexión · Panel de vida familiar</title><style>body{margin:0;min-height:100dvh;display:flex;align-items:center;justify-content:center;background:#fafafb;color:#17191c;font-family:system-ui,-apple-system,sans-serif;padding:20px;box-sizing:border-box}main{width:100%;max-width:360px;background:#ffffff;border:1px solid #e5e5e7;border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:12px}h1{margin:0;font-size:1.375rem;font-weight:400;letter-spacing:-0.015em}p{margin:0;font-size:.9375rem;line-height:1.5;color:#5a5e68}.actions{display:flex;flex-wrap:wrap;gap:8px;padding-top:4px}a,button{min-height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:9999px;padding:0 18px;font-size:.875rem;font-weight:500;text-decoration:none;cursor:pointer;box-sizing:border-box}button{border:1px solid #17191c;background:#17191c;color:#ffffff}a{border:1px solid #17191c;background:#ffffff;color:#17191c}</style></head><body><main><h1>Sin conexión</h1><p>${offlineHint}</p><div class="actions"><button type="button" onclick="location.reload()">Reintentar</button><a href="/hoy">Ir a Hoy</a></div></main></body></html>`,
+    {
+      status: 503,
+      headers: { "Content-Type": "text/html; charset=utf-8" },
+    },
+  );
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
@@ -66,6 +118,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   const allowedCaches = new Set([
     STATIC_CACHE,
+    TODAY_CACHE,
     STUDY_CACHE,
     SCHEDULE_CACHE,
     FINANCE_CACHE,
@@ -85,7 +138,9 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("message", (event) => {
-  if (event.data === "CLEAR_STUDY_CACHE") {
+  if (event.data === "CLEAR_TODAY_CACHE") {
+    event.waitUntil(caches.delete(TODAY_CACHE));
+  } else if (event.data === "CLEAR_STUDY_CACHE") {
     event.waitUntil(caches.delete(STUDY_CACHE));
   } else if (event.data === "CLEAR_SCHEDULE_CACHE") {
     event.waitUntil(caches.delete(SCHEDULE_CACHE));
@@ -94,6 +149,7 @@ self.addEventListener("message", (event) => {
   } else if (event.data === "CLEAR_MODULE_CACHES") {
     event.waitUntil(
       Promise.all([
+        caches.delete(TODAY_CACHE),
         caches.delete(STUDY_CACHE),
         caches.delete(SCHEDULE_CACHE),
         caches.delete(FINANCE_CACHE),
@@ -109,7 +165,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  if (STATIC_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) {
+  if (isStaticAssetPath(url.pathname)) {
     event.respondWith(
       caches.match(request).then((cached) => {
         if (cached) return cached;
@@ -128,8 +184,10 @@ self.addEventListener("fetch", (event) => {
   const moduleConfig = getModuleCacheConfig(url.pathname);
   if (!moduleConfig) return;
 
+  const cacheKey = getModuleCacheKey(request, url);
+
   // Red primero para mostrar siempre datos al día; si no hay red, la última
-  // copia guardada de esa vista (documento o carga RSC por URL+query) sigue disponible.
+  // copia guardada de esa vista (documento HTML o carga RSC por separado) sigue disponible.
   event.respondWith(
     fetch(request)
       .then((response) => {
@@ -143,21 +201,21 @@ self.addEventListener("fetch", (event) => {
           const copy = response.clone();
           caches
             .open(moduleConfig.cacheName)
-            .then((cache) => cache.put(request, copy));
+            .then((cache) => cache.put(cacheKey, copy));
         }
         return response;
       })
       .catch(() =>
-        caches.match(request).then((cached) => {
-          if (cached) return cached;
-          return new Response(
-            `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffffff"><title>Sin conexión · Panel de vida familiar</title><style>body{margin:0;min-height:100dvh;display:flex;align-items:center;justify-content:center;background:#fafafa;color:#1c1917;font-family:system-ui,-apple-system,sans-serif;padding:24px}main{width:100%;max-width:360px;background:#fff;border:1px solid #e7e5e4;border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:12px}h1{margin:0;font-size:1.25rem;font-weight:500}p{margin:0;font-size:.9375rem;line-height:1.5;color:#57534e}a,button{min-height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:9999px;padding:0 16px;font-size:.875rem;font-weight:500;text-decoration:none;border:1px solid #1c1917;background:#1c1917;color:#fff;cursor:pointer;width:fit-content}</style></head><body><main><h1>Sin conexión</h1><p>${moduleConfig.offlineHint}</p><button type="button" onclick="location.reload()">Reintentar</button></main></body></html>`,
-            {
-              status: 503,
-              headers: { "Content-Type": "text/html; charset=utf-8" },
-            },
-          );
-        }),
+        caches
+          .open(moduleConfig.cacheName)
+          .then((cache) => cache.match(cacheKey))
+          .then((cached) => {
+            if (cached) return cached;
+            if (isDocumentNavigation(request)) {
+              return buildOfflineHtmlResponse(moduleConfig.offlineHint);
+            }
+            return Response.error();
+          }),
       ),
   );
 });

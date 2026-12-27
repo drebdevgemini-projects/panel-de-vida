@@ -2,6 +2,8 @@ import { getStudyRpcErrorKey, mapStudyRpcError } from "./action-errors.ts";
 import {
   MENSAJE_ERROR_ESTUDIO,
   MENSAJE_FECHA_FUERA_SEMANA,
+  MENSAJE_HORA_FIN_ANTERIOR,
+  MENSAJE_HORA_FIN_SIN_INICIO,
   MENSAJE_SEMANA_YA_ARMADA,
   MENSAJE_SIN_SECCIONES,
   MENSAJE_TEMA_CATEGORIA_INCORRECTA,
@@ -33,6 +35,20 @@ export function mapSessionFieldError(error: unknown): SessionFieldErrorMap {
   if (key === "study_date_out_of_week" || key === "study_date_required") {
     return {
       fieldErrors: { scheduledDate: MENSAJE_FECHA_FUERA_SEMANA },
+      code: "validation",
+      message: mapped.message,
+    };
+  }
+  if (key === "study_end_time_without_start") {
+    return {
+      fieldErrors: { scheduledEndTime: MENSAJE_HORA_FIN_SIN_INICIO },
+      code: "validation",
+      message: mapped.message,
+    };
+  }
+  if (key === "study_end_time_range") {
+    return {
+      fieldErrors: { scheduledEndTime: MENSAJE_HORA_FIN_ANTERIOR },
       code: "validation",
       message: mapped.message,
     };

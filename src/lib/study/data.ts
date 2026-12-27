@@ -49,6 +49,7 @@ type SessionJoinedRow = {
   topic_id: string;
   scheduled_date: string;
   scheduled_time: string | null;
+  scheduled_end_time: string | null;
   completed_at: string | null;
   study_topics:
     | { title: string; category: string; reference: string | null }
@@ -81,6 +82,7 @@ type SessionRow = {
   topic_id: string;
   scheduled_date: string;
   scheduled_time: string | null;
+  scheduled_end_time: string | null;
   completed_at: string | null;
   created_by: string | null;
 };
@@ -152,6 +154,7 @@ function mapSessionSummary(row: SessionJoinedRow): StudySessionSummary | null {
     topicId: row.topic_id,
     scheduledDate: row.scheduled_date,
     scheduledTime: row.scheduled_time,
+    scheduledEndTime: row.scheduled_end_time ?? null,
     completedAt: row.completed_at,
     topicTitle: topic.title,
     topicCategory: normalizeCategory(topic.category),
@@ -189,7 +192,7 @@ export async function loadEstudioDashboard({
     supabase
       .from("study_sessions")
       .select(
-        "id, plan_week_id, topic_id, scheduled_date, scheduled_time, completed_at, study_topics (title, category, reference), study_plan_weeks (week_index, week_start)",
+        "id, plan_week_id, topic_id, scheduled_date, scheduled_time, scheduled_end_time, completed_at, study_topics (title, category, reference), study_plan_weeks (week_index, week_start)",
       )
       .order("scheduled_date", { ascending: true }),
   ]);
@@ -228,6 +231,7 @@ export async function loadEstudioDashboard({
             id: session.id,
             scheduledDate: session.scheduledDate,
             scheduledTime: session.scheduledTime,
+            scheduledEndTime: session.scheduledEndTime,
             completedAt: session.completedAt,
           }
         : null,
@@ -314,6 +318,7 @@ export async function loadEstudioDashboard({
       topicReference: session.topicReference,
       scheduledDate: session.scheduledDate,
       scheduledTime: session.scheduledTime,
+      scheduledEndTime: session.scheduledEndTime,
       completedAt: session.completedAt,
     }));
 
@@ -361,7 +366,7 @@ export async function loadStudyTopic(
   const { data: sessionData, error: sessionError } = await supabase
     .from("study_sessions")
     .select(
-      "id, plan_week_id, topic_id, scheduled_date, scheduled_time, completed_at, study_topics (title, category, reference), study_plan_weeks (week_index, week_start)",
+      "id, plan_week_id, topic_id, scheduled_date, scheduled_time, scheduled_end_time, completed_at, study_topics (title, category, reference), study_plan_weeks (week_index, week_start)",
     )
     .eq("topic_id", topicId)
     .maybeSingle();
@@ -515,7 +520,7 @@ export async function loadStudySession(
   const { data: sessionData, error: sessionError } = await supabase
     .from("study_sessions")
     .select(
-      "id, plan_week_id, topic_id, scheduled_date, scheduled_time, completed_at, created_by",
+      "id, plan_week_id, topic_id, scheduled_date, scheduled_time, scheduled_end_time, completed_at, created_by",
     )
     .eq("id", sessionId)
     .maybeSingle();
@@ -612,6 +617,7 @@ export async function loadStudySession(
     topicId: session.topic_id,
     scheduledDate: session.scheduled_date,
     scheduledTime: session.scheduled_time,
+    scheduledEndTime: session.scheduled_end_time ?? null,
     completedAt: session.completed_at,
     weekIndex: week.week_index,
     weekStart: week.week_start,
@@ -625,6 +631,11 @@ export async function loadStudySession(
 export function getSessionDateSummary(session: {
   scheduledDate: string;
   scheduledTime: string | null;
+  scheduledEndTime?: string | null;
 }): string {
-  return formatStudyDateTime(session.scheduledDate, session.scheduledTime);
+  return formatStudyDateTime(
+    session.scheduledDate,
+    session.scheduledTime,
+    session.scheduledEndTime,
+  );
 }

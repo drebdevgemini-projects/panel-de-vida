@@ -79,6 +79,7 @@ async function SesionContent({ params }: SesionPageProps) {
         description={`${categoryLabel} · ${formatStudyDateTime(
           session.scheduledDate,
           session.scheduledTime,
+          session.scheduledEndTime,
         )}`}
       />
 
@@ -148,8 +149,12 @@ async function SesionContent({ params }: SesionPageProps) {
         </div>
         <div className="flex flex-col gap-0.5">
           <dt className="text-label text-on-surface-variant">Fecha</dt>
-          <dd className="text-body-md text-on-surface">
-            {formatStudyDateTime(session.scheduledDate, session.scheduledTime)}
+          <dd className="text-body-md text-on-surface tabular-nums">
+            {formatStudyDateTime(
+              session.scheduledDate,
+              session.scheduledTime,
+              session.scheduledEndTime,
+            )}
           </dd>
         </div>
         {session.topic.reference ? (

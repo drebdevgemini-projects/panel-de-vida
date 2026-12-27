@@ -104,6 +104,7 @@ async function EditarSesionContent({ params }: EditarSesionPageProps) {
     topicId: session.topicId,
     scheduledDate: session.scheduledDate,
     scheduledTime: toTimeInputValue(session.scheduledTime),
+    scheduledEndTime: toTimeInputValue(session.scheduledEndTime),
     sections,
   };
 
@@ -114,7 +115,7 @@ async function EditarSesionContent({ params }: EditarSesionPageProps) {
         backLabel="Volver al programa"
         eyebrow={`Semana ${session.weekIndex} · ${formatWeekRange(session.weekStart)}`}
         title="Editar sesión"
-        description={`${formatMonthLabel(week.monthStart)} · ${getStudyCategoryLabel(session.planCategory)} · ${formatStudyDateTime(session.scheduledDate, session.scheduledTime)}`}
+        description={`${formatMonthLabel(week.monthStart)} · ${getStudyCategoryLabel(session.planCategory)} · ${formatStudyDateTime(session.scheduledDate, session.scheduledTime, session.scheduledEndTime)}`}
       />
       <SessionForm
         mode="edit"

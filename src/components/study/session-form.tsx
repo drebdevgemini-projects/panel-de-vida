@@ -6,6 +6,7 @@ import { CircleAlert, LoaderCircle } from "lucide-react";
 
 import { saveSessionAction } from "@/app/actions/study/save-session";
 import { Button } from "@/components/ui/button";
+import { useCreateFormResetKey } from "@/lib/app/use-reset-on-revisit";
 import {
   getStudyCategoryLabel,
   STUDY_SECTIONS,
@@ -40,6 +41,7 @@ export type SessionFormInitial = {
   topicId: string;
   scheduledDate: string;
   scheduledTime: string;
+  scheduledEndTime: string;
   sections: Partial<Record<StudySectionType, SectionDraft>>;
 };
 
@@ -77,7 +79,17 @@ function createInitialSections(initial?: SessionFormInitial): SectionsDraft {
   };
 }
 
-export function SessionForm({
+export function SessionForm(props: SessionFormProps) {
+  const { formKey } = useCreateFormResetKey(props.mode === "create");
+  return (
+    <SessionFormInner
+      key={`${props.mode}:${props.initial?.sessionId ?? props.planWeekId}:${formKey}`}
+      {...props}
+    />
+  );
+}
+
+function SessionFormInner({
   mode,
   planWeekId,
   weekLabel,
@@ -101,6 +113,9 @@ export function SessionForm({
   );
   const [scheduledTime, setScheduledTime] = useState(
     initial?.scheduledTime ?? "",
+  );
+  const [scheduledEndTime, setScheduledEndTime] = useState(
+    initial?.scheduledEndTime ?? "",
   );
   const [sections, setSections] = useState<SectionsDraft>(() =>
     createInitialSections(initial),
@@ -186,54 +201,105 @@ export function SessionForm({
           ) : null}
         </div>
 
+        <div className="flex flex-col gap-2">
+          <label htmlFor="session-date" className={studyLabelClassName}>
+            Fecha
+          </label>
+          <input
+            id="session-date"
+            name="scheduledDate"
+            type="date"
+            min={minDate}
+            max={maxDate}
+            value={scheduledDate}
+            onChange={(event) => setScheduledDate(event.target.value)}
+            aria-invalid={fieldErrors.scheduledDate ? true : undefined}
+            aria-describedby={
+              fieldErrors.scheduledDate ? "session-date-error" : undefined
+            }
+            className={`${studyInputClassName} tabular-nums`}
+          />
+          {fieldErrors.scheduledDate ? (
+            <p
+              id="session-date-error"
+              role="alert"
+              className={studyFieldErrorClassName}
+            >
+              {fieldErrors.scheduledDate}
+            </p>
+          ) : null}
+        </div>
+
         <div className="grid grid-cols-2 gap-3">
           <div className="flex flex-col gap-2">
-            <label htmlFor="session-date" className={studyLabelClassName}>
-              Fecha
-            </label>
-            <input
-              id="session-date"
-              name="scheduledDate"
-              type="date"
-              min={minDate}
-              max={maxDate}
-              value={scheduledDate}
-              onChange={(event) => setScheduledDate(event.target.value)}
-              aria-invalid={fieldErrors.scheduledDate ? true : undefined}
-              aria-describedby={
-                fieldErrors.scheduledDate ? "session-date-error" : undefined
-              }
-              className={studyInputClassName}
-            />
-          </div>
-          <div className="flex flex-col gap-2">
             <label htmlFor="session-time" className={studyLabelClassName}>
-              Hora (opcional)
+              Hora de inicio (opcional)
             </label>
             <input
               id="session-time"
               name="scheduledTime"
               type="time"
               value={scheduledTime}
-              onChange={(event) => setScheduledTime(event.target.value)}
+              onChange={(event) => {
+                const next = event.target.value;
+                setScheduledTime(next);
+                if (!next) {
+                  setScheduledEndTime("");
+                }
+              }}
               aria-invalid={fieldErrors.scheduledTime ? true : undefined}
               aria-describedby={
                 fieldErrors.scheduledTime ? "session-time-error" : undefined
               }
-              className={studyInputClassName}
+              className={`${studyInputClassName} tabular-nums`}
             />
+            {fieldErrors.scheduledTime ? (
+              <p
+                id="session-time-error"
+                role="alert"
+                className={studyFieldErrorClassName}
+              >
+                {fieldErrors.scheduledTime}
+              </p>
+            ) : null}
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <label htmlFor="session-end-time" className={studyLabelClassName}>
+              Hora de fin (opcional)
+            </label>
+            <input
+              id="session-end-time"
+              name="scheduledEndTime"
+              type="time"
+              min={scheduledTime || undefined}
+              value={scheduledEndTime}
+              onChange={(event) => setScheduledEndTime(event.target.value)}
+              disabled={!scheduledTime}
+              aria-invalid={fieldErrors.scheduledEndTime ? true : undefined}
+              aria-describedby={
+                fieldErrors.scheduledEndTime
+                  ? "session-end-time-error"
+                  : undefined
+              }
+              className={`${studyInputClassName} tabular-nums disabled:opacity-60`}
+            />
+            {fieldErrors.scheduledEndTime ? (
+              <p
+                id="session-end-time-error"
+                role="alert"
+                className={studyFieldErrorClassName}
+              >
+                {fieldErrors.scheduledEndTime}
+              </p>
+            ) : null}
           </div>
         </div>
-        {fieldErrors.scheduledDate ? (
-          <p id="session-date-error" role="alert" className={studyFieldErrorClassName}>
-            {fieldErrors.scheduledDate}
-          </p>
-        ) : null}
-        {fieldErrors.scheduledTime ? (
-          <p id="session-time-error" role="alert" className={studyFieldErrorClassName}>
-            {fieldErrors.scheduledTime}
-          </p>
-        ) : null}
+
+        <p className="text-label text-pretty text-on-surface-variant">
+          Al guardar, esta sesión aparecerá automáticamente en el Horario
+          semanal de toda la familia.
+        </p>
       </section>
 
       <section className="flex flex-col gap-3">

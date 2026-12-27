@@ -3,6 +3,8 @@ import { MENSAJE_JW_PERMANECE, MENSAJE_JW_SOLO_PRIMERAS } from "./plan.ts";
 import {
   MENSAJE_ERROR_ESTUDIO,
   MENSAJE_FECHA_FUERA_SEMANA,
+  MENSAJE_HORA_FIN_ANTERIOR,
+  MENSAJE_HORA_FIN_SIN_INICIO,
   MENSAJE_PLAN_CON_SESIONES,
   MENSAJE_PLAN_NO_ENCONTRADO,
   MENSAJE_RESPONSABLE_INVALIDO,
@@ -86,6 +88,8 @@ const RPC_ERROR_MAP: ReadonlyArray<[string, RpcErrorMapping]> = [
   ["study_topic_archived_session", { message: MENSAJE_TEMA_ARCHIVADO_SESION, code: "conflict" }],
   ["study_date_required", { message: "Elige la fecha de la sesión.", code: "validation" }],
   ["study_date_out_of_week", { message: MENSAJE_FECHA_FUERA_SEMANA, code: "validation" }],
+  ["study_end_time_without_start", { message: MENSAJE_HORA_FIN_SIN_INICIO, code: "validation" }],
+  ["study_end_time_range", { message: MENSAJE_HORA_FIN_ANTERIOR, code: "validation" }],
   ["study_session_not_found", { message: MENSAJE_SESION_NO_ENCONTRADA, code: "not_found" }],
   ["study_session_archived", { message: MENSAJE_SESION_ARCHIVADA, code: "conflict" }],
   ["study_session_week_mismatch", { message: MENSAJE_SESION_SEMANA_DISTINTA, code: "conflict" }],

@@ -11,8 +11,13 @@ export const SCHEDULE_ERROR_MESSAGES = {
   schedule_title_invalid:
     "El título es obligatorio y no puede superar 120 caracteres.",
   schedule_time_invalid: "La hora debe tener el formato HH:MM.",
+  schedule_end_time_without_start: "Indica primero la hora de inicio.",
+  schedule_end_time_range:
+    "La hora de fin debe ser posterior a la hora de inicio.",
   schedule_duration_invalid:
-    "La duración debe ser 15, 20, 30 o 60 minutos.",
+    "La hora de fin debe ser posterior a la hora de inicio.",
+  schedule_study_managed:
+    "Esta actividad proviene del Estudio bíblico; gestiónala desde su programa de estudio.",
   schedule_notes_invalid: "Las notas no pueden superar 2000 caracteres.",
   schedule_kind_invalid: "El tipo de actividad no es válido.",
   schedule_weekday_invalid: "Elige al menos un día de la semana válido.",

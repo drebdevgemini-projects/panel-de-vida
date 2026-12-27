@@ -12,6 +12,7 @@ import {
 } from "@/lib/finance/offline/offline-store";
 import { countPendingOperations } from "@/lib/finance/offline-types";
 
+const TODAY_CACHE_NAME = "panel-familiar-today-v1";
 const STUDY_CACHE_NAME = "panel-familiar-study-v1";
 const SCHEDULE_CACHE_NAME = "panel-familiar-schedule-v1";
 const FINANCE_CACHE_NAME = "panel-familiar-finance-v1";
@@ -26,6 +27,7 @@ function clearOfflineModuleCaches() {
   }
   try {
     if ("caches" in window) {
+      void caches.delete(TODAY_CACHE_NAME);
       void caches.delete(STUDY_CACHE_NAME);
       void caches.delete(SCHEDULE_CACHE_NAME);
       void caches.delete(FINANCE_CACHE_NAME);
