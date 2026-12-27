@@ -365,12 +365,8 @@ export const financeMovementFormSchema = z
     ) {
       issue("amount", "El monto debe ser igual al capital más los intereses.");
     }
-    if (value.interestAmount !== null && value.interestAmount > 0) {
-      if (value.categoryId === null) {
-        issue("categoryId", "Elige la categoría de gasto para los intereses.");
-      }
-    } else if (value.categoryId !== null) {
-      issue("categoryId", "Sin intereses no se usa categoría de gasto.");
+    if (value.categoryId === null) {
+      issue("categoryId", "Elige la categoría de gasto para el pago de deuda.");
     }
     if (value.isAdjustment) {
       issue("isAdjustment", "Un pago de deuda no puede ser un ajuste.");

@@ -8,6 +8,7 @@ import { FinanceHeader } from "@/components/finance/finance-header";
 import { FinanceSkeleton } from "@/components/finance/finance-skeleton";
 import { FinanceTabs } from "@/components/finance/finance-tabs";
 import { MonthSwitcher } from "@/components/finance/month-switcher";
+import { RecentMovements } from "@/components/finance/recent-movements";
 import { SummaryCards } from "@/components/finance/summary-cards";
 import { getFinanceOverview } from "@/lib/finance/data";
 import { getMonthKeyFromStart } from "@/lib/finance/dates";
@@ -83,6 +84,16 @@ async function FinanzasContent({ searchParams }: FinanzasPageProps) {
       ) : null}
 
       <SummaryCards summary={overview.summary} />
+      <RecentMovements
+        monthStart={overview.monthStart}
+        monthKey={monthKey}
+        isOpen={overview.status === "abierto"}
+        canEdit={access.canEdit}
+        movements={overview.movements}
+        accounts={overview.accounts}
+        categories={overview.categories}
+        debts={overview.debts}
+      />
       <CategoryBudgetList
         lines={overview.summary.budgetLines}
         monthKey={monthKey}

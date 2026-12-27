@@ -29,11 +29,8 @@ export function isActiveMovement(movement: Pick<FinanceMovementRow, "voided_at">
 export function getMovementExpenseAmount(
   movement: Pick<FinanceMovementRow, "kind" | "amount" | "interest_amount">,
 ): number {
-  if (movement.kind === "gasto") {
+  if (movement.kind === "gasto" || movement.kind === "pago_deuda") {
     return movement.amount;
-  }
-  if (movement.kind === "pago_deuda") {
-    return movement.interest_amount ?? 0;
   }
   return 0;
 }

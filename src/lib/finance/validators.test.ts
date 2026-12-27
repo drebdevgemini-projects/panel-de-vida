@@ -222,16 +222,21 @@ test("movimiento de ingreso, transferencia y pago de deuda", () => {
     false,
   );
   assert.equal(
-    financeMovementFormSchema.safeParse({ ...payment, interestAmount: 0, categoryId: ID2 }).success,
-    false,
+    financeMovementFormSchema.safeParse({
+      ...payment,
+      amount: 100000,
+      interestAmount: 0,
+      categoryId: ID2,
+    }).success,
+    true,
   );
-  const zeroInterest = financeMovementFormSchema.safeParse({
+  const zeroInterestNoCategory = financeMovementFormSchema.safeParse({
     ...payment,
     amount: 100000,
     interestAmount: 0,
     categoryId: null,
   });
-  assert.equal(zeroInterest.success, true);
+  assert.equal(zeroInterestNoCategory.success, false);
   assert.equal(
     financeMovementFormSchema.safeParse({ ...payment, amount: 130000 }).success,
     false,

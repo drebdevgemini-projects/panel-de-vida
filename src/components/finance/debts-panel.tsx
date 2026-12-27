@@ -324,8 +324,8 @@ export function DebtsPanel({
 
       <p className="text-label text-pretty text-on-surface-variant">
         Un abono se registra como movimiento de tipo Pago de deuda en un mes
-        abierto. Si el pago incluye intereses, esos intereses consumen la
-        categoría de gasto que elijas.
+        abierto. El total del pago (capital e intereses) consume la categoría
+        de gasto que elijas y solo el capital reduce la deuda.
       </p>
     </section>
   );

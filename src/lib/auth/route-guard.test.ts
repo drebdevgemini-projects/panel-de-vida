@@ -37,6 +37,7 @@ describe("decideRoute sin sesión", () => {
       "/finanzas/deudas",
       "/finanzas/cierre",
       "/finanzas/reportes",
+      "/",
     ]) {
       assert.deepEqual(
         decideRoute({ pathname, hasSession: false, profile: null }),
@@ -45,8 +46,8 @@ describe("decideRoute sin sesión", () => {
     }
   });
 
-  it("permite /acceso, la raíz y rutas desconocidas", () => {
-    for (const pathname of ["/acceso", "/", "/otra"]) {
+  it("permite /acceso y rutas desconocidas", () => {
+    for (const pathname of ["/acceso", "/otra"]) {
       assert.deepEqual(
         decideRoute({ pathname, hasSession: false, profile: null }),
         { action: "next" },
@@ -98,8 +99,8 @@ describe("decideRoute con sesión", () => {
     );
   });
 
-  it("saca de /acceso y /cambiar-clave cuando ya no hay cambio pendiente", () => {
-    for (const pathname of ["/acceso", "/cambiar-clave"]) {
+  it("saca de /, /acceso y /cambiar-clave cuando ya no hay cambio pendiente", () => {
+    for (const pathname of ["/", "/acceso", "/cambiar-clave"]) {
       assert.deepEqual(
         decideRoute({ pathname, hasSession: true, profile: activo }),
         { action: "redirect", location: "/hoy" },

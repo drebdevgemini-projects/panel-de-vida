@@ -83,7 +83,7 @@ test("vista previa de cierre replica sobrantes, excesos y ajustes", () => {
 
   assert.equal(preview.nextMonthStart, "2027-01-01");
   assert.equal(preview.incomeTotal, 800000);
-  assert.equal(preview.expenseTotal, 520000);
+  assert.equal(preview.expenseTotal, 620000);
   assert.equal(preview.availableTotal, 430000);
   assert.equal(preview.surplusTotal, 50000);
   assert.equal(preview.savingsAccumulated, 55000);
@@ -102,10 +102,10 @@ test("vista previa de cierre replica sobrantes, excesos y ajustes", () => {
 
   const imp = preview.lines.find((line) => line.categoryId === "imp")!;
   assert.equal(imp.available, 100000);
-  assert.equal(imp.spent, 170000);
+  assert.equal(imp.spent, 270000);
   assert.equal(imp.surplus, 0);
-  assert.equal(imp.excess, 70000);
-  assert.equal(imp.nextAdjustment, -70000);
+  assert.equal(imp.excess, 170000);
+  assert.equal(imp.nextAdjustment, -170000);
 
   const sal = preview.lines.find((line) => line.categoryId === "sal")!;
   assert.equal(sal.available, -20000);
@@ -117,7 +117,7 @@ test("vista previa de cierre replica sobrantes, excesos y ajustes", () => {
   assert.equal(preview.lines.some((line) => line.categoryId === "ocio"), false);
 
   assert.deepEqual(preview.nextMonthBudgets, [
-    { categoryId: "imp", baseAmount: 0, adjustment: -70000 },
+    { categoryId: "imp", baseAmount: 0, adjustment: -170000 },
     { categoryId: "tra", baseAmount: 0, adjustment: 0 },
     { categoryId: "sal", baseAmount: 0, adjustment: -70000 },
   ]);

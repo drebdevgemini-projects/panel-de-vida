@@ -75,11 +75,7 @@ export function buildMovementSubmitPayload(
         ? rawDestination
         : null,
     categoryId:
-      (submittedIsGasto ||
-        (submittedIsPago &&
-          interestAmount !== null &&
-          interestAmount > 0)) &&
-      rawCategory
+      (submittedIsGasto || submittedIsPago) && rawCategory
         ? rawCategory
         : null,
     debtId: submittedIsPago && rawDebt ? rawDebt : null,

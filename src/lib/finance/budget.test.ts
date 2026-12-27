@@ -134,7 +134,7 @@ test("construye línea de presupuesto con ajuste negativo", () => {
   assert.equal(line.isReserved, false);
 });
 
-test("suma gasto por categoría solo activo e incluye intereses", () => {
+test("suma gasto por categoría solo activo e incluye pagos de deuda", () => {
   const movements = [
     movement({ id: "1", kind: "gasto", amount: 100000, category_id: "cat-tra" }),
     movement({
@@ -166,9 +166,9 @@ test("suma gasto por categoría solo activo e incluye intereses", () => {
       amount: 800000,
     }),
   ];
-  assert.equal(getCategorySpent(movements, "cat-tra"), 170000);
+  assert.equal(getCategorySpent(movements, "cat-tra"), 270000);
   assert.equal(getMonthIncomeTotal(movements), 800000);
-  assert.equal(getMonthExpenseTotal(movements), 170000);
+  assert.equal(getMonthExpenseTotal(movements), 270000);
   assert.equal(getCategorySpent(movements, "cat-imp"), 0);
 });
 
@@ -189,7 +189,7 @@ test("totales de presupuesto y saldo disponible del mes", () => {
     }),
   ];
   assert.equal(getTotalBudgetAvailable(budgets), 380000);
-  assert.equal(getMonthAvailableBalance(budgets, movements), 210000);
+  assert.equal(getMonthAvailableBalance(budgets, movements), 110000);
 });
 
 test("líneas del mes: categorías con presupuesto o gasto, sin Ahorro", () => {

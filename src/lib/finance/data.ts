@@ -518,13 +518,40 @@ export async function getFinanceOverview(
   await ensureCurrentFinanceMonth(supabase);
   const months = await loadFinanceMonths(supabase);
   const monthStart = resolveFinanceMonthStart(months, requestedMonth);
-  const summary = await getFinanceSummary(supabase, monthStart);
+  const [summary, movementsResult, accounts, categories, debts] =
+    await Promise.all([
+      getFinanceSummary(supabase, monthStart),
+      supabase
+        .from("finance_movements")
+        .select(MOVEMENT_SELECT)
+        .eq("month_start", monthStart)
+        .order("occurred_on", { ascending: false })
+        .order("created_at", { ascending: false }),
+      loadAccountRows(supabase),
+      loadCategoryRows(supabase),
+      loadDebtRows(supabase),
+    ]);
+  if (movementsResult.error) {
+    throwLoadError();
+  }
+  const movements = ((movementsResult.data ?? []) as FinanceMovementRow[])
+    .map(normalizeMovementRow)
+    .sort(
+      (a, b) =>
+        b.occurred_on.localeCompare(a.occurred_on) ||
+        (b.created_at ?? "").localeCompare(a.created_at ?? "") ||
+        b.id.localeCompare(a.id),
+    );
   return {
     months: toFinanceMonthOptions(months),
     monthStart,
     monthLabel: formatMonthLabel(monthStart),
     status: summary.status,
     summary,
+    movements,
+    accounts,
+    categories,
+    debts,
   };
 }
 

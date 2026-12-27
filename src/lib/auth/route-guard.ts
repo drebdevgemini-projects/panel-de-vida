@@ -31,8 +31,10 @@ export function decideRoute({
 }: GuardInput): GuardDecision {
   const isAcceso = pathname === "/acceso";
   const isCambiarClave = pathname === "/cambiar-clave";
+  const isRoot = pathname === "/";
   const isAdminRoute = matchesPath(pathname, "/admin");
   const isProtectedRoute =
+    isRoot ||
     isCambiarClave ||
     isAdminRoute ||
     matchesPath(pathname, "/hoy") ||
@@ -62,7 +64,7 @@ export function decideRoute({
       : { action: "redirect", location: "/cambiar-clave" };
   }
 
-  if (isAcceso || isCambiarClave) {
+  if (isRoot || isAcceso || isCambiarClave) {
     return { action: "redirect", location: "/hoy" };
   }
 

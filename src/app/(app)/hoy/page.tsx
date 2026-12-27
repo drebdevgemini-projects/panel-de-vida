@@ -2,22 +2,10 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { io } from "next/cache";
-import {
-  ArrowRight,
-  BookOpen,
-  CalendarDays,
-  CircleAlert,
-  House,
-  ShieldCheck,
-  Wallet,
-} from "lucide-react";
+import { ArrowRight, CircleAlert, House, ShieldCheck } from "lucide-react";
 
 import { formatFechaLarga } from "@/lib/app/fecha";
 import { getPanelContext } from "@/lib/app/panel-context";
-import {
-  getAccessLabel,
-  type AppModule,
-} from "@/lib/auth/module-access";
 import { TodayActivitiesSection } from "@/components/schedule/today-activities";
 import { TodayFinanceSummaryCard } from "@/components/finance/today-finance-summary";
 import { getTodayFinanceSummary } from "@/lib/finance/data";
@@ -32,12 +20,6 @@ export const metadata: Metadata = {
 type HoyPageProps = {
   searchParams: Promise<{ aviso?: string | string[] }>;
 };
-
-const MODULE_ICONS = {
-  horario: CalendarDays,
-  finanzas: Wallet,
-  estudio: BookOpen,
-} as const satisfies Record<AppModule, typeof CalendarDays>;
 
 export default function HoyPage({ searchParams }: HoyPageProps) {
   return (
@@ -127,82 +109,7 @@ async function ContenidoHoy() {
         <TodayActivitiesSection items={todayActivities} />
       ) : null}
 
-      {modules.length === 0 ? (
-        <EstadoVacio />
-      ) : (
-        <section
-          aria-labelledby="modulos-titulo"
-          className="flex flex-col gap-3"
-        >
-          <h2 id="modulos-titulo" className="text-body-lg text-on-surface">
-            Tus módulos
-          </h2>
-          <ul className="flex flex-col gap-3">
-            {modules.map((module) => {
-              const Icon = MODULE_ICONS[module.key];
-              return (
-                <li key={module.key}>
-                  <article className="flex items-start gap-3 rounded-xl bg-card-neutral p-5">
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface text-on-surface">
-                      <Icon className="size-5" aria-hidden="true" />
-                    </span>
-                    <div className="flex min-w-0 flex-1 flex-col gap-1">
-                      <h3 className="text-body-lg text-on-surface">
-                        {module.label}
-                      </h3>
-                      <p className="text-caption text-pretty text-muted-foreground">
-                        {module.description}
-                      </p>
-                      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-                        <span className="rounded-full bg-surface px-2.5 py-1 text-label text-on-surface-variant">
-                          {getAccessLabel(module.access)}
-                        </span>
-                        {module.key === "horario" ? (
-                          <Link
-                            href="/horario"
-                            prefetch={false}
-                            className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-surface px-3 text-label text-on-surface transition-colors hover:bg-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                          >
-                            <span>Abrir Horario semanal</span>
-                            <ArrowRight
-                              className="size-4"
-                              aria-hidden="true"
-                            />
-                          </Link>
-                        ) : module.key === "estudio" ? (
-                          <Link
-                            href="/estudio"
-                            prefetch={false}
-                            className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-surface px-3 text-label text-on-surface transition-colors hover:bg-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                          >
-                            <span>Abrir Estudio bíblico</span>
-                            <ArrowRight
-                              className="size-4"
-                              aria-hidden="true"
-                            />
-                          </Link>
-                        ) : (
-                          <Link
-                            href="/finanzas"
-                            prefetch={false}
-                            className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-surface px-3 text-label text-on-surface transition-colors hover:bg-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                          >
-                            <span>Abrir Finanzas</span>
-                            <ArrowRight
-                              className="size-4"
-                              aria-hidden="true"
-                            />
-                          </Link>
-                        )}
-                      </div>
-                    </div>
-                  </article>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
+      {modules.length === 0 ? <EstadoVacio /> : null}
 
       {profile.is_admin ? <AccesoAdmin /> : null}
     </div>
@@ -263,7 +170,7 @@ function ContenidoSkeleton() {
       aria-live="polite"
       className="flex flex-1 flex-col gap-3"
     >
-      <span className="sr-only">Cargando tus módulos…</span>
+      <span className="sr-only">Cargando tu panel…</span>
       <div aria-hidden="true" className="flex flex-col gap-3">
         <div className="h-6 w-32 animate-pulse rounded-full bg-surface-variant" />
         <div className="h-28 animate-pulse rounded-xl bg-surface-variant" />

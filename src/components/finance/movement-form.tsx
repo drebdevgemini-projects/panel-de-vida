@@ -239,8 +239,6 @@ export function MovementForm({
     parsedPrincipal !== null && parsedInterest !== null
       ? parsedPrincipal + parsedInterest
       : null;
-  const needsInterestCategory =
-    parsedInterest !== null && parsedInterest > 0;
 
   const canAdjust = data.isOpen && data.closedMonths.length > 0;
 
@@ -707,23 +705,23 @@ export function MovementForm({
         </>
       ) : null}
 
-      {kind === "pago_deuda" && needsInterestCategory ? (
+      {kind === "pago_deuda" ? (
         <div className="flex flex-col gap-2">
           <label
-            htmlFor="movimiento-categoria-interes"
+            htmlFor="movimiento-categoria-pago"
             className={financeLabelClassName}
           >
-            Categoría de gasto para los intereses
+            Categoría de gasto
           </label>
           <select
-            id="movimiento-categoria-interes"
+            id="movimiento-categoria-pago"
             name="categoryId"
             value={categoryId}
             onChange={(event) => setCategoryId(event.target.value)}
             aria-invalid={fieldErrors.categoryId ? true : undefined}
             aria-describedby={
               fieldErrors.categoryId
-                ? "movimiento-categoria-interes-error"
+                ? "movimiento-categoria-pago-error"
                 : undefined
             }
             className={financeSelectClassName}
@@ -737,11 +735,12 @@ export function MovementForm({
             ))}
           </select>
           <FieldError
-            id="movimiento-categoria-interes-error"
+            id="movimiento-categoria-pago-error"
             message={fieldErrors.categoryId}
           />
           <p className="text-label text-pretty text-on-surface-variant">
-            Solo los intereses consumen presupuesto de la categoría; el abono a
+            El total del pago (capital más intereses) consume presupuesto de la
+            categoría elegida y descuenta del saldo del mes. Solo el abono a
             capital reduce la deuda.
           </p>
         </div>

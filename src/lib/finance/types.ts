@@ -264,6 +264,10 @@ export interface FinanceOverviewData {
   monthLabel: string;
   status: FinanceMonthStatus;
   summary: FinanceMonthSummary;
+  movements: FinanceMovementRow[];
+  accounts: FinanceAccountRow[];
+  categories: FinanceCategoryRow[];
+  debts: FinanceDebtRow[];
 }
 
 export interface FinanceCategoriesData {

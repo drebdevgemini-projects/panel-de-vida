@@ -49,7 +49,7 @@ export function SummaryCards({
           </div>
           <div className="flex min-w-0 flex-col gap-1">
             <dt className="text-label text-on-surface-variant">
-              Gastos del mes
+              Gastos y pagos
             </dt>
             <dd className="text-body-lg break-words text-on-surface tabular-nums">
               {formatCop(summary.expenseTotal)}

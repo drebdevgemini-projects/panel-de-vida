@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     description:
       "Horario semanal, finanzas del hogar y estudio bíblico en un solo lugar.",
     lang: "es",
-    start_url: "/",
+    start_url: "/hoy",
     scope: "/",
     display: "standalone",
     orientation: "portrait-primary",

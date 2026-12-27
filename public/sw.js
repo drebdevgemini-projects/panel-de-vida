@@ -151,7 +151,7 @@ self.addEventListener("fetch", (event) => {
         caches.match(request).then((cached) => {
           if (cached) return cached;
           return new Response(
-            `<!doctype html><html lang="es"><meta charset="utf-8"><title>Sin conexión</title><body><main><h1>Sin conexión</h1><p>${moduleConfig.offlineHint}</p></main></body></html>`,
+            `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffffff"><title>Sin conexión · Panel de vida familiar</title><style>body{margin:0;min-height:100dvh;display:flex;align-items:center;justify-content:center;background:#fafafa;color:#1c1917;font-family:system-ui,-apple-system,sans-serif;padding:24px}main{width:100%;max-width:360px;background:#fff;border:1px solid #e7e5e4;border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:12px}h1{margin:0;font-size:1.25rem;font-weight:500}p{margin:0;font-size:.9375rem;line-height:1.5;color:#57534e}a,button{min-height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:9999px;padding:0 16px;font-size:.875rem;font-weight:500;text-decoration:none;border:1px solid #1c1917;background:#1c1917;color:#fff;cursor:pointer;width:fit-content}</style></head><body><main><h1>Sin conexión</h1><p>${moduleConfig.offlineHint}</p><button type="button" onclick="location.reload()">Reintentar</button></main></body></html>`,
             {
               status: 503,
               headers: { "Content-Type": "text/html; charset=utf-8" },
