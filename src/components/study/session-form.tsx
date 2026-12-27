@@ -232,7 +232,10 @@ function SessionFormInner({
 
         <div className="grid grid-cols-2 gap-3">
           <div className="flex flex-col gap-2">
-            <label htmlFor="session-time" className={studyLabelClassName}>
+            <label
+              htmlFor="session-time"
+              className={`${studyLabelClassName} min-h-10`}
+            >
               Hora de inicio (opcional)
             </label>
             <input
@@ -265,7 +268,10 @@ function SessionFormInner({
           </div>
 
           <div className="flex flex-col gap-2">
-            <label htmlFor="session-end-time" className={studyLabelClassName}>
+            <label
+              htmlFor="session-end-time"
+              className={`${studyLabelClassName} min-h-10`}
+            >
               Hora de fin (opcional)
             </label>
             <input

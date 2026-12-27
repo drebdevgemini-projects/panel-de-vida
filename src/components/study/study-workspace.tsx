@@ -56,12 +56,12 @@ const STATUS_FILTERS: ReadonlyArray<{ value: StatusFilter; label: string }> = [
 
 const PRIMARY_LINK_CLASS = cn(
   buttonVariants({ variant: "default", size: "sm" }),
-  "gap-2 px-4 text-label",
+  "gap-2 px-4",
 );
 
 const OUTLINE_LINK_CLASS = cn(
   buttonVariants({ variant: "outline", size: "sm" }),
-  "gap-2 border-primary bg-surface px-4 text-label text-on-surface hover:bg-surface-variant hover:text-on-surface",
+  "gap-2 border-primary bg-surface px-4 text-on-surface hover:bg-surface-variant hover:text-on-surface",
 );
 
 const ICON_BUTTON_CLASS = cn(
@@ -115,7 +115,7 @@ export function StudyWorkspace({
           role="status"
           aria-live="polite"
           className={cn(
-            "flex items-start gap-2 rounded-md border px-4 py-3 text-label",
+            "flex items-start gap-2 rounded-md border px-4 py-3",
             avisoTone === "success"
               ? "border-outline bg-surface text-on-surface"
               : "border-status-border bg-status text-status-fg",
@@ -126,7 +126,7 @@ export function StudyWorkspace({
           ) : (
             <BellRing className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           )}
-          <p className="text-pretty">{aviso}</p>
+          <p className="text-label text-pretty">{aviso}</p>
         </div>
       ) : null}
 

@@ -89,7 +89,7 @@ export function TodayFinanceSummaryCard({
             {hasBudgetAlerts ? (
               <span
                 className={cn(
-                  "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-label",
+                  "inline-flex items-center gap-1 rounded-full border px-2.5 py-1",
                   hasCriticalAlerts
                     ? "border-alert-border bg-alert text-alert-fg"
                     : "border-status-border bg-status text-status-fg",
@@ -106,7 +106,7 @@ export function TodayFinanceSummaryCard({
                     aria-hidden="true"
                   />
                 )}
-                <span>
+                <span className="text-label">
                   {summary.budgetAlertCount}{" "}
                   {summary.budgetAlertCount === 1
                     ? "categoría en alerta"

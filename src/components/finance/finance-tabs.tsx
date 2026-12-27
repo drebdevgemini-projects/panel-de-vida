@@ -64,7 +64,7 @@ const MORE_TABS: ReadonlyArray<{
 ];
 
 const TAB_CLASS =
-  "inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full px-1.5 text-center text-label transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
+  "inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full px-1.5 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 
 export function FinanceTabs({
   active,
